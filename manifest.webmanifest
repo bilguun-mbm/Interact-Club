@@ -1,7 +1,7 @@
 {
-  "name": "Interact Club Hub · Orkhon Khasu",
+  "name": "Interact Club Hub · Orkhon KhaSu",
   "short_name": "Interact",
-  "description": "Log volunteer hours, join events and track your service with the Interact Club of Orkhon Khasu School.",
+  "description": "Log volunteer hours, join events and track your service with the Interact Club of Orkhon KhaSu School.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

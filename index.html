@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Interact Club · Orkhon Khasu School</title>
+    <title>Interact Club · Orkhon KhaSu School</title>
     <link rel="icon" type="image/jpeg" href="./logo.jpg">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./logo.jpg">
@@ -36,11 +36,11 @@
     <!-- Dark Blue & Orange Theme + Liquid Flow + Print Styles -->
     <style>
         :root {
-            --bg: #E9F1FC;
-            --bg-2: #DCE7F8;
-            --surface: rgba(255, 255, 255, 0.84);
+            --bg: #8CC4F0;
+            --bg-2: #A6D2F5;
+            --surface: rgba(255, 255, 255, 0.78);
             --surface-solid: #FFFFFF;
-            --surface2: rgba(221, 232, 250, 0.82);
+            --surface2: rgba(226, 238, 252, 0.84);
             --ink: #101A3E;
             --muted: #3F507A;
             --faint: #6777A0;
@@ -118,7 +118,8 @@
             -webkit-backdrop-filter: blur(14px);
             border-radius: var(--r);
             border: 1px solid var(--line);
-            box-shadow: 0 10px 34px rgba(16, 26, 62, 0.06);
+            box-shadow: 0 10px 34px rgba(16, 26, 62, 0.08);
+            transition: background-color 0.36s ease, border-color 0.36s ease, box-shadow 0.36s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), padding 0.32s ease;
         }
         html.dark .v3-card {
             box-shadow: 0 12px 38px rgba(0, 0, 0, 0.35);
@@ -126,6 +127,87 @@
         .v3-card-soft {
             background: var(--surface2);
             border-radius: 18px;
+            transition: background-color 0.36s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .no-scrollbar {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+
+        /* Futuristic Language Switch Choreography (fly-out / fly-in + glowing island breathe + energy scan) */
+        .lang-stage {
+            perspective: 1100px;
+        }
+        .lang-stage h1, .lang-stage h2, .lang-stage h3, .lang-stage h4,
+        .lang-stage p, .lang-stage span, .lang-stage button, .lang-stage a,
+        .lang-stage label, .lang-stage th, .lang-stage td, .lang-stage li {
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, filter 0.32s ease;
+        }
+        .lang-stage.lang-out h1, .lang-stage.lang-out h2, .lang-stage.lang-out h3,
+        .lang-stage.lang-out p, .lang-stage.lang-out label, .lang-stage.lang-out li {
+            opacity: 0;
+            filter: blur(5px);
+            transform: translate3d(calc(var(--lang-dir, 1) * 32px), -14px, 0) scale(0.93) skewX(-5deg);
+        }
+        .lang-stage.lang-out button > span, .lang-stage.lang-out a > span, .lang-stage.lang-out .v3-pill {
+            opacity: 0;
+            filter: blur(4px);
+            transform: translate3d(calc(var(--lang-dir, 1) * 20px), -8px, 0) scale(0.9);
+        }
+        .lang-stage.lang-out .v3-card {
+            transform: scale(0.986);
+            border-color: rgba(249, 115, 22, 0.42);
+            box-shadow: 0 0 28px rgba(249, 115, 22, 0.16);
+        }
+        @keyframes langFlyIn {
+            0% {
+                opacity: 0;
+                filter: blur(6px);
+                transform: translate3d(calc(var(--lang-dir, 1) * -36px), 16px, 0) scale(1.04) skewX(4deg);
+            }
+            65% {
+                opacity: 1;
+                filter: blur(0px);
+                transform: translate3d(calc(var(--lang-dir, 1) * 3px), -2px, 0) scale(1.005) skewX(0deg);
+            }
+            100% {
+                opacity: 1;
+                filter: blur(0px);
+                transform: translate3d(0, 0, 0) scale(1) skewX(0deg);
+            }
+        }
+        .lang-stage.lang-in h1, .lang-stage.lang-in h2, .lang-stage.lang-in h3,
+        .lang-stage.lang-in p, .lang-stage.lang-in label, .lang-stage.lang-in li,
+        .lang-stage.lang-in button > span, .lang-stage.lang-in a > span, .lang-stage.lang-in .v3-pill {
+            animation: langFlyIn 0.52s cubic-bezier(0.16, 1.15, 0.3, 1) both;
+        }
+        .lang-stage.lang-in h2, .lang-stage.lang-in p { animation-delay: 0.04s; }
+        .lang-stage.lang-in button > span, .lang-stage.lang-in .v3-pill { animation-delay: 0.07s; }
+        .lang-stage.lang-in li, .lang-stage.lang-in label { animation-delay: 0.09s; }
+
+        @keyframes scanSweep {
+            0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+            25% { opacity: 0.95; }
+            80% { opacity: 0.85; }
+            100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+        }
+        .lang-scan-beam {
+            position: fixed;
+            inset: -10% 0;
+            width: 38vw;
+            pointer-events: none;
+            z-index: 9990;
+            background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.16) 35%, rgba(249, 115, 22, 0.32) 55%, rgba(255, 255, 255, 0.45) 62%, transparent 100%);
+            filter: blur(8px);
+            animation: scanSweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Mobile-first touch sizing & prevent iOS input zoom */
+        @media (max-width: 767px) {
+            .v3-input { font-size: 16px; min-height: 44px; }
+            .v3-btn { min-height: 42px; }
+            .v3-card { border-radius: 22px; }
         }
 
         .v3-input {
@@ -202,7 +284,8 @@
             border-radius: 999px;
             pointer-events: none;
             z-index: 0;
-            will-change: transform, width, height, left, top;
+            will-change: transform, width, height;
+            transform-origin: center center;
         }
         .liquid-pill-gloss::after {
             content: "";
@@ -433,7 +516,7 @@
             'Global': {
                 color: '#121C42',
                 textOnSolid: '#FFFFFF',
-                descEn: 'Executive leadership overseeing all divisions of Orkhon Khasu Interact.',
+                descEn: 'Executive leadership overseeing all divisions of Orkhon KhaSu Interact.',
                 descMn: 'Орхон Хасу Интеракт клубын бүх салбарыг удирдах зөвлөл.'
             }
         };
@@ -447,9 +530,9 @@
 
         const TRANSLATIONS = {
             en: {
-                clubName: 'Orkhon Khasu Interact',
+                clubName: 'Orkhon KhaSu Interact',
                 clubShort: 'KhaSu Interact',
-                schoolSub: 'Orkhon Khasu School · Rotary International',
+                schoolSub: 'Orkhon KhaSu School · Rotary International',
                 serviceMotto: 'Service Above Self',
                 heroHeadline1: 'ORKHON KHASU',
                 heroHeadline2: 'INTERACT',
@@ -583,7 +666,7 @@
                 printAllPdf: 'Print / Save All in 1 PDF',
                 downloadAllFile: 'Download All (1 File)',
                 selectMemberCert: 'Select Member',
-                certHeader: 'Interact Club of Orkhon Khasu School · Rotary International',
+                certHeader: 'Interact Club of Orkhon KhaSu School · Rotary International',
                 certMainTitle: 'Certificate of Verified Service',
                 certCertifies: 'This certifies that',
                 certCompleted: 'has completed',
@@ -900,63 +983,88 @@
         };
 
         // ==========================================
-        // 3. WATER-LIKE LIQUID SEGMENTED SWITCH (LiquidTabs)
+        // 3. WATER-LIKE LIQUID SEGMENTED SWITCH (LiquidTabs — rAF Constant-Volume Spring)
         // ==========================================
         function LiquidTabs({ options, value, onChange, fullWidth = false, size = 'md', variant = 'navy' }) {
             const containerRef = useRef(null);
             const btnRefs = useRef({});
-            const prevRectRef = useRef(null);
-            const timerRef = useRef(null);
-            const [pill, setPill] = useState({ left: 0, top: 0, width: 0, height: 0, ready: false, stretching: false });
+            const pillRef = useRef(null);
+            const physRef = useRef({ x: 0, vx: 0, w: 0, vw: 0, top: 4, h: 32, tx: 0, tw: 0, init: false, raf: 0 });
+            const [ready, setReady] = useState(false);
 
             useLayoutEffect(() => {
-                const measure = (animateStretch) => {
-                    const btn = btnRefs.current[value];
-                    if (!btn || !containerRef.current) return;
-                    const next = {
-                        left: btn.offsetLeft,
-                        top: btn.offsetTop,
-                        width: btn.offsetWidth,
-                        height: btn.offsetHeight
-                    };
-                    const prev = prevRectRef.current;
+                const startSpring = () => {
+                    const p = physRef.current;
+                    if (p.raf) return;
+                    const step = () => {
+                        const dx = p.tx - p.x;
+                        const dw = p.tw - p.w;
+                        p.vx = (p.vx + dx * 0.22) * 0.72;
+                        p.vw = (p.vw + dw * 0.22) * 0.72;
+                        p.x += p.vx;
+                        p.w += p.vw;
 
-                    if (animateStretch && prev && (Math.abs(prev.left - next.left) > 4 || Math.abs(prev.top - next.top) > 4)) {
-                        if (timerRef.current) clearTimeout(timerRef.current);
-                        if (Math.abs(prev.top - next.top) < 8) {
-                            const movingRight = next.left > prev.left;
-                            const spanLeft = movingRight
-                                ? prev.left + (next.left - prev.left) * 0.2
-                                : next.left;
-                            const spanRight = movingRight
-                                ? next.left + next.width
-                                : prev.left + prev.width - (prev.left - next.left) * 0.2;
-                            setPill({
-                                left: spanLeft,
-                                top: next.top,
-                                width: Math.max(next.width, spanRight - spanLeft),
-                                height: next.height,
-                                ready: true,
-                                stretching: true
-                            });
-                            timerRef.current = setTimeout(() => {
-                                setPill({ ...next, ready: true, stretching: false });
-                            }, 115);
-                        } else {
-                            setPill({ ...next, ready: true, stretching: false });
+                        const stretchX = 1 + Math.min(0.20, Math.abs(p.vx) * 0.012);
+                        const scaleY = 1 / Math.sqrt(stretchX);
+
+                        if (pillRef.current) {
+                            pillRef.current.style.width = `${Math.max(20, p.w)}px`;
+                            pillRef.current.style.height = `${p.h}px`;
+                            pillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0) scaleX(${stretchX}) scaleY(${scaleY})`;
                         }
-                    } else {
-                        setPill({ ...next, ready: true, stretching: false });
-                    }
-                    prevRectRef.current = next;
+
+                        if (Math.abs(dx) > 0.25 || Math.abs(p.vx) > 0.2 || Math.abs(dw) > 0.25 || Math.abs(p.vw) > 0.2) {
+                            p.raf = requestAnimationFrame(step);
+                        } else {
+                            p.x = p.tx;
+                            p.w = p.tw;
+                            p.vx = 0;
+                            p.vw = 0;
+                            p.raf = 0;
+                            if (pillRef.current) {
+                                pillRef.current.style.width = `${p.w}px`;
+                                pillRef.current.style.height = `${p.h}px`;
+                                pillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0) scaleX(1) scaleY(1)`;
+                            }
+                        }
+                    };
+                    p.raf = requestAnimationFrame(step);
                 };
 
-                measure(true);
-                const onResize = () => measure(false);
+                const measure = (snap = false) => {
+                    const btn = btnRefs.current[value];
+                    if (!btn || !containerRef.current) return;
+                    const p = physRef.current;
+                    p.tx = btn.offsetLeft;
+                    p.tw = btn.offsetWidth;
+                    p.top = btn.offsetTop;
+                    p.h = btn.offsetHeight;
+                    if (!p.init || snap) {
+                        p.x = p.tx;
+                        p.w = p.tw;
+                        p.vx = 0;
+                        p.vw = 0;
+                        p.init = true;
+                        setReady(true);
+                        if (pillRef.current) {
+                            pillRef.current.style.width = `${p.w}px`;
+                            pillRef.current.style.height = `${p.h}px`;
+                            pillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0)`;
+                        }
+                    } else {
+                        startSpring();
+                    }
+                };
+
+                measure(false);
+                const onResize = () => measure(true);
                 window.addEventListener('resize', onResize);
                 return () => {
                     window.removeEventListener('resize', onResize);
-                    if (timerRef.current) clearTimeout(timerRef.current);
+                    if (physRef.current.raf) {
+                        cancelAnimationFrame(physRef.current.raf);
+                        physRef.current.raf = 0;
+                    }
                 };
             }, [value, options.length, options.map((o) => o.label).join('|')]);
 
@@ -975,28 +1083,23 @@
             return (
                 <div
                     ref={containerRef}
-                    className={`relative p-1 rounded-full ${fullWidth ? 'grid w-full' : 'inline-flex flex-wrap'} items-center`}
+                    className={`relative p-1 rounded-full max-w-full ${fullWidth ? 'grid w-full' : 'inline-flex flex-nowrap overflow-x-auto no-scrollbar'} items-center`}
                     style={{
                         background: 'var(--surface2)',
                         gridTemplateColumns: fullWidth ? `repeat(${options.length}, minmax(0, 1fr))` : undefined
                     }}
                 >
-                    {pill.ready && (
-                        <div
-                            aria-hidden="true"
-                            className="liquid-pill liquid-pill-gloss"
-                            style={{
-                                left: `${pill.left}px`,
-                                top: `${pill.top}px`,
-                                width: `${pill.width}px`,
-                                height: `${pill.height}px`,
-                                ...pillStyle,
-                                transition: pill.stretching
-                                    ? 'left 0.12s cubic-bezier(0.35, 0, 0.25, 1), width 0.12s cubic-bezier(0.35, 0, 0.25, 1), top 0.16s ease'
-                                    : 'left 0.34s cubic-bezier(0.22, 1.24, 0.36, 1), width 0.34s cubic-bezier(0.22, 1.24, 0.36, 1), top 0.26s ease, height 0.26s ease'
-                            }}
-                        />
-                    )}
+                    <div
+                        ref={pillRef}
+                        aria-hidden="true"
+                        className="liquid-pill liquid-pill-gloss"
+                        style={{
+                            left: 0,
+                            top: 0,
+                            opacity: ready ? 1 : 0,
+                            ...pillStyle
+                        }}
+                    />
                     {options.map((opt) => {
                         const isActive = opt.value === value;
                         return (
@@ -1005,10 +1108,10 @@
                                 ref={(el) => { btnRefs.current[opt.value] = el; }}
                                 type="button"
                                 onClick={() => onChange(opt.value)}
-                                className={`relative z-10 rounded-full font-display font-bold tracking-wide transition-colors duration-200 flex items-center justify-center gap-1.5 cursor-pointer select-none ${padClass}`}
+                                className={`relative z-10 rounded-full font-display font-bold tracking-wide transition-colors duration-200 flex items-center justify-center gap-1.5 cursor-pointer select-none whitespace-nowrap shrink-0 ${padClass}`}
                                 style={{ color: isActive ? '#FFFFFF' : 'var(--muted)' }}
                             >
-                                <span className="truncate">{opt.label}</span>
+                                <span>{opt.label}</span>
                                 {opt.badge > 0 && (
                                     <span
                                         className="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none"
@@ -1167,27 +1270,38 @@
                     off.width = size;
                     off.height = size;
                     const octx = off.getContext('2d');
+                    // Shaded cool blue-grey cloud belly underneath for realistic 3D contrast against pale sky
+                    const baseGrad = octx.createRadialGradient(size * 0.5, size * 0.62, size * 0.08, size * 0.5, size * 0.62, size * 0.42);
+                    baseGrad.addColorStop(0, 'rgba(165, 196, 228, 0.42)');
+                    baseGrad.addColorStop(0.6, 'rgba(182, 209, 236, 0.18)');
+                    baseGrad.addColorStop(1, 'rgba(182, 209, 236, 0)');
+                    octx.fillStyle = baseGrad;
+                    octx.beginPath();
+                    octx.arc(size * 0.5, size * 0.62, size * 0.42, 0, Math.PI * 2);
+                    octx.fill();
+
+                    // Bright sunlit white volumetric cloud crowns
                     const lobes = [
-                        [0.50, 0.50, 0.44, 0.34],
-                        [0.35, 0.54, 0.34, 0.28],
-                        [0.66, 0.53, 0.33, 0.26],
-                        [0.48, 0.38, 0.30, 0.24],
-                        [0.58, 0.62, 0.28, 0.20]
+                        [0.50, 0.46, 0.36, 0.92],
+                        [0.34, 0.52, 0.30, 0.78],
+                        [0.66, 0.51, 0.29, 0.76],
+                        [0.46, 0.35, 0.27, 0.85],
+                        [0.58, 0.58, 0.26, 0.55]
                     ];
                     lobes.forEach(([lx, ly, lr, alpha], idx) => {
                         const cx = (lx + Math.sin(seedOffset + idx * 1.9) * 0.05) * size;
                         const cy = (ly + Math.cos(seedOffset + idx * 2.3) * 0.04) * size;
                         const rad = lr * size;
-                        const g = octx.createRadialGradient(cx, cy, rad * 0.06, cx, cy, rad);
+                        const g = octx.createRadialGradient(cx, cy, rad * 0.05, cx, cy, rad);
                         if (warmTint && idx === 3) {
-                            g.addColorStop(0, `rgba(255, 248, 240, ${alpha})`);
-                            g.addColorStop(0.45, `rgba(255, 241, 228, ${alpha * 0.55})`);
-                            g.addColorStop(1, 'rgba(235, 242, 255, 0)');
+                            g.addColorStop(0, `rgba(255, 252, 248, ${alpha})`);
+                            g.addColorStop(0.5, `rgba(248, 251, 255, ${alpha * 0.55})`);
+                            g.addColorStop(1, 'rgba(220, 236, 252, 0)');
                         } else {
                             g.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
-                            g.addColorStop(0.5, `rgba(238, 245, 255, ${alpha * 0.55})`);
-                            g.addColorStop(0.8, `rgba(212, 226, 248, ${alpha * 0.18})`);
-                            g.addColorStop(1, 'rgba(212, 226, 248, 0)');
+                            g.addColorStop(0.48, `rgba(245, 250, 255, ${alpha * 0.58})`);
+                            g.addColorStop(0.78, `rgba(210, 228, 248, ${alpha * 0.18})`);
+                            g.addColorStop(1, 'rgba(210, 228, 248, 0)');
                         }
                         octx.fillStyle = g;
                         octx.beginPath();
@@ -1198,8 +1312,9 @@
                 };
                 const cloudSprites = [
                     createCloudSprite(0.4, false),
-                    createCloudSprite(2.1, true),
-                    createCloudSprite(4.2, false)
+                    createCloudSprite(1.7, true),
+                    createCloudSprite(3.1, false),
+                    createCloudSprite(4.8, true)
                 ];
 
                 const COLS = 44;
@@ -1210,7 +1325,7 @@
                 let vxNext = new Float32Array(gridSize);
                 let vyNext = new Float32Array(gridSize);
 
-                const CLOUD_COUNT = 190;
+                const CLOUD_COUNT = 175;
                 const clouds = Array.from({ length: CLOUD_COUNT }, (_, i) => {
                     const layer = i % 3;
                     return {
@@ -1218,12 +1333,12 @@
                         y: Math.random() * H,
                         vx: 0,
                         vy: 0,
-                        driftX: 0.12 + layer * 0.09 + Math.random() * 0.1,
-                        driftY: (Math.random() - 0.5) * 0.04,
-                        baseSize: 130 + layer * 68 + Math.random() * 85,
+                        driftX: 0.06 + layer * 0.035 + Math.random() * 0.03,
+                        driftY: (Math.random() - 0.5) * 0.015,
+                        baseSize: 155 + layer * 75 + Math.random() * 90,
                         angle: Math.random() * Math.PI * 2,
-                        spin: (Math.random() - 0.5) * 0.002,
-                        alpha: 0.42 + layer * 0.14 + Math.random() * 0.14,
+                        spin: (Math.random() - 0.5) * 0.0008,
+                        alpha: 0.52 + layer * 0.14 + Math.random() * 0.12,
                         density: 1,
                         sprite: cloudSprites[i % cloudSprites.length]
                     };
@@ -1261,16 +1376,17 @@
                     mouse.y = ny;
                     mouse.active = true;
 
-                    if (!darkRef.current && (Math.abs(mouse.vx) > 0.2 || Math.abs(mouse.vy) > 0.2)) {
+                    if (!darkRef.current && (Math.abs(mouse.vx) > 0.25 || Math.abs(mouse.vy) > 0.25)) {
                         const gx = (nx / W) * (COLS - 1);
                         const gy = (ny / H) * (ROWS - 1);
-                        const rad = 3.2;
+                        const rad = 2.6;
                         const ix0 = Math.max(0, Math.floor(gx - rad));
                         const ix1 = Math.min(COLS - 1, Math.ceil(gx + rad));
                         const iy0 = Math.max(0, Math.floor(gy - rad));
                         const iy1 = Math.min(ROWS - 1, Math.ceil(gy + rad));
-                        const clampedVx = Math.max(-28, Math.min(28, mouse.vx));
-                        const clampedVy = Math.max(-28, Math.min(28, mouse.vy));
+                        const clampedVx = Math.max(-7, Math.min(7, mouse.vx));
+                        const clampedVy = Math.max(-7, Math.min(7, mouse.vy));
+                        const moveMag = Math.hypot(clampedVx, clampedVy);
                         for (let iy = iy0; iy <= iy1; iy++) {
                             for (let ix = ix0; ix <= ix1; ix++) {
                                 const dx = ix - gx;
@@ -1279,11 +1395,11 @@
                                 if (dist2 < rad * rad) {
                                     const falloff = 1 - Math.sqrt(dist2) / rad;
                                     const idx = iy * COLS + ix;
-                                    const dist = Math.sqrt(dist2) + 0.35;
-                                    const partX = (dx / dist) * Math.hypot(clampedVx, clampedVy) * 0.42;
-                                    const partY = (dy / dist) * Math.hypot(clampedVx, clampedVy) * 0.42;
-                                    vxGrid[idx] += (clampedVx * 0.55 + partX) * falloff;
-                                    vyGrid[idx] += (clampedVy * 0.55 + partY) * falloff;
+                                    const dist = Math.sqrt(dist2) + 0.4;
+                                    const partX = (dx / dist) * moveMag * 0.09;
+                                    const partY = (dy / dist) * moveMag * 0.09;
+                                    vxGrid[idx] += (clampedVx * 0.08 + partX) * falloff;
+                                    vyGrid[idx] += (clampedVy * 0.08 + partY) * falloff;
                                 }
                             }
                         }
@@ -1303,14 +1419,14 @@
                     } else {
                         const gx = (e.clientX / W) * (COLS - 1);
                         const gy = (e.clientY / H) * (ROWS - 1);
-                        const rad = 4.2;
+                        const rad = 3.0;
                         for (let iy = Math.max(0, Math.floor(gy - rad)); iy <= Math.min(ROWS - 1, Math.ceil(gy + rad)); iy++) {
                             for (let ix = Math.max(0, Math.floor(gx - rad)); ix <= Math.min(COLS - 1, Math.ceil(gx + rad)); ix++) {
                                 const dx = ix - gx;
                                 const dy = iy - gy;
                                 const d = Math.hypot(dx, dy);
                                 if (d > 0.05 && d < rad) {
-                                    const f = (1 - d / rad) * 14;
+                                    const f = (1 - d / rad) * 2.2;
                                     const idx = iy * COLS + ix;
                                     vxGrid[idx] += (dx / d) * f;
                                     vyGrid[idx] += (dy / d) * f;
@@ -1432,9 +1548,9 @@
                         ctx.globalAlpha = 1;
                     } else {
                         const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
-                        skyGrad.addColorStop(0, '#CFE0FA');
-                        skyGrad.addColorStop(0.45, '#E4EEFC');
-                        skyGrad.addColorStop(1, '#F6F4F2');
+                        skyGrad.addColorStop(0, '#7BB8EA');
+                        skyGrad.addColorStop(0.5, '#A3D0F5');
+                        skyGrad.addColorStop(1, '#CBE4FA');
                         ctx.fillStyle = skyGrad;
                         ctx.fillRect(0, 0, W, H);
 
@@ -1444,8 +1560,8 @@
                                 const avgVx = (vxGrid[idx - 1] + vxGrid[idx + 1] + vxGrid[idx - COLS] + vxGrid[idx + COLS]) * 0.25;
                                 const avgVy = (vyGrid[idx - 1] + vyGrid[idx + 1] + vyGrid[idx - COLS] + vyGrid[idx + COLS]) * 0.25;
                                 const curl = (vyGrid[idx + 1] - vyGrid[idx - 1]) - (vxGrid[idx + COLS] - vxGrid[idx - COLS]);
-                                vxNext[idx] = (vxGrid[idx] * 0.72 + avgVx * 0.28 + curl * 0.03) * 0.955;
-                                vyNext[idx] = (vyGrid[idx] * 0.72 + avgVy * 0.28 - curl * 0.03) * 0.955;
+                                vxNext[idx] = (vxGrid[idx] * 0.72 + avgVx * 0.28 + curl * 0.025) * 0.915;
+                                vyNext[idx] = (vyGrid[idx] * 0.72 + avgVy * 0.28 - curl * 0.025) * 0.915;
                             }
                         }
                         let tmp = vxGrid; vxGrid = vxNext; vxNext = tmp;
@@ -1469,8 +1585,13 @@
                             const fvy = (vyGrid[i00] * (1 - fx) + vyGrid[i10] * fx) * (1 - fy) +
                                         (vyGrid[i01] * (1 - fx) + vyGrid[i11] * fx) * fy;
 
-                            c.vx = c.vx * 0.9 + fvx * 0.42;
-                            c.vy = c.vy * 0.9 + fvy * 0.42;
+                            c.vx = c.vx * 0.94 + fvx * 0.055;
+                            c.vy = c.vy * 0.94 + fvy * 0.055;
+                            const spd = Math.hypot(c.vx, c.vy);
+                            if (spd > 2.2) {
+                                c.vx = (c.vx / spd) * 2.2;
+                                c.vy = (c.vy / spd) * 2.2;
+                            }
                             c.x += c.driftX + c.vx;
                             c.y += c.driftY + c.vy;
 
@@ -1483,16 +1604,16 @@
                             const shearMag = Math.hypot(c.vx, c.vy);
                             if (mouse.active) {
                                 const md = Math.hypot(c.x - mouse.x, c.y - mouse.y);
-                                if (md < 120) {
-                                    c.density = Math.max(0.28, c.density - (1 - md / 120) * 0.08);
+                                if (md < 105) {
+                                    c.density = Math.max(0.45, c.density - (1 - md / 105) * 0.035);
                                 }
                             }
-                            c.density = Math.min(1, c.density + 0.008);
+                            c.density = Math.min(1, c.density + 0.005);
 
-                            const stretch = 1 + Math.min(0.65, shearMag * 0.09);
+                            const stretch = 1 + Math.min(0.32, shearMag * 0.12);
                             const squash = 1 / Math.sqrt(stretch);
-                            const flowAngle = shearMag > 0.35 ? Math.atan2(c.vy, c.vx) : c.angle;
-                            c.angle += c.spin + (fvx - fvy) * 0.002;
+                            const flowAngle = shearMag > 0.25 ? Math.atan2(c.vy, c.vx) : c.angle;
+                            c.angle += c.spin + (fvx - fvy) * 0.0012;
 
                             ctx.save();
                             ctx.translate(c.x, c.y);
@@ -1538,10 +1659,30 @@
             const [showWelcome, setShowWelcome] = useState(false);
 
             const [lang, setLang] = useState(() => localStorage.getItem('khasu_lang') || 'en');
+            const [langPhase, setLangPhase] = useState('idle');
+            const [langDir, setLangDir] = useState(1);
+            const langTimersRef = useRef([]);
+
             useEffect(() => {
                 localStorage.setItem('khasu_lang', lang);
                 document.documentElement.lang = lang;
             }, [lang]);
+
+            const switchLang = (next) => {
+                if (next === lang) return;
+                langTimersRef.current.forEach((id) => clearTimeout(id));
+                langTimersRef.current = [];
+                setLangDir(next === 'mn' ? 1 : -1);
+                setLangPhase('out');
+                const t1 = setTimeout(() => {
+                    setLang(next);
+                    setLangPhase('in');
+                }, 320);
+                const t2 = setTimeout(() => {
+                    setLangPhase('idle');
+                }, 860);
+                langTimersRef.current = [t1, t2];
+            };
 
             const t = (key) => (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || TRANSLATIONS.en[key] || key;
             const tRole = (role) => (lang === 'mn' ? (ROLE_LABELS_MN[role] || role) : role);
@@ -1832,13 +1973,6 @@
                     badge: isPresident && pendingIdeasCount > 0 ? pendingIdeasCount : 0
                 },
                 {
-                    id: 'service',
-                    label: t('navService'),
-                    mobileLabel: t('mService'),
-                    Icon: Clock,
-                    badge: 0
-                },
-                {
                     id: 'certificates',
                     label: t('navCerts'),
                     mobileLabel: t('mCerts'),
@@ -1868,53 +2002,270 @@
                 }] : [])
             ], [lang, isPresident, isHead, pendingHoursCount, pendingIdeasCount, adminBadgeCount]);
 
+            // Sidebar Orange Water-Droplet Pill (rAF Constant-Volume Spring + Live Drag Scrubbing)
             const navListRef = useRef(null);
             const itemRefs = useRef({});
-            const prevSideRectRef = useRef(null);
-            const sideTimerRef = useRef(null);
-            const [flowBar, setFlowBar] = useState({ top: 0, height: 46, visible: false, stretching: false });
+            const sidePillRef = useRef(null);
+            const sidePhysRef = useRef({ y: 0, vy: 0, h: 46, ty: 0, th: 46, init: false, visible: false, raf: 0 });
+            const sideDragRef = useRef({ active: false, moved: false, startY: 0, pointerId: null });
+            const [isSideDragging, setIsSideDragging] = useState(false);
 
-            useLayoutEffect(() => {
-                const measure = (animateStretch) => {
-                    const btn = itemRefs.current[activeTab];
-                    if (btn && navListRef.current) {
-                        const next = { top: btn.offsetTop, height: btn.offsetHeight };
-                        const prev = prevSideRectRef.current;
-                        if (animateStretch && prev && Math.abs(prev.top - next.top) > 6) {
-                            if (sideTimerRef.current) clearTimeout(sideTimerRef.current);
-                            const movingDown = next.top > prev.top;
-                            const spanTop = movingDown
-                                ? prev.top + (next.top - prev.top) * 0.22
-                                : next.top;
-                            const spanBottom = movingDown
-                                ? next.top + next.height
-                                : prev.top + prev.height - (prev.top - next.top) * 0.22;
-                            setFlowBar({
-                                top: spanTop,
-                                height: Math.max(next.height, spanBottom - spanTop),
-                                visible: true,
-                                stretching: true
-                            });
-                            sideTimerRef.current = setTimeout(() => {
-                                setFlowBar({ ...next, visible: true, stretching: false });
-                            }, 115);
-                        } else {
-                            setFlowBar({ ...next, visible: true, stretching: false });
-                        }
-                        prevSideRectRef.current = next;
+            const startSideSpring = () => {
+                const p = sidePhysRef.current;
+                if (p.raf) return;
+                const step = () => {
+                    const dy = p.ty - p.y;
+                    p.vy = (p.vy + dy * 0.22) * 0.72;
+                    p.y += p.vy;
+                    p.h += (p.th - p.h) * 0.28;
+
+                    const stretchY = 1 + Math.min(0.26, Math.abs(p.vy) * 0.015);
+                    const scaleX = 1 / Math.sqrt(stretchY);
+
+                    if (sidePillRef.current) {
+                        sidePillRef.current.style.height = `${p.h}px`;
+                        sidePillRef.current.style.opacity = p.visible ? '1' : '0';
+                        sidePillRef.current.style.transform = `translate3d(0, ${p.y}px, 0) scaleX(${scaleX}) scaleY(${stretchY})`;
+                    }
+
+                    if (sideDragRef.current.active || Math.abs(dy) > 0.25 || Math.abs(p.vy) > 0.2 || Math.abs(p.th - p.h) > 0.25) {
+                        p.raf = requestAnimationFrame(step);
                     } else {
-                        setFlowBar((prev) => ({ ...prev, visible: false }));
-                        prevSideRectRef.current = null;
+                        p.y = p.ty;
+                        p.h = p.th;
+                        p.vy = 0;
+                        p.raf = 0;
+                        if (sidePillRef.current) {
+                            sidePillRef.current.style.height = `${p.h}px`;
+                            sidePillRef.current.style.opacity = p.visible ? '1' : '0';
+                            sidePillRef.current.style.transform = `translate3d(0, ${p.y}px, 0) scaleX(1) scaleY(1)`;
+                        }
                     }
                 };
-                measure(true);
-                const onResize = () => measure(false);
+                p.raf = requestAnimationFrame(step);
+            };
+
+            useLayoutEffect(() => {
+                const measure = (snap = false) => {
+                    const btn = itemRefs.current[activeTab];
+                    const p = sidePhysRef.current;
+                    if (btn && navListRef.current) {
+                        if (!sideDragRef.current.active) {
+                            p.ty = btn.offsetTop;
+                            p.th = btn.offsetHeight;
+                        }
+                        p.visible = true;
+                        if (!p.init || snap) {
+                            p.y = p.ty;
+                            p.h = p.th;
+                            p.vy = 0;
+                            p.init = true;
+                            if (sidePillRef.current) {
+                                sidePillRef.current.style.height = `${p.h}px`;
+                                sidePillRef.current.style.opacity = '1';
+                                sidePillRef.current.style.transform = `translate3d(0, ${p.y}px, 0)`;
+                            }
+                        } else {
+                            startSideSpring();
+                        }
+                    } else {
+                        p.visible = false;
+                        if (sidePillRef.current) sidePillRef.current.style.opacity = '0';
+                    }
+                };
+                measure(false);
+                const onResize = () => measure(true);
                 window.addEventListener('resize', onResize);
                 return () => {
                     window.removeEventListener('resize', onResize);
-                    if (sideTimerRef.current) clearTimeout(sideTimerRef.current);
+                    if (sidePhysRef.current.raf) {
+                        cancelAnimationFrame(sidePhysRef.current.raf);
+                        sidePhysRef.current.raf = 0;
+                    }
                 };
             }, [activeTab, sidebarOpen, navItems.length, user, profile, lang]);
+
+            const handleSidePointerDown = (e) => {
+                if (e.button !== 0 && e.pointerType === 'mouse') return;
+                if (!navListRef.current) return;
+                sideDragRef.current = { active: true, moved: false, startY: e.clientY, pointerId: e.pointerId };
+                try { navListRef.current.setPointerCapture(e.pointerId); } catch {}
+            };
+
+            const handleSidePointerMove = (e) => {
+                const d = sideDragRef.current;
+                if (!d.active || !navListRef.current) return;
+                if (!d.moved && Math.abs(e.clientY - d.startY) <= 5) return;
+                if (!d.moved) {
+                    d.moved = true;
+                    setIsSideDragging(true);
+                }
+                const navRect = navListRef.current.getBoundingClientRect();
+                const firstBtn = itemRefs.current[navItems[0]?.id];
+                const lastBtn = itemRefs.current[navItems[navItems.length - 1]?.id];
+                if (!firstBtn || !lastBtn) return;
+
+                const p = sidePhysRef.current;
+                const minY = firstBtn.offsetTop;
+                const maxY = lastBtn.offsetTop;
+                const desiredY = Math.max(minY, Math.min(maxY, e.clientY - navRect.top - p.h / 2));
+                p.ty = desiredY;
+                p.visible = true;
+                startSideSpring();
+
+                const centerY = desiredY + p.h / 2;
+                for (const item of navItems) {
+                    const b = itemRefs.current[item.id];
+                    if (b && centerY >= b.offsetTop && centerY <= b.offsetTop + b.offsetHeight) {
+                        if (activeTab !== item.id) setActiveTab(item.id);
+                        break;
+                    }
+                }
+            };
+
+            const handleSidePointerUp = (e) => {
+                const d = sideDragRef.current;
+                if (!d.active) return;
+                const wasDragged = d.moved;
+                d.active = false;
+                setIsSideDragging(false);
+                try { navListRef.current?.releasePointerCapture(d.pointerId); } catch {}
+
+                // Snap spring cleanly onto active tab button
+                const btn = itemRefs.current[activeTab];
+                if (btn) {
+                    sidePhysRef.current.ty = btn.offsetTop;
+                    sidePhysRef.current.th = btn.offsetHeight;
+                    startSideSpring();
+                }
+                if (wasDragged) {
+                    setTimeout(() => { sideDragRef.current.moved = false; }, 60);
+                } else {
+                    d.moved = false;
+                }
+            };
+
+            // Mobile Bottom Dock rAF Sliding Orange Water Pill + Touch-Drag Scrubbing
+            const dockRef = useRef(null);
+            const dockBtnRefs = useRef({});
+            const dockPillRef = useRef(null);
+            const dockPhysRef = useRef({ x: 0, vx: 0, w: 54, tx: 0, tw: 54, h: 48, top: 6, init: false, visible: false, raf: 0 });
+            const dockDragRef = useRef({ active: false, moved: false, startX: 0, pointerId: null });
+
+            const startDockSpring = () => {
+                const p = dockPhysRef.current;
+                if (p.raf) return;
+                const step = () => {
+                    const dx = p.tx - p.x;
+                    const dw = p.tw - p.w;
+                    p.vx = (p.vx + dx * 0.24) * 0.72;
+                    p.x += p.vx;
+                    p.w += dw * 0.28;
+                    const stretchX = 1 + Math.min(0.22, Math.abs(p.vx) * 0.012);
+                    const scaleY = 1 / Math.sqrt(stretchX);
+                    if (dockPillRef.current) {
+                        dockPillRef.current.style.width = `${Math.max(32, p.w)}px`;
+                        dockPillRef.current.style.height = `${p.h}px`;
+                        dockPillRef.current.style.opacity = p.visible ? '1' : '0';
+                        dockPillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0) scaleX(${stretchX}) scaleY(${scaleY})`;
+                    }
+                    if (dockDragRef.current.active || Math.abs(dx) > 0.25 || Math.abs(p.vx) > 0.2 || Math.abs(dw) > 0.25) {
+                        p.raf = requestAnimationFrame(step);
+                    } else {
+                        p.x = p.tx; p.w = p.tw; p.vx = 0; p.raf = 0;
+                        if (dockPillRef.current) {
+                            dockPillRef.current.style.width = `${p.w}px`;
+                            dockPillRef.current.style.height = `${p.h}px`;
+                            dockPillRef.current.style.opacity = p.visible ? '1' : '0';
+                            dockPillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0) scaleX(1) scaleY(1)`;
+                        }
+                    }
+                };
+                p.raf = requestAnimationFrame(step);
+            };
+
+            useLayoutEffect(() => {
+                const measureDock = (snap = false) => {
+                    const btn = dockBtnRefs.current[activeTab];
+                    const p = dockPhysRef.current;
+                    if (btn && dockRef.current) {
+                        if (!dockDragRef.current.active) {
+                            p.tx = btn.offsetLeft;
+                            p.tw = btn.offsetWidth;
+                            p.h = btn.offsetHeight;
+                            p.top = btn.offsetTop;
+                        }
+                        p.visible = true;
+                        if (!p.init || snap) {
+                            p.x = p.tx; p.w = p.tw; p.vx = 0; p.init = true;
+                            if (dockPillRef.current) {
+                                dockPillRef.current.style.width = `${p.w}px`;
+                                dockPillRef.current.style.height = `${p.h}px`;
+                                dockPillRef.current.style.opacity = '1';
+                                dockPillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0)`;
+                            }
+                        } else {
+                            startDockSpring();
+                        }
+                    } else {
+                        p.visible = false;
+                        if (dockPillRef.current) dockPillRef.current.style.opacity = '0';
+                    }
+                };
+                measureDock(false);
+                const onResize = () => measureDock(true);
+                window.addEventListener('resize', onResize);
+                return () => {
+                    window.removeEventListener('resize', onResize);
+                    if (dockPhysRef.current.raf) { cancelAnimationFrame(dockPhysRef.current.raf); dockPhysRef.current.raf = 0; }
+                };
+            }, [activeTab, navItems.length, user, profile, lang]);
+
+            const handleDockPointerDown = (e) => {
+                if (!dockRef.current) return;
+                dockDragRef.current = { active: true, moved: false, startX: e.clientX, pointerId: e.pointerId };
+                try { dockRef.current.setPointerCapture(e.pointerId); } catch {}
+            };
+
+            const handleDockPointerMove = (e) => {
+                const d = dockDragRef.current;
+                if (!d.active || !dockRef.current) return;
+                if (!d.moved && Math.abs(e.clientX - d.startX) <= 6) return;
+                d.moved = true;
+                const rect = dockRef.current.getBoundingClientRect();
+                const firstBtn = dockBtnRefs.current[navItems[0]?.id];
+                const lastBtn = dockBtnRefs.current[navItems[navItems.length - 1]?.id];
+                if (!firstBtn || !lastBtn) return;
+                const p = dockPhysRef.current;
+                const desiredX = Math.max(firstBtn.offsetLeft, Math.min(lastBtn.offsetLeft, e.clientX - rect.left - p.w / 2));
+                p.tx = desiredX;
+                p.visible = true;
+                startDockSpring();
+                const centerX = desiredX + p.w / 2;
+                for (const item of navItems) {
+                    const b = dockBtnRefs.current[item.id];
+                    if (b && centerX >= b.offsetLeft && centerX <= b.offsetLeft + b.offsetWidth) {
+                        if (activeTab !== item.id) setActiveTab(item.id);
+                        break;
+                    }
+                }
+            };
+
+            const handleDockPointerUp = () => {
+                const d = dockDragRef.current;
+                if (!d.active) return;
+                const wasDragged = d.moved;
+                d.active = false;
+                try { dockRef.current?.releasePointerCapture(d.pointerId); } catch {}
+                const btn = dockBtnRefs.current[activeTab];
+                if (btn) {
+                    dockPhysRef.current.tx = btn.offsetLeft;
+                    dockPhysRef.current.tw = btn.offsetWidth;
+                    startDockSpring();
+                }
+                if (wasDragged) setTimeout(() => { dockDragRef.current.moved = false; }, 60);
+                else d.moved = false;
+            };
 
             const langOptions = [
                 { value: 'en', label: 'EN' },
@@ -1940,18 +2291,24 @@
                     <>
                         <InteractiveSkyCanvas darkMode={darkMode} />
                         <RadialThemeOverlay transition={themeTransition} />
-                        <IdentityGate
-                            profiles={profiles}
-                            darkMode={darkMode}
-                            onToggleTheme={handleToggleTheme}
-                            lang={lang}
-                            setLang={setLang}
-                            langOptions={langOptions}
-                            t={t}
-                            tRole={tRole}
-                            tSector={tSector}
-                            onRegistered={() => setShowWelcome(true)}
-                        />
+                        {langPhase !== 'idle' && <div className="lang-scan-beam" aria-hidden="true" />}
+                        <div
+                            className={`lang-stage ${langPhase === 'out' ? 'lang-out' : langPhase === 'in' ? 'lang-in' : ''}`}
+                            style={{ '--lang-dir': langDir }}
+                        >
+                            <IdentityGate
+                                profiles={profiles}
+                                darkMode={darkMode}
+                                onToggleTheme={handleToggleTheme}
+                                lang={lang}
+                                setLang={switchLang}
+                                langOptions={langOptions}
+                                t={t}
+                                tRole={tRole}
+                                tSector={tSector}
+                                onRegistered={() => setShowWelcome(true)}
+                            />
+                        </div>
                     </>
                 );
             }
@@ -1970,9 +2327,13 @@
                 : (navItems.find((n) => n.id === activeTab)?.label || t('navHome'));
 
             return (
-                <div className="min-h-screen flex flex-col md:flex-row relative">
+                <div
+                    className={`min-h-screen flex flex-col md:flex-row relative overflow-x-clip lang-stage ${langPhase === 'out' ? 'lang-out' : langPhase === 'in' ? 'lang-in' : ''}`}
+                    style={{ '--lang-dir': langDir }}
+                >
                     <InteractiveSkyCanvas darkMode={darkMode} />
                     <RadialThemeOverlay transition={themeTransition} />
+                    {langPhase !== 'idle' && <div className="lang-scan-beam" aria-hidden="true" />}
 
                     {showWelcome && (
                         <WelcomeOverlay
@@ -2006,7 +2367,7 @@
                                         </div>
                                         <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#A9B8DF] truncate">
                                             <span className="w-1.5 h-1.5 rounded-full bg-[#F97316] inline-block shrink-0" />
-                                            Orkhon Khasu
+                                            Orkhon KhaSu
                                         </div>
                                     </div>
                                 )}
@@ -2040,21 +2401,28 @@
                                     {t('portalNav')}
                                 </div>
                             )}
-                            <nav ref={navListRef} className="relative flex flex-col gap-1.5" role="tablist">
+                            <nav
+                                ref={navListRef}
+                                onPointerDown={handleSidePointerDown}
+                                onPointerMove={handleSidePointerMove}
+                                onPointerUp={handleSidePointerUp}
+                                onPointerCancel={handleSidePointerUp}
+                                className={`relative flex flex-col gap-1.5 select-none ${isSideDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                                style={{ touchAction: 'none' }}
+                                role="tablist"
+                            >
                                 <div
+                                    ref={sidePillRef}
                                     aria-hidden="true"
                                     className="liquid-pill liquid-pill-gloss sidebar-flow-bar"
                                     style={{
                                         left: 0,
                                         right: 0,
-                                        transform: `translate3d(0, ${flowBar.top}px, 0)`,
-                                        height: `${flowBar.height}px`,
-                                        opacity: flowBar.visible ? 1 : 0,
+                                        top: 0,
+                                        height: '46px',
+                                        opacity: 0,
                                         background: 'linear-gradient(135deg, #FF8A2B 0%, #F97316 100%)',
-                                        boxShadow: '0 8px 24px rgba(249, 115, 22, 0.42)',
-                                        transition: flowBar.stretching
-                                            ? 'transform 0.12s cubic-bezier(0.35, 0, 0.25, 1), height 0.12s cubic-bezier(0.35, 0, 0.25, 1), opacity 0.2s ease'
-                                            : 'transform 0.36s cubic-bezier(0.22, 1.24, 0.36, 1), height 0.34s cubic-bezier(0.22, 1.24, 0.36, 1), opacity 0.22s ease'
+                                        boxShadow: '0 8px 24px rgba(249, 115, 22, 0.42)'
                                     }}
                                 />
 
@@ -2066,9 +2434,10 @@
                                             ref={(el) => { itemRefs.current[item.id] = el; }}
                                             role="tab"
                                             aria-selected={isActive}
-                                            onClick={() => setActiveTab(item.id)}
+                                            onClick={() => { if (!sideDragRef.current.moved) setActiveTab(item.id); }}
                                             title={!sidebarOpen ? item.label : undefined}
-                                            className={`relative z-10 flex items-center w-full rounded-full transition-colors duration-200 font-bold text-sm cursor-pointer
+                                            className={`relative z-10 flex items-center w-full rounded-full transition-colors duration-200 font-bold text-sm
+                                                ${isSideDragging ? 'cursor-grabbing' : (isActive ? 'cursor-grab' : 'cursor-pointer')}
                                                 ${sidebarOpen ? 'px-4 py-3 justify-between' : 'p-3 justify-center'}
                                                 ${isActive ? 'text-white' : 'text-[#CED8F4] hover:text-white hover:bg-white/5'}`}
                                         >
@@ -2140,13 +2509,13 @@
                     {/* MAIN CONTENT SHELL */}
                     <div className="flex-1 flex flex-col min-w-0 relative z-10">
                         <header
-                            className="sticky top-0 z-20 px-4 md:px-8 py-3 flex items-center justify-between gap-2 backdrop-blur-md border-b"
+                            className="sticky top-0 z-20 h-14 md:h-auto px-3 md:px-8 md:py-3 flex items-center justify-between gap-2 backdrop-blur-md border-b"
                             style={{
-                                background: darkMode ? 'rgba(6, 11, 26, 0.72)' : 'rgba(233, 241, 252, 0.76)',
+                                background: darkMode ? 'rgba(6, 11, 26, 0.72)' : 'rgba(195, 223, 248, 0.72)',
                                 borderColor: 'var(--line)'
                             }}
                         >
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex items-center gap-2 min-w-0">
                                 <img
                                     src="./logo.jpg"
                                     alt="Logo"
@@ -2157,11 +2526,11 @@
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-2 shrink-0">
+                            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                                 <LiquidTabs
                                     options={langOptions}
                                     value={lang}
-                                    onChange={setLang}
+                                    onChange={switchLang}
                                     size="sm"
                                     variant="orange"
                                 />
@@ -2170,15 +2539,15 @@
                                     type="button"
                                     onClick={() => canModifyTreasury && setShowTreasuryModal(true)}
                                     title={canModifyTreasury ? t('clickManage') : t('treasury')}
-                                    className={`hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-transform ${canModifyTreasury ? 'cursor-pointer hover:-translate-y-0.5' : 'cursor-default'}`}
+                                    className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold transition-transform ${canModifyTreasury ? 'cursor-pointer hover:-translate-y-0.5' : 'cursor-default'}`}
                                     style={{
                                         background: 'var(--surface)',
                                         border: '1.5px solid var(--line-2)',
                                         color: 'var(--ink)'
                                     }}
                                 >
-                                    <span className="w-2 h-2 rounded-full" style={{ background: 'var(--orange)' }} />
-                                    <span className="text-[10px] uppercase tracking-wider" style={{ color: 'var(--muted)' }}>{t('treasury')}</span>
+                                    <span className="w-2 h-2 rounded-full shrink-0" style={{ background: 'var(--orange)' }} />
+                                    <span className="hidden sm:inline text-[10px] uppercase tracking-wider" style={{ color: 'var(--muted)' }}>{t('treasury')}</span>
                                     <span className="font-mono font-bold">₮{currentBalance.toLocaleString()}</span>
                                 </button>
 
@@ -2209,7 +2578,8 @@
                             </div>
                         </header>
 
-                        <main className="flex-1 w-full max-w-[1160px] mx-auto px-4 md:px-8 pt-6 pb-28 md:pb-14">
+                        <main className="flex-1 w-full max-w-[1160px] mx-auto px-3.5 md:px-8 pt-5 md:pt-6 pb-28 md:pb-12 flex flex-col">
+                            <div className="flex-1">
                             {activeTab === 'home' && (
                                 <DashboardView
                                     treasuryBalance={currentBalance}
@@ -2219,6 +2589,8 @@
                                     events={events}
                                     news={news}
                                     reminders={reminders}
+                                    meetings={meetings}
+                                    excuses={excuses}
                                     redZoneMembers={redZoneMembers}
                                     pendingExcusesCount={pendingExcusesCount}
                                     myAttendanceStat={attendanceStats[profile.userId || profile.id]}
@@ -2251,21 +2623,6 @@
                                     lang={lang}
                                     t={t}
                                     tSector={tSector}
-                                />
-                            )}
-
-                            {activeTab === 'service' && (
-                                <ServiceView
-                                    hours={hours}
-                                    reminders={reminders}
-                                    meetings={meetings}
-                                    excuses={excuses}
-                                    myAttendanceStat={attendanceStats[profile.userId || profile.id]}
-                                    profile={profile}
-                                    isPresident={isPresident}
-                                    notify={notify}
-                                    lang={lang}
-                                    t={t}
                                 />
                             )}
 
@@ -2349,33 +2706,56 @@
                                     tTier={tTier}
                                 />
                             )}
+                            </div>
+                            <SiteFooter t={t} />
                         </main>
                     </div>
 
-                    {/* MOBILE FLOATING NAVY BOTTOM BAR */}
+                    {/* MOBILE FLOATING NAVY BOTTOM DOCK (rAF Sliding Water Pill + Touch-Drag Scrubbing) */}
                     <nav
-                        className="md:hidden fixed left-2.5 right-2.5 bottom-2.5 z-40 rounded-full px-1.5 py-1.5 flex items-center justify-around shadow-2xl overflow-x-auto v3-scroll"
-                        style={{ background: 'var(--navy)', color: '#A9B8DF' }}
+                        ref={dockRef}
+                        onPointerDown={handleDockPointerDown}
+                        onPointerMove={handleDockPointerMove}
+                        onPointerUp={handleDockPointerUp}
+                        onPointerCancel={handleDockPointerUp}
+                        className="md:hidden fixed left-2.5 right-2.5 z-40 rounded-full p-1.5 flex items-center justify-between shadow-2xl select-none"
+                        style={{
+                            bottom: 'calc(10px + env(safe-area-inset-bottom, 0px))',
+                            background: 'var(--navy)',
+                            color: '#A9B8DF',
+                            touchAction: 'none',
+                            border: '1px solid rgba(255,255,255,0.12)'
+                        }}
                         aria-label="Mobile navigation"
                     >
+                        <div
+                            ref={dockPillRef}
+                            aria-hidden="true"
+                            className="liquid-pill liquid-pill-gloss"
+                            style={{
+                                left: 0,
+                                top: 0,
+                                opacity: 0,
+                                background: 'linear-gradient(135deg, #FF8A2B 0%, #F97316 100%)',
+                                boxShadow: '0 6px 18px rgba(249, 115, 22, 0.42)'
+                            }}
+                        />
                         {navItems.map((item) => {
                             const isActive = activeTab === item.id;
                             return (
                                 <button
                                     key={item.id}
-                                    onClick={() => setActiveTab(item.id)}
-                                    className="relative flex flex-col items-center justify-center gap-0.5 px-2 py-1.5 rounded-full transition-all shrink-0"
-                                    style={{
-                                        background: isActive ? '#F97316' : 'transparent',
-                                        color: isActive ? '#FFFFFF' : '#A9B8DF'
-                                    }}
+                                    ref={(el) => { dockBtnRefs.current[item.id] = el; }}
+                                    onClick={() => { if (!dockDragRef.current.moved) setActiveTab(item.id); }}
+                                    className="relative z-10 flex-1 min-h-[48px] flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-full transition-colors"
+                                    style={{ color: isActive ? '#FFFFFF' : '#A9B8DF' }}
                                 >
-                                    <item.Icon size={16} strokeWidth={isActive ? 2.5 : 2} />
-                                    <span className="text-[9.5px] font-bold leading-none">
+                                    <item.Icon size={17} strokeWidth={isActive ? 2.5 : 2} />
+                                    <span className="text-[9.5px] font-bold leading-none truncate max-w-full">
                                         {item.mobileLabel || item.label}
                                     </span>
                                     {item.badge > 0 && (
-                                        <span className="absolute -top-0.5 right-0.5 w-2 h-2 rounded-full bg-[#DC2626] ring-1 ring-[#121C42]" />
+                                        <span className="absolute top-1 right-1.5 w-2 h-2 rounded-full bg-[#DC2626] ring-1 ring-[#121C42]" />
                                     )}
                                 </button>
                             );
@@ -2445,8 +2825,40 @@
         }
 
         // ==========================================
-        // 7. WELCOME OVERLAY & PUBLIC LANDING / IDENTITY GATE
+        // 7. SITE FOOTER (Orkhon KhaSu School Logo), WELCOME OVERLAY & IDENTITY GATE
         // ==========================================
+        function SiteFooter({ t }) {
+            return (
+                <footer className="mt-10 pt-5 pb-4 border-t" style={{ borderColor: 'var(--line)' }}>
+                    <div className="v3-card px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="flex items-center gap-3.5">
+                            <img
+                                src="./school-logo.jpg"
+                                alt="Orkhon KhaSu School Logo"
+                                className="w-12 h-12 rounded-2xl object-contain bg-white p-1.5 shadow-sm shrink-0"
+                            />
+                            <img
+                                src="./logo.jpg"
+                                alt="Interact Club Logo"
+                                className="w-10 h-10 rounded-full object-cover bg-white p-0.5 shadow-sm shrink-0"
+                            />
+                            <div>
+                                <div className="font-display font-extrabold text-sm tracking-tight">
+                                    Orkhon KhaSu School · Interact Club
+                                </div>
+                                <div className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>
+                                    {t('serviceMotto')} · Rotary International
+                                </div>
+                            </div>
+                        </div>
+                        <div className="font-mono text-xs font-bold shrink-0" style={{ color: 'var(--faint)' }}>
+                            © {new Date().getFullYear()} Orkhon KhaSu
+                        </div>
+                    </div>
+                </footer>
+            );
+        }
+
         function WelcomeOverlay({ name, lang, onContinue }) {
             const first = String(name || 'Member').trim().split(/\s+/)[0];
             return (
@@ -2462,7 +2874,7 @@
                         <p className="text-[#CBD6F5] text-sm leading-relaxed">
                             {lang === 'mn'
                                 ? 'Орхон Хасу Интеракт клубын бүртгэл амжилттай үүслээ. Арга хэмжээ, ирц, сайн дурын цаг болон гэрчилгээгээ хянаарай.'
-                                : 'Your Orkhon Khasu Interact Club membership is live. Explore events, track hours & attendance, and earn your service certificate.'}
+                                : 'Your Orkhon KhaSu Interact Club membership is live. Explore events, track hours & attendance, and earn your service certificate.'}
                         </p>
                         <button onClick={onContinue} className="v3-btn v3-btn-orange w-full py-4 text-base font-display font-extrabold">
                             {lang === 'mn' ? 'Портал руу орох →' : 'Enter Club Hub →'}
@@ -2553,13 +2965,13 @@
                     <header
                         className="sticky top-0 z-20 backdrop-blur-md border-b"
                         style={{
-                            background: darkMode ? 'rgba(6, 11, 26, 0.72)' : 'rgba(233, 241, 252, 0.76)',
+                            background: darkMode ? 'rgba(6, 11, 26, 0.72)' : 'rgba(195, 223, 248, 0.72)',
                             borderColor: 'var(--line)'
                         }}
                     >
-                        <div className="max-w-[1220px] mx-auto px-5 h-[72px] flex items-center justify-between gap-3">
+                        <div className="max-w-[1220px] mx-auto px-4 sm:px-5 h-16 sm:h-[72px] flex items-center justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
-                                <img src="./logo.jpg" alt="Orkhon Khasu Interact Club Logo" className="w-11 h-11 rounded-full object-cover bg-white p-0.5 shadow" />
+                                <img src="./logo.jpg" alt="Orkhon KhaSu Interact Club Logo" className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover bg-white p-0.5 shadow" />
                                 <div className="min-w-0">
                                     <div className="font-display font-extrabold text-sm sm:text-base tracking-tight truncate">
                                         {t('clubName')}
@@ -2722,12 +3134,9 @@
                         </div>
                     </main>
 
-                    <footer className="py-5 border-t text-xs font-semibold" style={{ borderColor: 'var(--line)', color: 'var(--faint)' }}>
-                        <div className="max-w-[1220px] mx-auto px-5 flex flex-wrap justify-between gap-2">
-                            <span>{t('schoolSub')}</span>
-                            <span className="font-mono">© {new Date().getFullYear()} {t('clubShort')}</span>
-                        </div>
-                    </footer>
+                    <div className="max-w-[1220px] w-full mx-auto px-4 sm:px-5 pb-6">
+                        <SiteFooter t={t} />
+                    </div>
                 </div>
             );
         }
@@ -2756,7 +3165,7 @@
         // ==========================================
         function DashboardView({
             treasuryBalance, hours, profiles, profile, events, news, reminders,
-            redZoneMembers, pendingExcusesCount, myAttendanceStat,
+            meetings, excuses, redZoneMembers, pendingExcusesCount, myAttendanceStat,
             isPresident, isHead, canModifyTreasury,
             onOpenTreasury, onOpenMemberProfile, onOpenImageModal, onSelectEvent, onGoAdmin,
             notify, lang, t, tSector, tTier
@@ -2789,6 +3198,75 @@
             const [newsText, setNewsText] = useState('');
             const [newsImage, setNewsImage] = useState(null);
             const [commentInputs, setCommentInputs] = useState({});
+
+            // Quick Service Actions on Home (Hours + Excuses + Private Reminders)
+            const [hrAmount, setHrAmount] = useState('');
+            const [hrDesc, setHrDesc] = useState('');
+            const [remText, setRemText] = useState('');
+            const [remDate, setRemDate] = useState('');
+            const [excMeetingId, setExcMeetingId] = useState('');
+            const [excCustomTitle, setExcCustomTitle] = useState('');
+            const [excCustomDate, setExcCustomDate] = useState('');
+            const [excReason, setExcReason] = useState('');
+
+            const myHours = useMemo(() => hours.filter((h) => h.userId === profile.userId), [hours, profile.userId]);
+            const myExcuses = useMemo(() => (excuses || []).filter((e) => e.userId === profile.userId), [excuses, profile.userId]);
+            const sortedReminders = useMemo(() => [...reminders].sort((a, b) => dateSortValue(a.date) - dateSortValue(b.date)), [reminders]);
+
+            const handleLogHours = async (e) => {
+                e.preventDefault();
+                if (!hrAmount || !hrDesc.trim()) return;
+                await db.collection('hours').add({
+                    userId: profile.userId, userName: profile.name, amount: Number(hrAmount),
+                    description: hrDesc.trim(), status: 'Pending', timestamp: Date.now()
+                });
+                setHrAmount(''); setHrDesc('');
+                notify(lang === 'mn' ? 'Цаг илгээгдлээ!' : 'Hours submitted for approval!');
+            };
+
+            const handleAddReminder = async (e) => {
+                e.preventDefault();
+                if (!remText.trim() || !remDate) return;
+                await db.collection('reminders').add({ userId: profile.userId, text: remText.trim(), date: remDate, timestamp: Date.now() });
+                setRemText(''); setRemDate('');
+                notify(lang === 'mn' ? 'Сануулга нэмэгдлээ!' : 'Private reminder added!');
+            };
+
+            const handleDeleteReminder = async (id) => {
+                await db.collection('reminders').doc(id).delete();
+                notify('Reminder removed.');
+            };
+
+            const handleSubmitExcuse = async (e) => {
+                e.preventDefault();
+                if (!excReason.trim()) return;
+                let mId = excMeetingId;
+                let mTitle = excCustomTitle.trim();
+                let mDate = excCustomDate;
+                if (excMeetingId && excMeetingId !== '__custom__') {
+                    const found = (meetings || []).find((m) => m.id === excMeetingId);
+                    if (found) { mTitle = found.title; mDate = found.date; }
+                } else {
+                    mId = '';
+                    if (!mTitle || !mDate) {
+                        alert(lang === 'mn' ? 'Хурлын нэр болон огноог оруулна уу.' : 'Please provide the meeting name and date.');
+                        return;
+                    }
+                }
+                await db.collection('excuses').add({
+                    meetingId: mId,
+                    meetingTitle: mTitle,
+                    meetingDate: mDate,
+                    userId: profile.userId,
+                    userName: profile.name,
+                    userSector: profile.sector,
+                    reason: excReason.trim(),
+                    status: 'Pending',
+                    timestamp: Date.now()
+                });
+                setExcMeetingId(''); setExcCustomTitle(''); setExcCustomDate(''); setExcReason('');
+                notify(lang === 'mn' ? 'Чөлөөний хүсэлт илгээгдлээ!' : 'Excuse permission sent to the Presidents!');
+            };
 
             const handleApproveHour = async (id) => {
                 await db.collection('hours').doc(id).update({ status: 'Approved' });
@@ -3033,9 +3511,117 @@
                         </section>
                     )}
 
+                    {/* QUICK SERVICE HUB ON HOME (Non-Presidents: Log Hours + My Attendance & Excuse) */}
+                    {!isPresident && (
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                            {/* Quick Log Volunteer Hours */}
+                            <section className="v3-card p-5 sm:p-6 space-y-4">
+                                <div className="flex items-center justify-between gap-2">
+                                    <h2 className="font-display font-extrabold text-lg flex items-center gap-2">
+                                        <Clock size={18} style={{ color: 'var(--orange)' }} /> {t('logHours')}
+                                    </h2>
+                                    <span className="v3-pill v3-card-soft font-mono text-[11px]">
+                                        {myHours.length} logs
+                                    </span>
+                                </div>
+                                <form onSubmit={handleLogHours} className="flex flex-col sm:flex-row gap-2.5">
+                                    <input type="number" required min="0.5" step="0.5" placeholder="Hrs" value={hrAmount} onChange={(e) => setHrAmount(e.target.value)} className="v3-input font-mono sm:w-24" />
+                                    <input type="text" required placeholder={lang === 'mn' ? 'Үйл ажиллагааны тайлбар...' : 'Activity description...'} value={hrDesc} onChange={(e) => setHrDesc(e.target.value)} className="v3-input flex-1" />
+                                    <button type="submit" className="v3-btn v3-btn-orange px-5 shrink-0 text-xs">{t('submitHours')}</button>
+                                </form>
+                                {myHours.length > 0 && (
+                                    <div className="space-y-1.5 max-h-40 overflow-y-auto v3-scroll pr-1">
+                                        {myHours.slice(0, 8).map((h) => (
+                                            <div key={h.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs v3-card-soft">
+                                                <span className="font-bold truncate">{h.description}</span>
+                                                <div className="flex items-center gap-2 shrink-0">
+                                                    <span className="font-mono font-bold">{h.amount}h</span>
+                                                    <span className="v3-pill py-0.5 px-2 text-[10px]" style={{ background: h.status === 'Approved' ? 'var(--good-soft)' : 'var(--orange-soft)', color: h.status === 'Approved' ? 'var(--good)' : 'var(--orange)' }}>
+                                                        {h.status}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </section>
+
+                            {/* My Attendance & Send Excuse Permission */}
+                            <section className="v3-card p-5 sm:p-6 space-y-4">
+                                <div className="flex items-center justify-between gap-2 flex-wrap">
+                                    <h2 className="font-display font-extrabold text-lg flex items-center gap-2">
+                                        <FileText size={18} style={{ color: 'var(--brand)' }} /> {t('submitExcuseTitle')}
+                                    </h2>
+                                    <div className="flex items-center gap-1.5 text-[11px] font-bold">
+                                        <span className="v3-pill py-0.5 px-2.5" style={{ background: 'var(--good-soft)', color: 'var(--good)' }}>{t('present')}: {myAttendanceStat?.present || 0}</span>
+                                        <span className="v3-pill py-0.5 px-2.5" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}>{t('excused')}: {myAttendanceStat?.excused || 0}</span>
+                                        <span className="v3-pill py-0.5 px-2.5" style={{ background: myAbsences >= 3 ? '#DC2626' : 'var(--surface2)', color: myAbsences >= 3 ? '#FFFFFF' : 'var(--ink)' }}>{t('absent')}: {myAbsences}/3</span>
+                                    </div>
+                                </div>
+                                <form onSubmit={handleSubmitExcuse} className="space-y-2.5">
+                                    <select required value={excMeetingId} onChange={(e) => setExcMeetingId(e.target.value)} className="v3-input text-xs cursor-pointer">
+                                        <option value="">-- {t('selectMeeting')} --</option>
+                                        {(meetings || []).map((m) => (
+                                            <option key={m.id} value={m.id}>{m.title} ({formatReadableDate(m.date, lang)})</option>
+                                        ))}
+                                        <option value="__custom__">{t('otherMeeting')}</option>
+                                    </select>
+                                    {excMeetingId === '__custom__' && (
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                            <input required type="text" value={excCustomTitle} onChange={(e) => setExcCustomTitle(e.target.value)} placeholder={t('meetingTitleLabel')} className="v3-input text-xs" />
+                                            <input required type="date" value={excCustomDate} onChange={(e) => setExcCustomDate(e.target.value)} className="v3-input font-mono text-xs" />
+                                        </div>
+                                    )}
+                                    <div className="flex flex-col sm:flex-row gap-2">
+                                        <input required type="text" value={excReason} onChange={(e) => setExcReason(e.target.value)} placeholder={t('excuseReason')} className="v3-input text-xs flex-1" />
+                                        <button type="submit" className="v3-btn v3-btn-pri px-5 text-xs shrink-0"><Send size={13} /> {t('sendExcuse')}</button>
+                                    </div>
+                                </form>
+                                {myExcuses.length > 0 && (
+                                    <div className="space-y-1.5 max-h-32 overflow-y-auto v3-scroll pr-1">
+                                        {myExcuses.slice(0, 5).map((ex) => (
+                                            <div key={ex.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs v3-card-soft">
+                                                <span className="font-bold truncate">{ex.meetingTitle} · <span className="font-normal opacity-75">{ex.reason}</span></span>
+                                                <span className="v3-pill py-0.5 px-2 text-[10px] shrink-0" style={{ background: ex.status === 'Accepted' ? 'var(--good-soft)' : ex.status === 'Declined' ? 'var(--bad-soft)' : 'var(--orange-soft)', color: ex.status === 'Accepted' ? 'var(--good)' : ex.status === 'Declined' ? 'var(--bad)' : 'var(--orange)' }}>
+                                                    {ex.status === 'Accepted' ? t('accepted') : ex.status === 'Declined' ? t('declined') : t('pending')}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </section>
+                        </div>
+                    )}
+
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
                         <div className="lg:col-span-8 space-y-7">
-                            <DashboardCalendar events={events} reminders={reminders} onSelectEvent={onSelectEvent} lang={lang} />
+                            <div className="space-y-4">
+                                <DashboardCalendar events={events} reminders={reminders} onSelectEvent={onSelectEvent} lang={lang} />
+
+                                {/* Inline Private Reminders Bar synced with Calendar */}
+                                <section className="v3-card p-4 sm:p-5 space-y-3">
+                                    <form onSubmit={handleAddReminder} className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                                        <span className="font-display font-extrabold text-xs flex items-center gap-1.5 shrink-0" style={{ color: 'var(--good)' }}>
+                                            <Bell size={15} /> {t('reminders')}
+                                        </span>
+                                        <input type="text" required placeholder={t('addReminder')} value={remText} onChange={(e) => setRemText(e.target.value)} className="v3-input py-2 text-xs flex-1" />
+                                        <input type="date" required value={remDate} onChange={(e) => setRemDate(e.target.value)} className="v3-input py-2 font-mono text-xs sm:w-40" />
+                                        <button type="submit" className="v3-btn v3-btn-good py-2 px-4 text-xs shrink-0"><Plus size={14} /> Add</button>
+                                    </form>
+                                    {sortedReminders.length > 0 && (
+                                        <div className="flex flex-wrap gap-2">
+                                            {sortedReminders.map((rm) => (
+                                                <span key={rm.id} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold v3-card-soft">
+                                                    <span>🔔 {rm.text} <span className="font-mono text-[10px] opacity-70">({formatReadableDate(rm.date, lang)})</span></span>
+                                                    <button onClick={() => handleDeleteReminder(rm.id)} className="opacity-60 hover:opacity-100" style={{ color: 'var(--bad)' }} title="Delete reminder">
+                                                        <XCircle size={13} />
+                                                    </button>
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                </section>
+                            </div>
 
                             <section className="v3-card p-6 sm:p-7 space-y-6">
                                 <div className="flex items-center justify-between">
@@ -3273,12 +3859,12 @@
                     </div>
 
                     <div className="grid grid-cols-7">
-                        {blanks.map((b) => <div key={`b-${b}`} className="min-h-[64px] sm:min-h-[82px] border-b border-r" style={{ borderColor: 'var(--line)' }} />)}
+                        {blanks.map((b) => <div key={`b-${b}`} className="min-h-[52px] sm:min-h-[82px] border-b border-r" style={{ borderColor: 'var(--line)' }} />)}
                         {days.map((d) => {
                             const { dayEvents, dayReminders } = getItemsForDay(d);
                             const isToday = today.getFullYear() === year && today.getMonth() === month && today.getDate() === d;
                             return (
-                                <div key={d} className="min-h-[64px] sm:min-h-[82px] p-1 sm:p-1.5 border-b border-r flex flex-col" style={{ borderColor: 'var(--line)', background: isToday ? 'var(--orange-soft)' : 'transparent' }}>
+                                <div key={d} className="min-h-[52px] sm:min-h-[82px] p-1 sm:p-1.5 border-b border-r flex flex-col" style={{ borderColor: 'var(--line)', background: isToday ? 'var(--orange-soft)' : 'transparent' }}>
                                     <span className="text-xs font-extrabold w-6 h-6 rounded-full flex items-center justify-center" style={{ background: isToday ? '#F97316' : 'transparent', color: isToday ? '#FFFFFF' : 'var(--muted)' }}>
                                         {d}
                                     </span>
@@ -3335,8 +3921,8 @@
             };
 
             return (
-                <div className="fixed inset-0 bg-[#050917]/70 backdrop-blur-sm flex items-center justify-center z-[100] p-4" onClick={onClose}>
-                    <div className="v3-card w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl anim-fade-up" onClick={(e) => e.stopPropagation()}>
+                <div className="fixed inset-0 bg-[#050917]/70 backdrop-blur-sm flex items-end sm:items-center justify-center z-[100] p-0 sm:p-4" onClick={onClose}>
+                    <div className="v3-card w-full max-w-xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl anim-fade-up rounded-b-none sm:rounded-b-[26px]" onClick={(e) => e.stopPropagation()}>
                         <div className="p-6 flex items-start justify-between gap-3" style={{ background: 'var(--navy)', color: '#FFFFFF' }}>
                             <div className="min-w-0">
                                 <span className="font-mono text-xs font-bold text-[#FF8A2B]">{formatReadableDate(event.date, lang)}</span>
@@ -4023,7 +4609,7 @@
                     <div className="cert-body">
                         <div className="cert-seal">
                             <b className="font-display text-[10px] uppercase tracking-wider">{t('certVerifiedSeal')}</b>
-                            <span className="text-[8.5px] font-bold leading-tight mt-0.5 hidden sm:block">Orkhon Khasu</span>
+                            <span className="text-[8.5px] font-bold leading-tight mt-0.5 hidden sm:block">Orkhon KhaSu</span>
                         </div>
 
                         <div className="font-display text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F97316] pr-24">
@@ -4184,7 +4770,7 @@
                                 <div style="font-size:11px;color:#CBD6F5;font-weight:700">${esc(t('serviceMotto'))}</div>
                             </div>
                             <div class="body">
-                                <div class="seal"><b>${esc(t('certVerifiedSeal'))}</b><span>Orkhon Khasu</span></div>
+                                <div class="seal"><b>${esc(t('certVerifiedSeal'))}</b><span>Orkhon KhaSu</span></div>
                                 <div style="font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#F97316;padding-right:110px">${esc(t('certHeader'))}</div>
                                 <h1 style="margin:6px 0 0;font-size:28px;font-weight:900;color:#121C42;padding-right:110px">${esc(t('certMainTitle'))}</h1>
                                 <p style="margin:20px 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#5A678C">${esc(t('certCertifies'))}</p>
@@ -4218,7 +4804,7 @@
                     .seal { position: absolute; top: 24px; right: 26px; width: 96px; height: 96px; border-radius: 50%; background: #F97316; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: inset 0 0 0 5px #F97316, inset 0 0 0 7px #fff; transform: rotate(-8deg); font-size: 10px; font-weight: 800; }
                     @media print { body { background: #fff; padding: 0; } .toolbar { display: none; } .cert { border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
                 </style></head><body>
-                <div class="toolbar"><strong>Orkhon Khasu Interact Club — ${membersList.length} Certificate(s)</strong><button class="btn" onclick="window.print()">Print / Save All as PDF</button></div>
+                <div class="toolbar"><strong>Orkhon KhaSu Interact Club — ${membersList.length} Certificate(s)</strong><button class="btn" onclick="window.print()">Print / Save All as PDF</button></div>
                 ${cardsHtml}</body></html>`;
             };
 
@@ -4313,19 +4899,21 @@
 
                     {(isPresident || isHead) && (
                         <section className="v3-card p-5 space-y-4">
-                            <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-                                <div className="relative flex-1 max-w-md">
+                            <div className="flex flex-col gap-3">
+                                <div className="relative w-full">
                                     <Search className="absolute left-3.5 top-1/2 -translate-y-1/2" size={16} style={{ color: 'var(--faint)' }} />
                                     <input
                                         type="text"
                                         value={searchTerm}
                                         onChange={(e) => setSearchTerm(e.target.value)}
                                         placeholder={t('searchMembersPh')}
-                                        className="v3-input pl-10 py-2 text-xs"
+                                        className="v3-input pl-10 py-2 text-xs w-full"
                                     />
                                 </div>
                                 {isPresident && (
-                                    <LiquidTabs options={sectorFilterOptions} value={sectorFilter} onChange={setSectorFilter} size="sm" variant="orange" />
+                                    <div className="w-full overflow-x-auto no-scrollbar">
+                                        <LiquidTabs options={sectorFilterOptions} value={sectorFilter} onChange={setSectorFilter} size="sm" variant="orange" />
+                                    </div>
                                 )}
                             </div>
 
@@ -4519,8 +5107,8 @@
             const absCount = attendanceStat?.absent || 0;
 
             return (
-                <div className="fixed inset-0 bg-[#050917]/70 backdrop-blur-sm flex items-center justify-center z-[100] p-4" onClick={onClose}>
-                    <div className="v3-card w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl anim-fade-up" onClick={(e) => e.stopPropagation()}>
+                <div className="fixed inset-0 bg-[#050917]/70 backdrop-blur-sm flex items-end sm:items-center justify-center z-[100] p-0 sm:p-4" onClick={onClose}>
+                    <div className="v3-card w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl anim-fade-up rounded-b-none sm:rounded-b-[26px]" onClick={(e) => e.stopPropagation()}>
                         <div className="p-6 flex items-center justify-between gap-3" style={{ background: 'var(--navy)', color: '#FFFFFF' }}>
                             <div className="min-w-0">
                                 <span className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-[#FF8A2B]">Member Dossier</span>
@@ -4732,8 +5320,7 @@
             const adminTabOptions = [
                 { value: 'attendance', label: t('tabAttendance'), badge: (isPresident ? pendingExcuses.length : 0) + redZoneMembers.length },
                 { value: 'roster', label: t('tabRoster') },
-                ...(isPresident ? [{ value: 'reports', label: t('tabReports'), badge: openReports.length }] : []),
-                ...(canModifyTreasury ? [{ value: 'treasury', label: t('tabTreasury') }] : [])
+                ...(isPresident ? [{ value: 'reports', label: t('tabReports'), badge: openReports.length }] : [])
             ];
 
             const handleCreateMeeting = async (e) => {
@@ -5397,10 +5984,6 @@
                             </div>
                         </section>
                     )}
-
-                    {subTab === 'treasury' && canModifyTreasury && (
-                        <TreasuryLedgerPanel profile={currentUser} balance={treasuryBalance} treasuryRecords={treasuryRecords} notify={notify} t={t} />
-                    )}
                 </div>
             );
         }
@@ -5459,8 +6042,8 @@
 
         function TreasuryModal({ onClose, profile, balance, treasuryRecords, notify, t }) {
             return (
-                <div className="fixed inset-0 bg-[#050917]/70 backdrop-blur-sm flex items-center justify-center z-[100] p-4" onClick={onClose}>
-                    <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto v3-scroll rounded-[28px] relative anim-fade-up" onClick={(e) => e.stopPropagation()}>
+                <div className="fixed inset-0 bg-[#050917]/70 backdrop-blur-sm flex items-end sm:items-center justify-center z-[100] p-0 sm:p-4" onClick={onClose}>
+                    <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto v3-scroll rounded-t-[28px] sm:rounded-[28px] relative anim-fade-up" onClick={(e) => e.stopPropagation()}>
                         <button onClick={onClose} className="absolute top-5 right-5 z-10 p-2 rounded-full bg-white/15 text-white hover:bg-white/25"><XCircle size={22} /></button>
                         <TreasuryLedgerPanel profile={profile} balance={balance} treasuryRecords={treasuryRecords} notify={notify} t={t} />
                     </div>
