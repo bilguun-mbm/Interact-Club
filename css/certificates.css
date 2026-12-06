@@ -1,0 +1,123 @@
+/* ==========================================
+   Orkhon KhaSu Interact Club — Official Certificate & Bulk Print Styles
+   ========================================== */
+.cert-sheet {
+    position: relative;
+    background: #FFFEFA;
+    color: #101A3E;
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 26px 64px rgba(16, 26, 62, 0.22);
+    border: 1px solid #C8D4EA;
+}
+.cert-sheet .cert-outer-frame {
+    position: relative;
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    border: 3px solid #121C42;
+    outline: 1.5px solid #D97706;
+    outline-offset: -7px;
+    background: linear-gradient(180deg, #FFFEFA 0%, #FBF8F1 100%);
+    overflow: hidden;
+}
+.cert-sheet .cert-band {
+    position: relative;
+    background: linear-gradient(180deg, #0B1538 0%, #1F2E75 50%, #0F1A42 100%);
+    color: #FFFFFF;
+    padding: 28px 16px;
+    border-right: 4px solid #D97706;
+    box-shadow: inset -3px 0 0 #F97316, inset -5px 0 0 #121C42;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: center;
+}
+.cert-sheet .cert-body {
+    position: relative;
+    padding: 34px 40px 28px;
+    text-align: center;
+    overflow: hidden;
+}
+.cert-sheet .cert-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 300px;
+    height: 300px;
+    transform: translate(-50%, -50%);
+    opacity: 0.045;
+    pointer-events: none;
+    object-fit: contain;
+    filter: grayscale(100%);
+}
+.cert-sheet .cert-corner {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    pointer-events: none;
+    color: #D97706;
+}
+.cert-sheet .cert-seal {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #FBBF24 0%, #F59E0B 45%, #D97706 100%);
+    color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.34), inset 0 0 0 4px #D97706, inset 0 0 0 6px rgba(255,255,255,0.85);
+    transform: rotate(-6deg);
+    shrink: 0;
+}
+@media (max-width: 720px) {
+    .cert-sheet { padding: 8px; }
+    .cert-sheet .cert-outer-frame { grid-template-columns: 1fr; }
+    .cert-sheet .cert-band { flex-direction: row; border-right: 0; border-bottom: 4px solid #D97706; box-shadow: none; padding: 14px 16px; justify-content: space-between; }
+    .cert-sheet .cert-body { padding: 24px 18px 20px; }
+    .cert-sheet .cert-seal { width: 68px; height: 68px; }
+}
+
+#bulkCertPrintRoot { display: none; }
+@media print {
+    @page { size: landscape; margin: 10mm; }
+    html, body { background: #FFFFFF !important; }
+    body * { visibility: hidden !important; }
+    body.printing-bulk #bulkCertPrintRoot,
+    body.printing-bulk #bulkCertPrintRoot * { visibility: visible !important; }
+    body.printing-bulk #bulkCertPrintRoot {
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+    }
+    body.printing-bulk .cert-page-item {
+        page-break-after: always !important;
+        break-after: page !important;
+        margin-bottom: 0 !important;
+    }
+    body.printing-bulk .cert-page-item:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+    }
+    body:not(.printing-bulk) #singleCertPrintRoot,
+    body:not(.printing-bulk) #singleCertPrintRoot * { visibility: visible !important; }
+    body:not(.printing-bulk) #singleCertPrintRoot {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+    }
+    .cert-sheet {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}

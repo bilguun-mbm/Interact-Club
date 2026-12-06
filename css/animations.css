@@ -1,0 +1,142 @@
+/* ==========================================
+   Orkhon KhaSu Interact Club — Motion, Liquid UI & Language Transitions
+   ========================================== */
+/* Futuristic Language Switch Choreography (critically damped, zero-overshoot, no micro-shake) */
+.lang-stage {
+    /* No perspective/transform here so fixed modals stay anchored to viewport */
+}
+.lang-stage h1, .lang-stage h2, .lang-stage h3, .lang-stage h4,
+.lang-stage p, .lang-stage span, .lang-stage button, .lang-stage a,
+.lang-stage label, .lang-stage th, .lang-stage td, .lang-stage li {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, filter 0.24s ease;
+}
+.lang-stage.lang-out h1, .lang-stage.lang-out h2, .lang-stage.lang-out h3,
+.lang-stage.lang-out p, .lang-stage.lang-out label, .lang-stage.lang-out li {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translate3d(calc(var(--lang-dir, 1) * 18px), -6px, 0) scale(0.985);
+}
+.lang-stage.lang-out button:not(.liquid-btn) > span, .lang-stage.lang-out a > span, .lang-stage.lang-out .v3-pill {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate3d(calc(var(--lang-dir, 1) * 12px), -4px, 0) scale(0.97);
+}
+.lang-stage.lang-out .v3-card {
+    border-color: rgba(249, 115, 22, 0.36);
+    box-shadow: 0 0 24px rgba(249, 115, 22, 0.14);
+}
+@keyframes langFlyIn {
+    0% {
+        opacity: 0;
+        filter: blur(4px);
+        transform: translate3d(calc(var(--lang-dir, 1) * -18px), 6px, 0) scale(0.99);
+    }
+    100% {
+        opacity: 1;
+        filter: none;
+        transform: none;
+    }
+}
+.lang-stage.lang-in h1, .lang-stage.lang-in h2, .lang-stage.lang-in h3,
+.lang-stage.lang-in p, .lang-stage.lang-in label, .lang-stage.lang-in li,
+.lang-stage.lang-in button:not(.liquid-btn) > span, .lang-stage.lang-in a > span, .lang-stage.lang-in .v3-pill {
+    animation: langFlyIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lang-stage.lang-in h2, .lang-stage.lang-in p { animation-delay: 0.03s; }
+.lang-stage.lang-in button:not(.liquid-btn) > span, .lang-stage.lang-in .v3-pill { animation-delay: 0.05s; }
+.lang-stage.lang-in li, .lang-stage.lang-in label { animation-delay: 0.07s; }
+.liquid-track, .liquid-track * {
+    transition-property: color, background-color, border-color, box-shadow !important;
+}
+
+@keyframes scanSweep {
+    0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+    25% { opacity: 0.95; }
+    80% { opacity: 0.85; }
+    100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+}
+.lang-scan-beam {
+    position: fixed;
+    inset: -10% 0;
+    width: 38vw;
+    pointer-events: none;
+    z-index: 9990;
+    background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.16) 35%, rgba(249, 115, 22, 0.32) 55%, rgba(255, 255, 255, 0.45) 62%, transparent 100%);
+    filter: blur(8px);
+    animation: scanSweep 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Mobile-first touch sizing & prevent iOS input zoom */
+
+.liquid-pill {
+    position: absolute;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, width, height;
+    transform-origin: center center;
+}
+.liquid-pill-gloss::after {
+    content: "";
+    position: absolute;
+    inset: 1px 6px auto 6px;
+    height: 40%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+    pointer-events: none;
+}
+
+@keyframes redPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+    50% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); }
+}
+.red-zone-pulse { animation: redPulse 2s ease-in-out infinite; }
+
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.anim-fade-up { animation: fadeUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+@keyframes blockEnter {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.986);
+        filter: blur(3px);
+    }
+    100% {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+.tab-stage > div > * {
+    animation: blockEnter 0.46s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.tab-stage > div > *:nth-child(1) { animation-delay: 0ms; }
+.tab-stage > div > *:nth-child(2) { animation-delay: 55ms; }
+.tab-stage > div > *:nth-child(3) { animation-delay: 110ms; }
+.tab-stage > div > *:nth-child(4) { animation-delay: 165ms; }
+.tab-stage > div > *:nth-child(5) { animation-delay: 220ms; }
+.tab-stage > div > *:nth-child(6) { animation-delay: 275ms; }
+.tab-stage > div > *:nth-child(n+7) { animation-delay: 320ms; }
+.tab-stage .v3-card,
+.tab-stage article {
+    animation: blockEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.tab-stage .grid > *:nth-child(1) { animation-delay: 30ms; }
+.tab-stage .grid > *:nth-child(2) { animation-delay: 85ms; }
+.tab-stage .grid > *:nth-child(3) { animation-delay: 140ms; }
+.tab-stage .grid > *:nth-child(4) { animation-delay: 195ms; }
+.tab-stage .grid > *:nth-child(5) { animation-delay: 250ms; }
+.tab-stage .grid > *:nth-child(n+6) { animation-delay: 300ms; }
+
+.sunmoon-sun { transition: transform 0.52s cubic-bezier(0.34, 1.45, 0.64, 1); transform-origin: center; }
+.sunmoon-rays { transition: transform 0.52s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.32s ease; transform-origin: center; }
+.sunmoon-mask-circle { transition: transform 0.54s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.sunmoon-stars { transition: opacity 0.4s ease 0.14s, transform 0.48s cubic-bezier(0.34, 1.5, 0.64, 1) 0.1s; transform-origin: center; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
