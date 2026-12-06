@@ -14,7 +14,7 @@
     <!-- Fonts with full Cyrillic + Extended Cyrillic (Mongolian Ө ө Ү ү) support -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Montserrat:wght@600;700;800;900&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -25,6 +25,7 @@
                 extend: {
                     fontFamily: {
                         display: ['Montserrat', 'Inter', 'system-ui', 'sans-serif'],
+                        serif: ['Playfair Display', 'Georgia', 'Times New Roman', 'serif'],
                         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
                         mono: ['JetBrains Mono', 'ui-monospace', 'Menlo', 'monospace']
                     }
@@ -135,56 +136,50 @@
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
 
-        /* Futuristic Language Switch Choreography (fly-out / fly-in + glowing island breathe + energy scan) */
+        /* Futuristic Language Switch Choreography (critically damped, zero-overshoot, no micro-shake) */
         .lang-stage {
-            perspective: 1100px;
+            /* No perspective/transform here so fixed modals stay anchored to viewport */
         }
         .lang-stage h1, .lang-stage h2, .lang-stage h3, .lang-stage h4,
         .lang-stage p, .lang-stage span, .lang-stage button, .lang-stage a,
         .lang-stage label, .lang-stage th, .lang-stage td, .lang-stage li {
-            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, filter 0.32s ease;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, filter 0.24s ease;
         }
         .lang-stage.lang-out h1, .lang-stage.lang-out h2, .lang-stage.lang-out h3,
         .lang-stage.lang-out p, .lang-stage.lang-out label, .lang-stage.lang-out li {
             opacity: 0;
-            filter: blur(5px);
-            transform: translate3d(calc(var(--lang-dir, 1) * 32px), -14px, 0) scale(0.93) skewX(-5deg);
+            filter: blur(4px);
+            transform: translate3d(calc(var(--lang-dir, 1) * 18px), -6px, 0) scale(0.985);
         }
         .lang-stage.lang-out button:not(.liquid-btn) > span, .lang-stage.lang-out a > span, .lang-stage.lang-out .v3-pill {
             opacity: 0;
-            filter: blur(4px);
-            transform: translate3d(calc(var(--lang-dir, 1) * 20px), -8px, 0) scale(0.9);
+            filter: blur(3px);
+            transform: translate3d(calc(var(--lang-dir, 1) * 12px), -4px, 0) scale(0.97);
         }
         .lang-stage.lang-out .v3-card {
-            transform: scale(0.986);
-            border-color: rgba(249, 115, 22, 0.42);
-            box-shadow: 0 0 28px rgba(249, 115, 22, 0.16);
+            border-color: rgba(249, 115, 22, 0.36);
+            box-shadow: 0 0 24px rgba(249, 115, 22, 0.14);
         }
         @keyframes langFlyIn {
             0% {
                 opacity: 0;
-                filter: blur(6px);
-                transform: translate3d(calc(var(--lang-dir, 1) * -36px), 16px, 0) scale(1.04) skewX(4deg);
-            }
-            65% {
-                opacity: 1;
-                filter: blur(0px);
-                transform: translate3d(calc(var(--lang-dir, 1) * 3px), -2px, 0) scale(1.005) skewX(0deg);
+                filter: blur(4px);
+                transform: translate3d(calc(var(--lang-dir, 1) * -18px), 6px, 0) scale(0.99);
             }
             100% {
                 opacity: 1;
-                filter: blur(0px);
-                transform: translate3d(0, 0, 0) scale(1) skewX(0deg);
+                filter: none;
+                transform: none;
             }
         }
         .lang-stage.lang-in h1, .lang-stage.lang-in h2, .lang-stage.lang-in h3,
         .lang-stage.lang-in p, .lang-stage.lang-in label, .lang-stage.lang-in li,
         .lang-stage.lang-in button:not(.liquid-btn) > span, .lang-stage.lang-in a > span, .lang-stage.lang-in .v3-pill {
-            animation: langFlyIn 0.52s cubic-bezier(0.16, 1.15, 0.3, 1) both;
+            animation: langFlyIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
-        .lang-stage.lang-in h2, .lang-stage.lang-in p { animation-delay: 0.04s; }
-        .lang-stage.lang-in button:not(.liquid-btn) > span, .lang-stage.lang-in .v3-pill { animation-delay: 0.07s; }
-        .lang-stage.lang-in li, .lang-stage.lang-in label { animation-delay: 0.09s; }
+        .lang-stage.lang-in h2, .lang-stage.lang-in p { animation-delay: 0.03s; }
+        .lang-stage.lang-in button:not(.liquid-btn) > span, .lang-stage.lang-in .v3-pill { animation-delay: 0.05s; }
+        .lang-stage.lang-in li, .lang-stage.lang-in label { animation-delay: 0.07s; }
         .liquid-track, .liquid-track * {
             transition-property: color, background-color, border-color, box-shadow !important;
         }
@@ -357,55 +352,84 @@
 
         .cert-sheet {
             position: relative;
-            display: grid;
-            grid-template-columns: 185px minmax(0, 1fr);
-            background: #FFFFFF;
+            background: #FFFEFA;
             color: #101A3E;
-            border-radius: 24px;
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 26px 64px rgba(16, 26, 62, 0.22);
+            border: 1px solid #C8D4EA;
+        }
+        .cert-sheet .cert-outer-frame {
+            position: relative;
+            display: grid;
+            grid-template-columns: 180px minmax(0, 1fr);
+            border: 3px solid #121C42;
+            outline: 1.5px solid #D97706;
+            outline-offset: -7px;
+            background: linear-gradient(180deg, #FFFEFA 0%, #FBF8F1 100%);
             overflow: hidden;
-            box-shadow: 0 22px 54px rgba(16, 26, 62, 0.16);
-            border: 1.5px solid #D5E0F5;
         }
         .cert-sheet .cert-band {
-            background: linear-gradient(180deg, #121C42 0%, #2B2D83 100%);
+            position: relative;
+            background: linear-gradient(180deg, #0B1538 0%, #1F2E75 50%, #0F1A42 100%);
             color: #FFFFFF;
-            padding: 28px 18px;
-            border-right: 6px solid #F97316;
+            padding: 28px 16px;
+            border-right: 4px solid #D97706;
+            box-shadow: inset -3px 0 0 #F97316, inset -5px 0 0 #121C42;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            gap: 18px;
+            gap: 16px;
             text-align: center;
         }
         .cert-sheet .cert-body {
             position: relative;
-            padding: 34px 38px 30px;
-            background: #FFFFFF;
+            padding: 34px 40px 28px;
+            text-align: center;
+            overflow: hidden;
+        }
+        .cert-sheet .cert-watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 300px;
+            height: 300px;
+            transform: translate(-50%, -50%);
+            opacity: 0.045;
+            pointer-events: none;
+            object-fit: contain;
+            filter: grayscale(100%);
+        }
+        .cert-sheet .cert-corner {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            pointer-events: none;
+            color: #D97706;
         }
         .cert-sheet .cert-seal {
-            position: absolute;
-            top: 24px;
-            right: 26px;
-            width: 100px;
-            height: 100px;
+            width: 82px;
+            height: 82px;
             border-radius: 50%;
-            background: #F97316;
+            background: radial-gradient(circle at 30% 30%, #FBBF24 0%, #F59E0B 45%, #D97706 100%);
             color: #FFFFFF;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 10px;
-            box-shadow: inset 0 0 0 5px #F97316, inset 0 0 0 7px #FFFFFF;
-            transform: rotate(-8deg);
+            padding: 8px;
+            box-shadow: 0 6px 18px rgba(217, 119, 6, 0.34), inset 0 0 0 4px #D97706, inset 0 0 0 6px rgba(255,255,255,0.85);
+            transform: rotate(-6deg);
+            shrink: 0;
         }
         @media (max-width: 720px) {
-            .cert-sheet { grid-template-columns: 1fr; }
-            .cert-sheet .cert-band { flex-direction: row; border-right: 0; border-bottom: 6px solid #F97316; padding: 14px 18px; justify-content: flex-start; }
-            .cert-sheet .cert-body { padding: 24px 20px; }
-            .cert-sheet .cert-seal { width: 74px; height: 74px; top: 14px; right: 14px; }
+            .cert-sheet { padding: 8px; }
+            .cert-sheet .cert-outer-frame { grid-template-columns: 1fr; }
+            .cert-sheet .cert-band { flex-direction: row; border-right: 0; border-bottom: 4px solid #D97706; box-shadow: none; padding: 14px 16px; justify-content: space-between; }
+            .cert-sheet .cert-body { padding: 24px 18px 20px; }
+            .cert-sheet .cert-seal { width: 68px; height: 68px; }
         }
 
         #bulkCertPrintRoot { display: none; }
@@ -563,6 +587,43 @@
             { nameEn: 'Community Leader', nameMn: 'Олон нийтийн манлайлагч', min: 25 },
             { nameEn: 'Rotary Ambassador', nameMn: 'Ротари элч', min: 50 }
         ];
+
+        const MEMBER_THEME_COLORS = [
+            { hex: '#2B2D83', name: 'Royal Navy' },
+            { hex: '#F97316', name: 'Interact Orange' },
+            { hex: '#059669', name: 'Emerald' },
+            { hex: '#DC2626', name: 'Crimson' },
+            { hex: '#7C3AED', name: 'Royal Violet' },
+            { hex: '#0D9488', name: 'Ocean Teal' },
+            { hex: '#E11D48', name: 'Rose' },
+            { hex: '#D97706', name: 'Amber Gold' },
+            { hex: '#0284C7', name: 'Sky Azure' },
+            { hex: '#4F46E5', name: 'Indigo' }
+        ];
+
+        const getMemberAccent = (member) => {
+            if (member && typeof member.themeColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(member.themeColor)) {
+                return member.themeColor;
+            }
+            return (SECTOR_META[member?.sector] || SECTOR_META.Global).color;
+        };
+
+        const isValidLatinFullName = (raw) => {
+            const trimmed = String(raw || '').trim().replace(/\s+/g, ' ');
+            if (!trimmed || /[\u0400-\u04FF]/.test(trimmed)) return false;
+            return /^[A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z][A-Za-z'-]*)+$/.test(trimmed);
+        };
+
+        const normalizeSocialUrl = (raw) => {
+            const s = String(raw || '').trim();
+            if (!s) return '';
+            if (/^https?:\/\//i.test(s)) return s;
+            if (s.startsWith('@')) return `https://instagram.com/${s.slice(1)}`;
+            if (/^(www\.)?(instagram\.com|instagr\.am|facebook\.com|fb\.com|m\.facebook\.com)\//i.test(s)) {
+                return `https://${s}`;
+            }
+            return `https://instagram.com/${s}`;
+        };
 
         const TRANSLATIONS = {
             en: {
@@ -1025,78 +1086,86 @@
             const containerRef = useRef(null);
             const btnRefs = useRef({});
             const pillRef = useRef(null);
+            const valueRef = useRef(value);
+            valueRef.current = value;
             const physRef = useRef({ x: 0, vx: 0, w: 0, vw: 0, top: 4, h: 32, tx: 0, tw: 0, init: false, raf: 0 });
             const [ready, setReady] = useState(false);
 
-            useLayoutEffect(() => {
-                const startSpring = () => {
-                    const p = physRef.current;
-                    if (p.raf) return;
-                    const step = () => {
-                        const dx = p.tx - p.x;
-                        const dw = p.tw - p.w;
-                        p.vx = (p.vx + dx * 0.22) * 0.72;
-                        p.vw = (p.vw + dw * 0.22) * 0.72;
-                        p.x += p.vx;
-                        p.w += p.vw;
+            const startSpring = () => {
+                const p = physRef.current;
+                if (p.raf) return;
+                const step = () => {
+                    const dx = p.tx - p.x;
+                    const dw = p.tw - p.w;
+                    p.vx = (p.vx + dx * 0.20) * 0.74;
+                    p.vw = (p.vw + dw * 0.22) * 0.74;
+                    p.x += p.vx;
+                    p.w += p.vw;
 
-                        const stretchX = 1 + Math.min(0.20, Math.abs(p.vx) * 0.012);
-                        const scaleY = 1 / Math.sqrt(stretchX);
+                    // Bounded constant-volume liquid stretch (never expands too large across distant tabs)
+                    const stretchX = 1 + Math.min(0.15, Math.abs(p.vx) * 0.0075);
+                    const scaleY = 1 / Math.sqrt(stretchX);
 
-                        if (pillRef.current) {
-                            pillRef.current.style.width = `${Math.max(20, p.w)}px`;
-                            pillRef.current.style.height = `${p.h}px`;
-                            pillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0) scaleX(${stretchX}) scaleY(${scaleY})`;
-                        }
+                    if (pillRef.current) {
+                        pillRef.current.style.width = `${Math.max(20, p.w)}px`;
+                        pillRef.current.style.height = `${p.h}px`;
+                        pillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0) scaleX(${stretchX}) scaleY(${scaleY})`;
+                    }
 
-                        if (Math.abs(dx) > 0.25 || Math.abs(p.vx) > 0.2 || Math.abs(dw) > 0.25 || Math.abs(p.vw) > 0.2) {
-                            p.raf = requestAnimationFrame(step);
-                        } else {
-                            p.x = p.tx;
-                            p.w = p.tw;
-                            p.vx = 0;
-                            p.vw = 0;
-                            p.raf = 0;
-                            if (pillRef.current) {
-                                pillRef.current.style.width = `${p.w}px`;
-                                pillRef.current.style.height = `${p.h}px`;
-                                pillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0) scaleX(1) scaleY(1)`;
-                            }
-                        }
-                    };
-                    p.raf = requestAnimationFrame(step);
-                };
-
-                const measure = (snap = false) => {
-                    const btn = btnRefs.current[value];
-                    if (!btn || !containerRef.current) return;
-                    const w = btn.offsetWidth;
-                    const h = btn.offsetHeight;
-                    if (w < 12 || h < 12) return;
-                    const p = physRef.current;
-                    p.tx = btn.offsetLeft;
-                    p.tw = w;
-                    p.top = btn.offsetTop;
-                    p.h = h;
-                    if (!p.init || snap) {
+                    if (Math.abs(dx) > 0.25 || Math.abs(p.vx) > 0.18 || Math.abs(dw) > 0.25 || Math.abs(p.vw) > 0.18) {
+                        p.raf = requestAnimationFrame(step);
+                    } else {
                         p.x = p.tx;
                         p.w = p.tw;
                         p.vx = 0;
                         p.vw = 0;
-                        p.init = true;
-                        setReady(true);
+                        p.raf = 0;
                         if (pillRef.current) {
                             pillRef.current.style.width = `${p.w}px`;
                             pillRef.current.style.height = `${p.h}px`;
-                            pillRef.current.style.opacity = '1';
-                            pillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0)`;
+                            pillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0) scaleX(1) scaleY(1)`;
                         }
-                    } else {
-                        startSpring();
                     }
                 };
+                p.raf = requestAnimationFrame(step);
+            };
 
+            const measure = (snap = false) => {
+                const btn = btnRefs.current[valueRef.current];
+                if (!btn || !containerRef.current) return;
+                const w = btn.offsetWidth;
+                const h = btn.offsetHeight;
+                if (w < 12 || h < 12) return;
+                const p = physRef.current;
+                p.tx = btn.offsetLeft;
+                p.tw = w;
+                p.top = btn.offsetTop;
+                p.h = h;
+                if (!p.init || (snap && !p.raf)) {
+                    p.x = p.tx;
+                    p.w = p.tw;
+                    p.vx = 0;
+                    p.vw = 0;
+                    p.init = true;
+                    setReady(true);
+                    if (pillRef.current) {
+                        pillRef.current.style.width = `${p.w}px`;
+                        pillRef.current.style.height = `${p.h}px`;
+                        pillRef.current.style.opacity = '1';
+                        pillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0)`;
+                    }
+                } else {
+                    startSpring();
+                }
+            };
+
+            // Active value change: ALWAYS flow smoothly via spring (never killed by post-click snap)
+            useLayoutEffect(() => {
                 measure(false);
+            }, [value]);
+
+            // Mount, Tailwind/font hydration, and resize/label changes: snap ONLY when idle (no active spring)
+            useEffect(() => {
                 let raf1 = 0;
                 let raf2 = 0;
                 raf1 = requestAnimationFrame(() => {
@@ -1131,12 +1200,15 @@
                     if (raf2) cancelAnimationFrame(raf2);
                     clearTimeout(t1);
                     clearTimeout(t2);
-                    if (physRef.current.raf) {
-                        cancelAnimationFrame(physRef.current.raf);
-                        physRef.current.raf = 0;
-                    }
                 };
-            }, [value, options.length, options.map((o) => o.label).join('|')]);
+            }, [options.length, options.map((o) => o.label).join('|')]);
+
+            useEffect(() => () => {
+                if (physRef.current.raf) {
+                    cancelAnimationFrame(physRef.current.raf);
+                    physRef.current.raf = 0;
+                }
+            }, []);
 
             const pillStyle = variant === 'orange'
                 ? {
@@ -1148,7 +1220,7 @@
                     boxShadow: '0 6px 18px rgba(18, 28, 66, 0.26)'
                 };
 
-            const padClass = size === 'sm' ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2 text-xs';
+            const padClass = size === 'sm' ? 'px-3 py-1.5 text-[11px] min-w-[38px]' : 'px-4 py-2 text-xs';
 
             return (
                 <div
@@ -1322,8 +1394,12 @@
                 let W = window.innerWidth;
                 let H = window.innerHeight;
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                let stars = [];
+                let clouds = [];
 
                 const resize = () => {
+                    const prevW = W || window.innerWidth;
+                    const prevH = H || window.innerHeight;
                     W = window.innerWidth;
                     H = window.innerHeight;
                     canvas.width = Math.floor(W * dpr);
@@ -1331,6 +1407,22 @@
                     canvas.style.width = `${W}px`;
                     canvas.style.height = `${H}px`;
                     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    // Proportionally redistribute stars & clouds across full viewport whenever size changes
+                    if (prevW > 0 && prevH > 0 && (W !== prevW || H !== prevH)) {
+                        const sx = W / prevW;
+                        const sy = H / prevH;
+                        for (let i = 0; i < stars.length; i++) {
+                            stars[i].bx *= sx;
+                            stars[i].x *= sx;
+                            stars[i].by *= sy;
+                            stars[i].y *= sy;
+                        }
+                        for (let i = 0; i < clouds.length; i++) {
+                            clouds[i].x *= sx;
+                            clouds[i].y *= sy;
+                        }
+                    }
                 };
                 resize();
 
@@ -1441,31 +1533,31 @@
                     createVolumetricCloudTexture(11.4, false)
                 ];
 
-                const COLS = 44;
-                const ROWS = 26;
+                const COLS = 48;
+                const ROWS = 28;
                 const gridSize = COLS * ROWS;
                 let vxGrid = new Float32Array(gridSize);
                 let vyGrid = new Float32Array(gridSize);
                 let vxNext = new Float32Array(gridSize);
                 let vyNext = new Float32Array(gridSize);
 
-                // 3-layer volumetric cloud field: distant wispy cirrus veil + mid/near sunlit cumulus formations
-                const CIRRUS_COUNT = 16;
-                const CUMULUS_COUNT = 58;
-                const clouds = [
+                // 3-layer volumetric cloud field: distant wispy cirrus veil + responsive fluid-smoke cumulus wisps
+                const CIRRUS_COUNT = 14;
+                const CUMULUS_COUNT = 94;
+                clouds = [
                     ...Array.from({ length: CIRRUS_COUNT }, (_, i) => {
-                        const wSize = 440 + Math.random() * 260;
+                        const wSize = 420 + Math.random() * 240;
                         return {
                             x: Math.random() * (W + 300) - 150,
-                            y: Math.random() * H * 0.85,
+                            y: Math.random() * H * 0.88,
                             vx: 0,
                             vy: 0,
-                            driftX: 0.035 + Math.random() * 0.035,
+                            driftX: 0.04 + Math.random() * 0.035,
                             driftY: (Math.random() - 0.5) * 0.008,
                             wSize,
                             hSize: wSize * (0.48 + Math.random() * 0.1),
                             angle: (Math.random() - 0.5) * 0.12,
-                            alpha: 0.36 + Math.random() * 0.2,
+                            alpha: 0.34 + Math.random() * 0.18,
                             density: 1,
                             layer: 0,
                             sprite: cirrusSprites[i % cirrusSprites.length]
@@ -1473,18 +1565,18 @@
                     }),
                     ...Array.from({ length: CUMULUS_COUNT }, (_, i) => {
                         const layer = i % 2 === 0 ? 1 : 2;
-                        const wSize = (layer === 1 ? 300 : 380) + Math.random() * 190;
+                        const wSize = (layer === 1 ? 185 : 235) + Math.random() * 145;
                         return {
-                            x: Math.random() * (W + 240) - 120,
+                            x: Math.random() * (W + 200) - 100,
                             y: Math.random() * H,
                             vx: 0,
                             vy: 0,
-                            driftX: (layer === 1 ? 0.055 : 0.085) + Math.random() * 0.035,
-                            driftY: (Math.random() - 0.5) * 0.012,
+                            driftX: (layer === 1 ? 0.06 : 0.095) + Math.random() * 0.04,
+                            driftY: (Math.random() - 0.5) * 0.015,
                             wSize,
                             hSize: wSize * (0.68 + Math.random() * 0.14),
-                            angle: (Math.random() - 0.5) * 0.14,
-                            alpha: (layer === 1 ? 0.52 : 0.68) + Math.random() * 0.16,
+                            angle: (Math.random() - 0.5) * 0.16,
+                            alpha: (layer === 1 ? 0.50 : 0.66) + Math.random() * 0.16,
                             density: 1,
                             layer,
                             sprite: cumulusSprites[i % cumulusSprites.length]
@@ -1492,9 +1584,9 @@
                     })
                 ];
 
-                const STAR_COUNT = 195;
+                const STAR_COUNT = 210;
                 const starColors = ['#FFFFFF', '#DCE8FF', '#9EC0FF', '#FFD3A6', '#FF9F4D'];
-                const stars = Array.from({ length: STAR_COUNT }, () => {
+                stars = Array.from({ length: STAR_COUNT }, () => {
                     const bx = Math.random() * W;
                     const by = Math.random() * H;
                     const depth = 0.35 + Math.random() * 0.85;
@@ -1529,16 +1621,16 @@
                     mouse.y = ny;
                     mouse.active = true;
 
-                    if (!darkRef.current && (Math.abs(mouse.vx) > 0.25 || Math.abs(mouse.vy) > 0.25)) {
+                    if (!darkRef.current && (Math.abs(mouse.vx) > 0.2 || Math.abs(mouse.vy) > 0.2)) {
                         const gx = (nx / W) * (COLS - 1);
                         const gy = (ny / H) * (ROWS - 1);
-                        const rad = 2.6;
+                        const rad = 3.4;
                         const ix0 = Math.max(0, Math.floor(gx - rad));
                         const ix1 = Math.min(COLS - 1, Math.ceil(gx + rad));
                         const iy0 = Math.max(0, Math.floor(gy - rad));
                         const iy1 = Math.min(ROWS - 1, Math.ceil(gy + rad));
-                        const clampedVx = Math.max(-6, Math.min(6, mouse.vx));
-                        const clampedVy = Math.max(-6, Math.min(6, mouse.vy));
+                        const clampedVx = Math.max(-14, Math.min(14, mouse.vx));
+                        const clampedVy = Math.max(-14, Math.min(14, mouse.vy));
                         const moveMag = Math.hypot(clampedVx, clampedVy);
                         for (let iy = iy0; iy <= iy1; iy++) {
                             for (let ix = ix0; ix <= ix1; ix++) {
@@ -1548,11 +1640,11 @@
                                 if (dist2 < rad * rad) {
                                     const falloff = 1 - Math.sqrt(dist2) / rad;
                                     const idx = iy * COLS + ix;
-                                    const dist = Math.sqrt(dist2) + 0.4;
-                                    const partX = (dx / dist) * moveMag * 0.075;
-                                    const partY = (dy / dist) * moveMag * 0.075;
-                                    vxGrid[idx] += (clampedVx * 0.068 + partX) * falloff;
-                                    vyGrid[idx] += (clampedVy * 0.068 + partY) * falloff;
+                                    const dist = Math.sqrt(dist2) + 0.35;
+                                    const partX = (dx / dist) * moveMag * 0.16;
+                                    const partY = (dy / dist) * moveMag * 0.16;
+                                    vxGrid[idx] += (clampedVx * 0.14 + partX) * falloff;
+                                    vyGrid[idx] += (clampedVy * 0.14 + partY) * falloff;
                                 }
                             }
                         }
@@ -1572,14 +1664,14 @@
                     } else {
                         const gx = (e.clientX / W) * (COLS - 1);
                         const gy = (e.clientY / H) * (ROWS - 1);
-                        const rad = 3.0;
+                        const rad = 3.8;
                         for (let iy = Math.max(0, Math.floor(gy - rad)); iy <= Math.min(ROWS - 1, Math.ceil(gy + rad)); iy++) {
                             for (let ix = Math.max(0, Math.floor(gx - rad)); ix <= Math.min(COLS - 1, Math.ceil(gx + rad)); ix++) {
                                 const dx = ix - gx;
                                 const dy = iy - gy;
                                 const d = Math.hypot(dx, dy);
                                 if (d > 0.05 && d < rad) {
-                                    const f = (1 - d / rad) * 2.2;
+                                    const f = (1 - d / rad) * 3.2;
                                     const idx = iy * COLS + ix;
                                     vxGrid[idx] += (dx / d) * f;
                                     vyGrid[idx] += (dy / d) * f;
@@ -1598,6 +1690,7 @@
 
                 let rafId;
                 const renderFrame = () => {
+                    if (W !== window.innerWidth || H !== window.innerHeight) resize();
                     ctx.clearRect(0, 0, W, H);
                     mouse.vx *= 0.85;
                     mouse.vy *= 0.85;
@@ -1729,8 +1822,8 @@
                                 const avgVx = (vxGrid[idx - 1] + vxGrid[idx + 1] + vxGrid[idx - COLS] + vxGrid[idx + COLS]) * 0.25;
                                 const avgVy = (vyGrid[idx - 1] + vyGrid[idx + 1] + vyGrid[idx - COLS] + vyGrid[idx + COLS]) * 0.25;
                                 const curl = (vyGrid[idx + 1] - vyGrid[idx - 1]) - (vxGrid[idx + COLS] - vxGrid[idx - COLS]);
-                                vxNext[idx] = (vxGrid[idx] * 0.72 + avgVx * 0.28 + curl * 0.024) * 0.92;
-                                vyNext[idx] = (vyGrid[idx] * 0.72 + avgVy * 0.28 - curl * 0.024) * 0.92;
+                                vxNext[idx] = (vxGrid[idx] * 0.70 + avgVx * 0.30 + curl * 0.042) * 0.935;
+                                vyNext[idx] = (vyGrid[idx] * 0.70 + avgVy * 0.30 - curl * 0.042) * 0.935;
                             }
                         }
                         let tmp = vxGrid; vxGrid = vxNext; vxNext = tmp;
@@ -1754,13 +1847,13 @@
                             const fvy = (vyGrid[i00] * (1 - fx) + vyGrid[i10] * fx) * (1 - fy) +
                                         (vyGrid[i01] * (1 - fx) + vyGrid[i11] * fx) * fy;
 
-                            const coupling = c.layer === 0 ? 0.024 : 0.048;
-                            c.vx = c.vx * 0.945 + fvx * coupling;
-                            c.vy = c.vy * 0.945 + fvy * coupling;
+                            const coupling = c.layer === 0 ? 0.04 : 0.145;
+                            c.vx = c.vx * 0.935 + fvx * coupling;
+                            c.vy = c.vy * 0.935 + fvy * coupling;
                             const spd = Math.hypot(c.vx, c.vy);
-                            if (spd > 1.65) {
-                                c.vx = (c.vx / spd) * 1.65;
-                                c.vy = (c.vy / spd) * 1.65;
+                            if (spd > 3.2) {
+                                c.vx = (c.vx / spd) * 3.2;
+                                c.vy = (c.vy / spd) * 3.2;
                             }
                             c.x += c.driftX + c.vx;
                             c.y += c.driftY + c.vy;
@@ -1775,17 +1868,17 @@
                             const shearMag = Math.hypot(c.vx, c.vy);
                             if (mouse.active && c.layer > 0) {
                                 const md = Math.hypot(c.x - mouse.x, c.y - mouse.y);
-                                if (md < 125) {
-                                    c.density = Math.max(0.52, c.density - (1 - md / 125) * 0.028);
+                                if (md < 135) {
+                                    c.density = Math.max(0.36, c.density - (1 - md / 135) * 0.055);
                                 }
                             }
-                            c.density = Math.min(1, c.density + 0.0045);
+                            c.density = Math.min(1, c.density + 0.006);
 
                             // Smooth smoke-like shear deformation while keeping sunlit ridges oriented upright
-                            const stretch = 1 + Math.min(0.24, shearMag * 0.11);
+                            const stretch = 1 + Math.min(0.30, shearMag * 0.11);
                             const squash = 1 / Math.sqrt(stretch);
-                            c.angle = c.angle * 0.985 + (fvx - fvy) * 0.0035;
-                            const clampedAngle = Math.max(-0.24, Math.min(0.24, c.angle));
+                            c.angle = c.angle * 0.975 + (fvx - fvy) * 0.007;
+                            const clampedAngle = Math.max(-0.34, Math.min(0.34, c.angle));
 
                             ctx.save();
                             ctx.translate(c.x, c.y);
@@ -1849,11 +1942,16 @@
                 setLangPhase('out');
                 const t1 = setTimeout(() => {
                     setLang(next);
-                    setLangPhase('in');
-                }, 320);
+                    // Wait 2 frames while invisible so text widths settle cleanly before flying in (zero micro-shake)
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            setLangPhase('in');
+                        });
+                    });
+                }, 240);
                 const t2 = setTimeout(() => {
                     setLangPhase('idle');
-                }, 860);
+                }, 740);
                 langTimersRef.current = [t1, t2];
             };
 
@@ -2243,16 +2341,20 @@
             const sideDragRef = useRef({ active: false, moved: false, startY: 0, pointerId: null });
             const [isSideDragging, setIsSideDragging] = useState(false);
 
+            const activeTabRef = useRef(activeTab);
+            activeTabRef.current = activeTab;
+
             const startSideSpring = () => {
                 const p = sidePhysRef.current;
                 if (p.raf) return;
                 const step = () => {
                     const dy = p.ty - p.y;
-                    p.vy = (p.vy + dy * 0.22) * 0.72;
+                    p.vy = (p.vy + dy * 0.19) * 0.74;
                     p.y += p.vy;
                     p.h += (p.th - p.h) * 0.28;
 
-                    const stretchY = 1 + Math.min(0.26, Math.abs(p.vy) * 0.015);
+                    // Smooth bounded liquid stretch (never expands too large across distant tabs)
+                    const stretchY = 1 + Math.min(0.16, Math.abs(p.vy) * 0.0065);
                     const scaleX = 1 / Math.sqrt(stretchY);
 
                     if (sidePillRef.current) {
@@ -2261,7 +2363,7 @@
                         sidePillRef.current.style.transform = `translate3d(0, ${p.y}px, 0) scaleX(${scaleX}) scaleY(${stretchY})`;
                     }
 
-                    if (sideDragRef.current.active || Math.abs(dy) > 0.25 || Math.abs(p.vy) > 0.2 || Math.abs(p.th - p.h) > 0.25) {
+                    if (sideDragRef.current.active || Math.abs(dy) > 0.25 || Math.abs(p.vy) > 0.18 || Math.abs(p.th - p.h) > 0.25) {
                         p.raf = requestAnimationFrame(step);
                     } else {
                         p.y = p.ty;
@@ -2278,53 +2380,59 @@
                 p.raf = requestAnimationFrame(step);
             };
 
-            useLayoutEffect(() => {
-                const measure = (snap = false) => {
-                    const btn = itemRefs.current[activeTab];
-                    const p = sidePhysRef.current;
-                    if (btn && navListRef.current) {
-                        if (!sideDragRef.current.active) {
-                            p.ty = btn.offsetTop;
-                            p.th = btn.offsetHeight;
-                        }
-                        p.visible = true;
-                        if (!p.init || snap) {
-                            p.y = p.ty;
-                            p.h = p.th;
-                            p.vy = 0;
-                            p.init = true;
-                            if (sidePillRef.current) {
-                                sidePillRef.current.style.height = `${p.h}px`;
-                                sidePillRef.current.style.opacity = '1';
-                                sidePillRef.current.style.transform = `translate3d(0, ${p.y}px, 0)`;
-                            }
-                        } else {
-                            startSideSpring();
+            const measureSidePill = (snap = false) => {
+                const btn = itemRefs.current[activeTabRef.current];
+                const p = sidePhysRef.current;
+                if (btn && navListRef.current) {
+                    if (!sideDragRef.current.active) {
+                        p.ty = btn.offsetTop;
+                        p.th = btn.offsetHeight;
+                    }
+                    p.visible = true;
+                    if (!p.init || (snap && !p.raf && !sideDragRef.current.active)) {
+                        p.y = p.ty;
+                        p.h = p.th;
+                        p.vy = 0;
+                        p.init = true;
+                        if (sidePillRef.current) {
+                            sidePillRef.current.style.height = `${p.h}px`;
+                            sidePillRef.current.style.opacity = '1';
+                            sidePillRef.current.style.transform = `translate3d(0, ${p.y}px, 0)`;
                         }
                     } else {
-                        p.visible = false;
-                        if (sidePillRef.current) sidePillRef.current.style.opacity = '0';
+                        startSideSpring();
                     }
-                };
-                measure(false);
+                } else {
+                    p.visible = false;
+                    if (sidePillRef.current) sidePillRef.current.style.opacity = '0';
+                }
+            };
+
+            // Active tab change: ALWAYS flow smoothly via spring!
+            useLayoutEffect(() => {
+                measureSidePill(false);
+            }, [activeTab]);
+
+            // Layout/mount/resize/fonts: snap ONLY when idle (never interrupts an active tab glide)
+            useEffect(() => {
                 let sRaf1 = 0;
                 let sRaf2 = 0;
                 sRaf1 = requestAnimationFrame(() => {
-                    sRaf2 = requestAnimationFrame(() => measure(true));
+                    sRaf2 = requestAnimationFrame(() => measureSidePill(true));
                 });
-                const sTimer = setTimeout(() => measure(true), 200);
+                const sTimer = setTimeout(() => measureSidePill(true), 200);
                 let sRo = null;
                 if (typeof ResizeObserver !== 'undefined' && navListRef.current) {
-                    sRo = new ResizeObserver(() => measure(true));
+                    sRo = new ResizeObserver(() => measureSidePill(true));
                     sRo.observe(navListRef.current);
                 }
                 let sFontsCancelled = false;
                 if (document.fonts && document.fonts.ready) {
                     document.fonts.ready.then(() => {
-                        if (!sFontsCancelled) measure(true);
+                        if (!sFontsCancelled) measureSidePill(true);
                     });
                 }
-                const onResize = () => measure(true);
+                const onResize = () => measureSidePill(true);
                 window.addEventListener('resize', onResize);
                 return () => {
                     sFontsCancelled = true;
@@ -2333,12 +2441,15 @@
                     if (sRaf1) cancelAnimationFrame(sRaf1);
                     if (sRaf2) cancelAnimationFrame(sRaf2);
                     clearTimeout(sTimer);
-                    if (sidePhysRef.current.raf) {
-                        cancelAnimationFrame(sidePhysRef.current.raf);
-                        sidePhysRef.current.raf = 0;
-                    }
                 };
-            }, [activeTab, sidebarOpen, navItems.length, user, profile, lang]);
+            }, [sidebarOpen, navItems.length, user, profile, lang]);
+
+            useEffect(() => () => {
+                if (sidePhysRef.current.raf) {
+                    cancelAnimationFrame(sidePhysRef.current.raf);
+                    sidePhysRef.current.raf = 0;
+                }
+            }, []);
 
             const handleSidePointerDown = (e) => {
                 if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -2413,10 +2524,10 @@
                 const step = () => {
                     const dx = p.tx - p.x;
                     const dw = p.tw - p.w;
-                    p.vx = (p.vx + dx * 0.24) * 0.72;
+                    p.vx = (p.vx + dx * 0.20) * 0.74;
                     p.x += p.vx;
                     p.w += dw * 0.28;
-                    const stretchX = 1 + Math.min(0.22, Math.abs(p.vx) * 0.012);
+                    const stretchX = 1 + Math.min(0.16, Math.abs(p.vx) * 0.0075);
                     const scaleY = 1 / Math.sqrt(stretchX);
                     if (dockPillRef.current) {
                         dockPillRef.current.style.width = `${Math.max(32, p.w)}px`;
@@ -2424,7 +2535,7 @@
                         dockPillRef.current.style.opacity = p.visible ? '1' : '0';
                         dockPillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0) scaleX(${stretchX}) scaleY(${scaleY})`;
                     }
-                    if (dockDragRef.current.active || Math.abs(dx) > 0.25 || Math.abs(p.vx) > 0.2 || Math.abs(dw) > 0.25) {
+                    if (dockDragRef.current.active || Math.abs(dx) > 0.25 || Math.abs(p.vx) > 0.18 || Math.abs(dw) > 0.25) {
                         p.raf = requestAnimationFrame(step);
                     } else {
                         p.x = p.tx; p.w = p.tw; p.vx = 0; p.raf = 0;
@@ -2439,35 +2550,39 @@
                 p.raf = requestAnimationFrame(step);
             };
 
-            useLayoutEffect(() => {
-                const measureDock = (snap = false) => {
-                    const btn = dockBtnRefs.current[activeTab];
-                    const p = dockPhysRef.current;
-                    if (btn && dockRef.current) {
-                        if (!dockDragRef.current.active) {
-                            p.tx = btn.offsetLeft;
-                            p.tw = btn.offsetWidth;
-                            p.h = btn.offsetHeight;
-                            p.top = btn.offsetTop;
-                        }
-                        p.visible = true;
-                        if (!p.init || snap) {
-                            p.x = p.tx; p.w = p.tw; p.vx = 0; p.init = true;
-                            if (dockPillRef.current) {
-                                dockPillRef.current.style.width = `${p.w}px`;
-                                dockPillRef.current.style.height = `${p.h}px`;
-                                dockPillRef.current.style.opacity = '1';
-                                dockPillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0)`;
-                            }
-                        } else {
-                            startDockSpring();
+            const measureDock = (snap = false) => {
+                const btn = dockBtnRefs.current[activeTabRef.current];
+                const p = dockPhysRef.current;
+                if (btn && dockRef.current) {
+                    if (!dockDragRef.current.active) {
+                        p.tx = btn.offsetLeft;
+                        p.tw = btn.offsetWidth;
+                        p.h = btn.offsetHeight;
+                        p.top = btn.offsetTop;
+                    }
+                    p.visible = true;
+                    if (!p.init || (snap && !p.raf && !dockDragRef.current.active)) {
+                        p.x = p.tx; p.w = p.tw; p.vx = 0; p.init = true;
+                        if (dockPillRef.current) {
+                            dockPillRef.current.style.width = `${p.w}px`;
+                            dockPillRef.current.style.height = `${p.h}px`;
+                            dockPillRef.current.style.opacity = '1';
+                            dockPillRef.current.style.transform = `translate3d(${p.x}px, ${p.top}px, 0)`;
                         }
                     } else {
-                        p.visible = false;
-                        if (dockPillRef.current) dockPillRef.current.style.opacity = '0';
+                        startDockSpring();
                     }
-                };
+                } else {
+                    p.visible = false;
+                    if (dockPillRef.current) dockPillRef.current.style.opacity = '0';
+                }
+            };
+
+            useLayoutEffect(() => {
                 measureDock(false);
+            }, [activeTab]);
+
+            useEffect(() => {
                 let dRaf1 = 0;
                 let dRaf2 = 0;
                 dRaf1 = requestAnimationFrame(() => {
@@ -2494,9 +2609,12 @@
                     if (dRaf1) cancelAnimationFrame(dRaf1);
                     if (dRaf2) cancelAnimationFrame(dRaf2);
                     clearTimeout(dTimer);
-                    if (dockPhysRef.current.raf) { cancelAnimationFrame(dockPhysRef.current.raf); dockPhysRef.current.raf = 0; }
                 };
-            }, [activeTab, navItems.length, user, profile, lang]);
+            }, [navItems.length, user, profile, lang]);
+
+            useEffect(() => () => {
+                if (dockPhysRef.current.raf) { cancelAnimationFrame(dockPhysRef.current.raf); dockPhysRef.current.raf = 0; }
+            }, []);
 
             const handleDockPointerDown = (e) => {
                 if (!dockRef.current) return;
@@ -2647,10 +2765,7 @@
                 : (navItems.find((n) => n.id === activeTab)?.label || t('navHome'));
 
             return (
-                <div
-                    className={`min-h-screen flex flex-col md:flex-row relative overflow-x-clip lang-stage ${langPhase === 'out' ? 'lang-out' : langPhase === 'in' ? 'lang-in' : ''}`}
-                    style={{ '--lang-dir': langDir }}
-                >
+                <>
                     <InteractiveSkyCanvas darkMode={darkMode} />
                     <RadialThemeOverlay transition={themeTransition} />
                     {langPhase !== 'idle' && <div className="lang-scan-beam" aria-hidden="true" />}
@@ -2662,6 +2777,11 @@
                             onContinue={() => setShowWelcome(false)}
                         />
                     )}
+
+                    <div
+                        className={`min-h-screen flex flex-col md:flex-row relative overflow-x-clip lang-stage ${langPhase === 'out' ? 'lang-out' : langPhase === 'in' ? 'lang-in' : ''}`}
+                        style={{ '--lang-dir': langDir }}
+                    >
 
                     {/* DESKTOP DEEP DARK BLUE SIDEBAR */}
                     <aside
@@ -2859,7 +2979,7 @@
                                     type="button"
                                     onClick={() => canModifyTreasury && setShowTreasuryModal(true)}
                                     title={canModifyTreasury ? t('clickManage') : t('treasury')}
-                                    className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold transition-transform ${canModifyTreasury ? 'cursor-pointer hover:-translate-y-0.5' : 'cursor-default'}`}
+                                    className={`flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold sm:min-w-[146px] transition-transform ${canModifyTreasury ? 'cursor-pointer hover:-translate-y-0.5' : 'cursor-default'}`}
                                     style={{
                                         background: 'var(--surface)',
                                         border: '1.5px solid var(--line-2)',
@@ -2972,6 +3092,7 @@
                                     onOpenMemberProfile={setViewingMemberProfile}
                                     isPresident={isPresident}
                                     onDeleteMember={deleteMemberPermanently}
+                                    lang={lang}
                                     t={t}
                                     tRole={tRole}
                                     tSector={tSector}
@@ -3020,6 +3141,7 @@
                                     hours={hours}
                                     onLogout={handleLogout}
                                     notify={notify}
+                                    lang={lang}
                                     t={t}
                                     tRole={tRole}
                                     tSector={tSector}
@@ -3029,6 +3151,7 @@
                             </div>
                             <SiteFooter t={t} lang={lang} />
                         </main>
+                    </div>
                     </div>
 
                     {/* MOBILE FLOATING NAVY BOTTOM DOCK (rAF Sliding Water Pill + Touch-Drag Scrubbing) */}
@@ -3140,7 +3263,7 @@
                             </div>
                         </div>
                     )}
-                </div>
+                </>
             );
         }
 
@@ -3233,6 +3356,7 @@
             const [name, setName] = useState(user?.displayName || '');
             const [phone, setPhone] = useState('');
             const [schoolClass, setSchoolClass] = useState('');
+            const [socialLink, setSocialLink] = useState('');
             const [role, setRole] = useState(ROLES.MEMBER);
             const [sector, setSector] = useState(SECTORS[0]);
             const [saving, setSaving] = useState(false);
@@ -3251,18 +3375,26 @@
             const handleCreateProfile = async (e) => {
                 e.preventDefault();
                 setFormError('');
-                if (!name.trim() || !phone.trim() || !schoolClass.trim()) {
-                    setFormError(lang === 'mn' ? 'Бүх талбарыг бөглөнө үү.' : 'Please fill in all required fields.');
+                if (!isValidLatinFullName(name)) {
+                    setFormError(lang === 'mn'
+                        ? 'Овог нэрээ бүтнээр нь зөвхөн латин үсгээр бичнэ үү (жишээ нь: Bilguun Ganzorig — кирилл биш).'
+                        : 'Please enter your complete First and Last name in Latin letters only (e.g. Bilguun Ganzorig — no Cyrillic).');
+                    return;
+                }
+                const digitsOnly = phone.replace(/\D/g, '');
+                if (digitsOnly.length < 6 || !schoolClass.trim()) {
+                    setFormError(lang === 'mn' ? 'Утасны дугаар (дор хаяж 6 орон) болон ангиа заавал бөглөнө үү.' : 'Valid phone number (at least 6 digits) and School Class are mandatory.');
                     return;
                 }
                 setSaving(true);
                 try {
                     const data = {
                         userId: user.uid,
-                        name: name.trim(),
+                        name: name.trim().replace(/\s+/g, ' '),
                         nickname: '',
                         email: user.email || '',
                         phone: phone.trim(),
+                        instagram: normalizeSocialUrl(socialLink),
                         schoolClass: schoolClass.trim().toUpperCase(),
                         role,
                         sector,
@@ -3327,18 +3459,27 @@
                                     </div>
                                 )}
                                 <div>
-                                    <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('fullName')}</label>
-                                    <input required type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Bilguun Bat" className="v3-input" />
+                                    <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('fullName')} (Latin)</label>
+                                    <input required type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Bilguun Ganzorig" className="v3-input" />
+                                    <p className="text-[10.5px] mt-1 font-medium" style={{ color: 'var(--faint)' }}>
+                                        {lang === 'mn' ? 'Овог нэрээ бүтнээр нь зөвхөн латин үсгээр бичнэ үү.' : 'Enter First & Last name in Latin letters only (no Cyrillic).'}
+                                    </p>
                                 </div>
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('phone')}</label>
+                                        <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('phone')} *</label>
                                         <input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="99112233" className="v3-input font-mono" />
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('schoolClass')}</label>
+                                        <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('schoolClass')} *</label>
                                         <input required type="text" value={schoolClass} onChange={(e) => setSchoolClass(e.target.value)} placeholder="11A" className="v3-input uppercase" />
                                     </div>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>
+                                        {lang === 'mn' ? 'Instagram / Facebook холбоос (заавал биш)' : 'Instagram / Facebook Link (optional)'}
+                                    </label>
+                                    <input type="text" value={socialLink} onChange={(e) => setSocialLink(e.target.value)} placeholder="https://instagram.com/username or facebook.com/..." className="v3-input font-mono text-xs" />
                                 </div>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
@@ -3386,6 +3527,7 @@
             const [name, setName] = useState('');
             const [phone, setPhone] = useState('');
             const [schoolClass, setSchoolClass] = useState('');
+            const [socialLink, setSocialLink] = useState('');
             const [role, setRole] = useState(ROLES.MEMBER);
             const [sector, setSector] = useState(SECTORS[0]);
             const [loading, setLoading] = useState(false);
@@ -3417,21 +3559,30 @@
                     else localStorage.removeItem('khasu_saved_email');
 
                     if (!isLogin) {
+                        if (!isValidLatinFullName(name)) {
+                            throw new Error(lang === 'mn'
+                                ? 'Овог нэрээ бүтнээр нь зөвхөн латин үсгээр бичнэ үү (жишээ нь: Bilguun Ganzorig — кирилл үсэг ашиглахгүй).'
+                                : 'Please enter your complete First and Last name in Latin letters only (e.g. Bilguun Ganzorig — no Cyrillic).');
+                        }
                         if (!cleanEmail.toLowerCase().endsWith('@orkhonschool.edu.mn')) {
                             throw new Error('Only @orkhonschool.edu.mn emails are allowed to register.');
                         }
                         const exists = profiles.some((p) => p.email && p.email.toLowerCase() === cleanEmail.toLowerCase());
                         if (exists) throw new Error('Email already registered. Please sign in.');
-                        if (!phone.trim() || !schoolClass.trim()) {
-                            throw new Error('Phone number and School Class are mandatory.');
+                        const digitsOnly = phone.replace(/\D/g, '');
+                        if (digitsOnly.length < 6 || !schoolClass.trim()) {
+                            throw new Error(lang === 'mn'
+                                ? 'Утасны дугаар (дор хаяж 6 орон) болон ангиа заавал оруулна уу.'
+                                : 'A valid phone number (at least 6 digits) and School Class are mandatory.');
                         }
                         const cred = await auth.createUserWithEmailAndPassword(cleanEmail, password);
                         await db.collection('profiles').doc(cred.user.uid).set({
                             userId: cred.user.uid,
-                            name: name.trim(),
+                            name: name.trim().replace(/\s+/g, ' '),
                             nickname: '',
                             email: cleanEmail,
                             phone: phone.trim(),
+                            instagram: normalizeSocialUrl(socialLink),
                             schoolClass: schoolClass.trim().toUpperCase(),
                             role,
                             sector,
@@ -3486,7 +3637,7 @@
                                 <button
                                     type="button"
                                     onClick={() => { setMode(isLogin ? 'register' : 'login'); setError(''); }}
-                                    className="v3-btn v3-btn-orange text-xs sm:text-sm hidden sm:inline-flex"
+                                    className="v3-btn v3-btn-orange text-xs sm:text-sm sm:min-w-[104px] hidden sm:inline-flex"
                                 >
                                     {isLogin ? t('joinClub') : t('signIn')}
                                 </button>
@@ -3564,8 +3715,15 @@
                                     <form onSubmit={handleSubmit} className="space-y-4">
                                         {!isLogin && (
                                             <div>
-                                                <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('fullName')}</label>
-                                                <input required type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Bilguun Bat" className="v3-input" />
+                                                <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>
+                                                    {t('fullName')} <span className="font-normal opacity-75">(Latin · First &amp; Last)</span>
+                                                </label>
+                                                <input required type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Bilguun Ganzorig" className="v3-input" />
+                                                <p className="text-[10.5px] mt-1 font-medium" style={{ color: 'var(--faint)' }}>
+                                                    {lang === 'mn'
+                                                        ? 'Овог нэрээ бүтнээр нь зөвхөн латин үсгээр бичнэ үү (жишээ нь: Bilguun Ganzorig).'
+                                                        : 'Complete First & Last name in Latin letters only (no Cyrillic).'}
+                                                </p>
                                             </div>
                                         )}
 
@@ -3583,13 +3741,26 @@
                                             <>
                                                 <div className="grid grid-cols-2 gap-3">
                                                     <div>
-                                                        <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('phone')}</label>
+                                                        <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('phone')} *</label>
                                                         <input required type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="99112233" className="v3-input font-mono" />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('schoolClass')}</label>
+                                                        <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('schoolClass')} *</label>
                                                         <input required type="text" value={schoolClass} onChange={(e) => setSchoolClass(e.target.value)} placeholder="11A" className="v3-input uppercase" />
                                                     </div>
+                                                </div>
+
+                                                <div>
+                                                    <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>
+                                                        {lang === 'mn' ? 'Instagram / Facebook холбоос (заавал биш)' : 'Instagram / Facebook Link (optional)'}
+                                                    </label>
+                                                    <input
+                                                        type="text"
+                                                        value={socialLink}
+                                                        onChange={(e) => setSocialLink(e.target.value)}
+                                                        placeholder="https://instagram.com/username or facebook.com/..."
+                                                        className="v3-input font-mono text-xs"
+                                                    />
                                                 </div>
 
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -5084,11 +5255,36 @@
         // ==========================================
         // 12. DEDICATED CERTIFICATES TAB
         // ==========================================
+        function filterCertificateActivities(approvedList) {
+            const seen = new Set();
+            const out = [];
+            for (const h of approvedList) {
+                const desc = String(h.description || '').trim();
+                if (!desc || desc.length < 4) continue;
+                if (Number(h.amount || 0) <= 0) continue;
+                if (/^admin\s*adjustment/i.test(desc)) continue;
+                const key = desc.toLowerCase();
+                if (seen.has(key)) continue;
+                seen.add(key);
+                out.push(desc);
+                if (out.length >= 4) break;
+            }
+            return out;
+        }
+
         function CertificateCard({ member, hours, signers, t, tRole, tSector, tTier, lang }) {
             const approvedList = hours.filter((h) => h.userId === (member.userId || member.id) && h.status === 'Approved');
             const totalApproved = approvedList.reduce((acc, h) => acc + Number(h.amount || 0), 0);
-            const tierIdx = getTierIndex(totalApproved);
+            const safeHours = Math.max(0, totalApproved);
+            const tierIdx = getTierIndex(safeHours);
             const certId = `OKIC-${new Date().getFullYear()}-${String(member.userId || member.id || '0000').slice(0, 6).toUpperCase()}`;
+            const cleanActivities = filterCertificateActivities(approvedList);
+            const isMn = lang === 'mn';
+
+            const now = new Date();
+            const formalDate = isMn
+                ? `${now.getFullYear()} оны ${now.getMonth() + 1}-р сарын ${now.getDate()}`
+                : now.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
 
             const signerSlots = [
                 { name: signers.president1 || '', title: t('certClubPres') },
@@ -5096,73 +5292,135 @@
                 { name: signers.socialWorker || '', title: t('certSocialWorker') }
             ];
 
+            const CornerFiligree = ({ pos }) => (
+                <svg className={`cert-corner ${pos}`} viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <path d="M2 38V6C2 3.8 3.8 2 6 2H38" stroke="currentColor" strokeWidth="1.8" />
+                    <path d="M8 32V10C8 8.9 8.9 8 10 8H32" stroke="#121C42" strokeWidth="1" opacity="0.55" />
+                    <circle cx="8" cy="8" r="2.2" fill="currentColor" />
+                </svg>
+            );
+
             return (
                 <div className="cert-sheet">
-                    <div className="cert-band">
-                        <img src="./logo.jpg" alt="Interact Logo" className="w-20 h-20 rounded-full object-cover bg-white p-1 shadow-lg" />
-                        <div className="hidden sm:block text-[11px] font-display font-extrabold uppercase tracking-[0.18em] text-[#FF8A2B] leading-relaxed">
-                            INTERACT<br />CLUB<br />{new Date().getFullYear()}
-                        </div>
-                        <span className="text-xs font-bold text-[#CBD6F5]">{t('serviceMotto')}</span>
-                    </div>
+                    <div className="cert-outer-frame">
+                        <div className="cert-band">
+                            <div className="flex flex-col items-center gap-2">
+                                <div className="p-1 rounded-full border-2 border-[#F59E0B] bg-white shadow-lg">
+                                    <img src="./logo.jpg" alt="Interact Logo" className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover" />
+                                </div>
+                                <div className="hidden sm:block text-[10px] font-display font-extrabold uppercase tracking-[0.22em] text-[#FBBF24] leading-relaxed mt-1">
+                                    ROTARY<br />SPONSORED<br />INTERACT
+                                </div>
+                            </div>
 
-                    <div className="cert-body">
-                        <div className="cert-seal">
-                            <b className="font-display text-[10px] uppercase tracking-wider">{t('certVerifiedSeal')}</b>
-                            <span className="text-[8.5px] font-bold leading-tight mt-0.5 hidden sm:block">Orkhon KhaSu</span>
-                        </div>
+                            <div className="hidden sm:flex flex-col items-center gap-1.5 py-2 border-y border-white/15 w-full">
+                                <span className="font-mono text-xs font-extrabold tracking-[0.2em] text-[#FF8A2B]">{now.getFullYear()}</span>
+                                <span className="text-[10px] font-semibold tracking-wider text-[#CBD6F5] uppercase">
+                                    {isMn ? 'Орхон ХаСү' : 'Orkhon KhaSu'}
+                                </span>
+                            </div>
 
-                        <div className="font-display text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#F97316] pr-24">
-                            {t('certHeader')}
-                        </div>
-                        <h2 className="font-display font-black text-2xl sm:text-3xl tracking-tight text-[#121C42] mt-1.5 pr-24">
-                            {t('certMainTitle')}
-                        </h2>
-
-                        <p className="text-xs font-bold uppercase tracking-wider text-[#5A678C] mt-5">{t('certCertifies')}</p>
-                        <div className="font-display font-black text-3xl sm:text-4xl text-[#121C42] mt-1">
-                            {member.name}
+                            <div className="flex flex-col items-center gap-2">
+                                <img src="./school-logo.jpg" alt="Orkhon KhaSu School" className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-contain bg-white p-1 shadow" />
+                                <span className="text-[10px] font-serif italic text-[#E2E8F8] leading-snug">{t('serviceMotto')}</span>
+                            </div>
                         </div>
 
-                        <p className="text-xs font-bold uppercase tracking-wider text-[#5A678C] mt-4">{t('certCompleted')}</p>
-                        <div className="flex items-baseline gap-2.5 mt-1 flex-wrap">
-                            <span className="font-display font-black text-4xl sm:text-5xl text-[#2B2D83] font-mono">
-                                {totalApproved}
-                            </span>
-                            <span className="text-base sm:text-lg font-extrabold text-[#F97316]">
-                                {t('certVerifiedHours')}
-                            </span>
-                        </div>
+                        <div className="cert-body">
+                            <img src="./logo.jpg" alt="" aria-hidden="true" className="cert-watermark" />
+                            <CornerFiligree pos="top-2.5 left-2.5" />
+                            <CornerFiligree pos="top-2.5 right-2.5 rotate-90" />
+                            <CornerFiligree pos="bottom-2.5 right-2.5 rotate-180" />
+                            <CornerFiligree pos="bottom-2.5 left-2.5 -rotate-90" />
 
-                        <p className="text-xs sm:text-sm font-bold text-[#3F507A] mt-2">
-                            {tTier(tierIdx)} · {tRole(member.role)} · {tSector(member.sector)}
-                            {member.schoolClass ? ` · ${member.schoolClass}` : ''}
-                        </p>
+                            <div className="relative z-10">
+                                <div className="font-display text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#B45309]">
+                                    {t('certHeader')}
+                                </div>
 
-                        <ul className="flex flex-wrap gap-x-4 gap-y-1 mt-4 text-xs font-semibold text-[#5A678C] list-none p-0">
-                            {(approvedList.length > 0 ? approvedList.slice(0, 8) : [{ id: 'def', description: lang === 'mn' ? 'Клубын идэвхтэй гишүүнчлэл' : 'Active Interact Club Membership' }]).map((item) => (
-                                <li key={item.id}><span className="text-[#F97316]">✦</span> {item.description}</li>
-                            ))}
-                        </ul>
+                                <h2 className="font-serif font-bold text-3xl sm:text-4xl tracking-tight text-[#121C42] mt-2">
+                                    {isMn ? 'Сайн дурын үйлчилгээний батламж' : 'Certificate of Verified Service'}
+                                </h2>
 
-                        {/* STRICTLY BLANK SIGNATURE LINES WITH INSERTABLE NAMES BELOW */}
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 mt-8 pt-2">
-                            {signerSlots.map((slot, idx) => (
-                                <div key={idx} className="flex flex-col">
-                                    <div className="h-11 border-b-2 border-[#121C42]" aria-label="Blank signature line" />
-                                    <div className="text-xs font-extrabold text-[#121C42] mt-2 min-h-[18px]">
-                                        {slot.name || '\u00A0'}
-                                    </div>
-                                    <div className="text-[11px] font-semibold text-[#5A678C]">
-                                        {slot.title}
+                                {/* Ornamental Formal Interact Divider */}
+                                <div className="flex items-center justify-center gap-3 my-3" aria-hidden="true">
+                                    <span className="h-[1px] w-16 sm:w-24 bg-gradient-to-r from-transparent to-[#D97706]" />
+                                    <svg width="28" height="12" viewBox="0 0 28 12" fill="none">
+                                        <path d="M14 1L18 6L14 11L10 6L14 1Z" fill="#D97706" />
+                                        <circle cx="4" cy="6" r="1.5" fill="#121C42" />
+                                        <circle cx="24" cy="6" r="1.5" fill="#121C42" />
+                                    </svg>
+                                    <span className="h-[1px] w-16 sm:w-24 bg-gradient-to-l from-transparent to-[#D97706]" />
+                                </div>
+
+                                <p className="font-serif italic text-sm text-[#4A587E] mt-2">
+                                    {isMn ? 'Энэхүү батламжаар' : 'May it be known that'}
+                                </p>
+
+                                <div className="max-w-lg mx-auto mt-1.5 pb-2 border-b-2 border-[#121C42]/25">
+                                    <div className="font-serif font-extrabold text-3xl sm:text-4xl text-[#121C42] tracking-tight">
+                                        {member.name}
                                     </div>
                                 </div>
-                            ))}
-                        </div>
 
-                        <p className="font-mono text-[10.5px] text-[#6777A0] mt-5">
-                            No. {certId} · {new Date().toLocaleDateString(lang === 'mn' ? 'mn-MN' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' })}
-                        </p>
+                                <p className="text-xs sm:text-sm text-[#3F507A] font-medium max-w-xl mx-auto mt-3 leading-relaxed">
+                                    {isMn
+                                        ? <>нь <strong className="text-[#121C42] font-bold">Орхон ХаСү сургуулийн Интеракт клубын</strong> идэвхтэй гишүүн болохыг баталж, олон нийтийн төлөө үнэнчээр гүйцэтгэсэн үйлчилгээг нь үнэлэв.</>
+                                        : <>is a member in good standing with <strong className="text-[#121C42] font-bold">The Interact Club of Orkhon KhaSu School</strong> and has faithfully completed</>
+                                    }
+                                </p>
+
+                                {/* Prestigious Verified Hours Plaque */}
+                                <div className="inline-flex flex-wrap items-center justify-center gap-3 px-6 py-2.5 mt-4 rounded-full border border-[#D97706]/50 bg-[#FFF8EB]">
+                                    <span className="font-serif font-extrabold text-3xl sm:text-4xl text-[#121C42] leading-none">
+                                        {safeHours}
+                                    </span>
+                                    <div className="text-left">
+                                        <div className="font-display text-xs font-extrabold uppercase tracking-wider text-[#B45309]">
+                                            {t('certVerifiedHours')}
+                                        </div>
+                                        <div className="text-[11px] font-bold text-[#3F507A]">
+                                            {tTier(tierIdx)} · {tRole(member.role)} · {tSector(member.sector)}
+                                            {member.schoolClass ? ` · ${member.schoolClass}` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {cleanActivities.length > 0 && (
+                                    <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3.5 text-[11.5px] font-semibold text-[#5A678C]">
+                                        {cleanActivities.map((desc, i) => (
+                                            <span key={i}><span className="text-[#D97706]">✦</span> {desc}</span>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {/* Strictly Blank Signature Lines + Embossed Seal */}
+                                <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between gap-6 mt-7 pt-2 text-left">
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-5 flex-1 w-full">
+                                        {signerSlots.map((slot, idx) => (
+                                            <div key={idx} className="flex flex-col text-center">
+                                                <div className="h-10 border-b-[1.5px] border-[#121C42]" aria-label="Blank signature line" />
+                                                <div className="text-xs font-extrabold text-[#121C42] mt-1.5 min-h-[16px]">
+                                                    {slot.name || '\u00A0'}
+                                                </div>
+                                                <div className="text-[10.5px] font-semibold text-[#5A678C]">
+                                                    {slot.title}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="cert-seal shrink-0">
+                                        <b className="font-display text-[9px] uppercase tracking-wider leading-tight">{t('certVerifiedSeal')}</b>
+                                        <span className="text-[8px] font-bold leading-tight mt-0.5">{isMn ? 'Орхон ХаСү' : 'Orkhon KhaSu'}</span>
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-wrap items-center justify-between gap-2 mt-5 pt-2.5 border-t border-[#121C42]/10 font-mono text-[10px] text-[#6777A0]">
+                                    <span>{isMn ? `Огноо: ${formalDate}` : `Dated: ${formalDate}`}</span>
+                                    <span>No. {certId}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             );
@@ -5226,7 +5484,7 @@
                 }, 120);
             };
 
-            const getLogoDataUrl = () => new Promise((resolve) => {
+            const getImageDataUrl = (src) => new Promise((resolve) => {
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
                 img.onload = () => {
@@ -5236,14 +5494,19 @@
                         c.height = img.naturalHeight;
                         c.getContext('2d').drawImage(img, 0, 0);
                         resolve(c.toDataURL('image/jpeg', 0.9));
-                    } catch { resolve('./logo.jpg'); }
+                    } catch { resolve(src); }
                 };
-                img.onerror = () => resolve('./logo.jpg');
-                img.src = './logo.jpg';
+                img.onerror = () => resolve(src);
+                img.src = src;
             });
 
-            const buildStandaloneHtml = (membersList, logoSrc) => {
+            const buildStandaloneHtml = (membersList, logoSrc, schoolLogoSrc) => {
                 const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+                const isMn = lang === 'mn';
+                const now = new Date();
+                const formalDate = isMn
+                    ? `${now.getFullYear()} оны ${now.getMonth() + 1}-р сарын ${now.getDate()}`
+                    : now.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
                 const signerSlots = [
                     { name: signerForm.president1 || '', title: t('certClubPres') },
                     ...(signerForm.president2 ? [{ name: signerForm.president2, title: t('certCoPres') }] : []),
@@ -5251,66 +5514,97 @@
                 ];
                 const cardsHtml = membersList.map((member) => {
                     const approvedList = hours.filter((h) => h.userId === (member.userId || member.id) && h.status === 'Approved');
-                    const totalApproved = approvedList.reduce((acc, h) => acc + Number(h.amount || 0), 0);
-                    const certId = `OKIC-${new Date().getFullYear()}-${String(member.userId || member.id || '0000').slice(0, 6).toUpperCase()}`;
-                    const acts = (approvedList.length > 0 ? approvedList.slice(0, 8).map((a) => a.description) : [lang === 'mn' ? 'Клубын идэвхтэй гишүүнчлэл' : 'Active Interact Club Membership'])
-                        .map((txt) => `<li><span style="color:#F97316">✦</span> ${esc(txt)}</li>`).join('');
+                    const safeHours = Math.max(0, approvedList.reduce((acc, h) => acc + Number(h.amount || 0), 0));
+                    const certId = `OKIC-${now.getFullYear()}-${String(member.userId || member.id || '0000').slice(0, 6).toUpperCase()}`;
+                    const cleanActs = filterCertificateActivities(approvedList);
+                    const actsHtml = cleanActs.length > 0
+                        ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:14px;font-size:11.5px;color:#5A678C;font-weight:600">${cleanActs.map((txt) => `<span><span style="color:#D97706">✦</span> ${esc(txt)}</span>`).join('')}</div>`
+                        : '';
                     const sigs = signerSlots.map((slot) => `
-                        <div style="flex:1;min-width:150px">
-                            <div style="height:44px;border-bottom:2px solid #121C42"></div>
-                            <div style="font-weight:800;font-size:13px;color:#121C42;margin-top:8px;min-height:18px">${esc(slot.name) || '&nbsp;'}</div>
-                            <div style="font-size:11px;color:#5A678C;font-weight:600">${esc(slot.title)}</div>
+                        <div style="flex:1;min-width:130px;text-align:center">
+                            <div style="height:40px;border-bottom:1.5px solid #121C42"></div>
+                            <div style="font-weight:800;font-size:12px;color:#121C42;margin-top:6px;min-height:16px">${esc(slot.name) || '&nbsp;'}</div>
+                            <div style="font-size:10.5px;color:#5A678C;font-weight:600">${esc(slot.title)}</div>
                         </div>`).join('');
                     return `
                     <div class="page">
-                        <div class="cert">
-                            <div class="band">
-                                <img src="${logoSrc}" alt="Logo" style="width:86px;height:86px;border-radius:50%;background:#fff;padding:4px;object-fit:cover"/>
-                                <div style="font-weight:800;font-size:11px;letter-spacing:.18em;color:#FF8A2B">INTERACT<br/>CLUB<br/>${new Date().getFullYear()}</div>
-                                <div style="font-size:11px;color:#CBD6F5;font-weight:700">${esc(t('serviceMotto'))}</div>
-                            </div>
-                            <div class="body">
-                                <div class="seal"><b>${esc(t('certVerifiedSeal'))}</b><span>Orkhon KhaSu</span></div>
-                                <div style="font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#F97316;padding-right:110px">${esc(t('certHeader'))}</div>
-                                <h1 style="margin:6px 0 0;font-size:28px;font-weight:900;color:#121C42;padding-right:110px">${esc(t('certMainTitle'))}</h1>
-                                <p style="margin:20px 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#5A678C">${esc(t('certCertifies'))}</p>
-                                <div style="font-size:34px;font-weight:900;color:#121C42">${esc(member.name)}</div>
-                                <p style="margin:16px 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#5A678C">${esc(t('certCompleted'))}</p>
-                                <div style="display:flex;align-items:baseline;gap:10px">
-                                    <span style="font-size:44px;font-weight:900;color:#2B2D83;font-family:'JetBrains Mono',monospace">${totalApproved}</span>
-                                    <span style="font-size:18px;font-weight:800;color:#F97316">${esc(t('certVerifiedHours'))}</span>
+                        <div class="cert-wrap">
+                            <div class="cert">
+                                <div class="band">
+                                    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+                                        <div style="padding:4px;border-radius:50%;border:2px solid #F59E0B;background:#fff">
+                                            <img src="${logoSrc}" alt="Interact Logo" style="width:76px;height:76px;border-radius:50%;object-fit:cover;display:block"/>
+                                        </div>
+                                        <div style="font-weight:800;font-size:10px;letter-spacing:.2em;color:#FBBF24;line-height:1.6">ROTARY<br/>SPONSORED<br/>INTERACT</div>
+                                    </div>
+                                    <div style="border-top:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15);padding:8px 0;width:100%">
+                                        <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:800;letter-spacing:.2em;color:#FF8A2B">${now.getFullYear()}</div>
+                                        <div style="font-size:10px;color:#CBD6F5;font-weight:600;text-transform:uppercase;margin-top:2px">${isMn ? 'Орхон ХаСү' : 'Orkhon KhaSu'}</div>
+                                    </div>
+                                    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+                                        <img src="${schoolLogoSrc}" alt="School Logo" style="width:46px;height:46px;border-radius:10px;background:#fff;padding:4px;object-fit:contain"/>
+                                        <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:10.5px;color:#E2E8F8">${esc(t('serviceMotto'))}</div>
+                                    </div>
                                 </div>
-                                <p style="margin:8px 0 0;font-size:13px;font-weight:700;color:#3F507A">${esc(tTier(getTierIndex(totalApproved)))} · ${esc(tRole(member.role))} · ${esc(tSector(member.sector))}${member.schoolClass ? ' · ' + esc(member.schoolClass) : ''}</p>
-                                <ul style="display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;padding:0;margin:16px 0 0;font-size:12px;color:#5A678C;font-weight:600">${acts}</ul>
-                                <div style="display:flex;gap:28px;margin-top:30px">${sigs}</div>
-                                <p style="margin:20px 0 0;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6777A0">No. ${certId} · ${new Date().toLocaleDateString(lang === 'mn' ? 'mn-MN' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                                <div class="body">
+                                    <img src="${logoSrc}" alt="" class="wm"/>
+                                    <div style="position:relative;z-index:2">
+                                        <div style="font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#B45309">${esc(t('certHeader'))}</div>
+                                        <h1 style="margin:8px 0 0;font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:700;color:#121C42">${esc(isMn ? 'Сайн дурын үйлчилгээний батламж' : 'Certificate of Verified Service')}</h1>
+                                        <div style="margin:10px auto;width:180px;height:2px;background:linear-gradient(90deg,transparent,#D97706,transparent)"></div>
+                                        <p style="margin:10px 0 4px;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:14px;color:#4A587E">${esc(isMn ? 'Энэхүү батламжаар' : 'May it be known that')}</p>
+                                        <div style="max-width:460px;margin:4px auto 0;padding-bottom:6px;border-bottom:2px solid rgba(18,28,66,.22);font-family:'Playfair Display',Georgia,serif;font-size:34px;font-weight:800;color:#121C42">${esc(member.name)}</div>
+                                        <p style="margin:12px auto 0;max-width:540px;font-size:13px;color:#3F507A;line-height:1.5">${isMn ? 'нь <strong style="color:#121C42">Орхон ХаСү сургуулийн Интеракт клубын</strong> идэвхтэй гишүүн болохыг баталж, олон нийтийн төлөө үнэнчээр гүйцэтгэсэн үйлчилгээг нь үнэлэв.' : 'is a member in good standing with <strong style="color:#121C42">The Interact Club of Orkhon KhaSu School</strong> and has faithfully completed'}</p>
+                                        <div style="display:inline-flex;align-items:center;gap:12px;padding:10px 24px;margin-top:14px;border-radius:999px;border:1px solid rgba(217,119,6,.5);background:#FFF8EB">
+                                            <span style="font-family:'Playfair Display',Georgia,serif;font-size:34px;font-weight:800;color:#121C42;line-height:1">${safeHours}</span>
+                                            <div style="text-align:left">
+                                                <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#B45309">${esc(t('certVerifiedHours'))}</div>
+                                                <div style="font-size:11px;font-weight:700;color:#3F507A">${esc(tTier(getTierIndex(safeHours)))} · ${esc(tRole(member.role))} · ${esc(tSector(member.sector))}${member.schoolClass ? ' · ' + esc(member.schoolClass) : ''}</div>
+                                            </div>
+                                        </div>
+                                        ${actsHtml}
+                                        <div style="display:flex;align-items:flex-end;gap:24px;margin-top:26px">
+                                            <div style="display:flex;gap:20px;flex:1">${sigs}</div>
+                                            <div class="seal"><b>${esc(t('certVerifiedSeal'))}</b><span>${isMn ? 'Орхон ХаСү' : 'Orkhon KhaSu'}</span></div>
+                                        </div>
+                                        <div style="display:flex;justify-content:space-between;margin-top:18px;padding-top:10px;border-top:1px solid rgba(18,28,66,.1);font-family:'JetBrains Mono',monospace;font-size:10px;color:#6777A0">
+                                            <span>${esc(isMn ? `Огноо: ${formalDate}` : `Dated: ${formalDate}`)}</span>
+                                            <span>No. ${certId}</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>`;
                 }).join('');
 
                 return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8"><title>Interact Club Certificates (${membersList.length})</title>
-                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600&family=Montserrat:wght@700;800;900&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
+                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@600&family=Montserrat:wght@700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
                 <style>
                     @page { size: landscape; margin: 10mm; }
                     body { margin: 0; padding: 24px; background: #EEF3FB; font-family: 'Inter', sans-serif; }
-                    .toolbar { max-width: 960px; margin: 0 auto 20px; display: flex; justify-content: space-between; align-items: center; }
+                    .toolbar { max-width: 980px; margin: 0 auto 20px; display: flex; justify-content: space-between; align-items: center; }
                     .btn { background: #F97316; color: #fff; border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 800; cursor: pointer; font-family: 'Montserrat', sans-serif; }
-                    .page { max-width: 960px; margin: 0 auto 28px; page-break-after: always; break-after: page; }
+                    .page { max-width: 980px; margin: 0 auto 28px; page-break-after: always; break-after: page; }
                     .page:last-child { page-break-after: auto; break-after: auto; }
-                    .cert { display: grid; grid-template-columns: 185px 1fr; background: #fff; border-radius: 20px; overflow: hidden; border: 1.5px solid #D5E0F5; }
-                    .band { background: linear-gradient(180deg,#121C42,#2B2D83); color: #fff; padding: 28px 18px; border-right: 6px solid #F97316; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
-                    .body { position: relative; padding: 34px 38px 28px; }
-                    .seal { position: absolute; top: 24px; right: 26px; width: 96px; height: 96px; border-radius: 50%; background: #F97316; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: inset 0 0 0 5px #F97316, inset 0 0 0 7px #fff; transform: rotate(-8deg); font-size: 10px; font-weight: 800; }
-                    @media print { body { background: #fff; padding: 0; } .toolbar { display: none; } .cert { border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+                    .cert-wrap { background: #FFFEFA; padding: 14px; border-radius: 14px; border: 1px solid #C8D4EA; }
+                    .cert { display: grid; grid-template-columns: 180px 1fr; border: 3px solid #121C42; outline: 1.5px solid #D97706; outline-offset: -7px; background: linear-gradient(180deg,#FFFEFA,#FBF8F1); overflow: hidden; }
+                    .band { background: linear-gradient(180deg,#0B1538,#1F2E75 50%,#0F1A42); color: #fff; padding: 26px 16px; border-right: 4px solid #D97706; box-shadow: inset -3px 0 0 #F97316, inset -5px 0 0 #121C42; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+                    .body { position: relative; padding: 32px 38px 24px; text-align: center; overflow: hidden; }
+                    .wm { position: absolute; top: 50%; left: 50%; width: 280px; height: 280px; transform: translate(-50%,-50%); opacity: .045; filter: grayscale(100%); pointer-events: none; }
+                    .seal { width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle at 30% 30%,#FBBF24,#F59E0B 45%,#D97706); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: inset 0 0 0 4px #D97706, inset 0 0 0 6px rgba(255,255,255,.85); transform: rotate(-6deg); font-size: 9px; font-weight: 800; flex-shrink: 0; }
+                    @media print { body { background: #fff; padding: 0; } .toolbar { display: none; } .cert-wrap { border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
                 </style></head><body>
                 <div class="toolbar"><strong>Orkhon KhaSu Interact Club — ${membersList.length} Certificate(s)</strong><button class="btn" onclick="window.print()">Print / Save All as PDF</button></div>
                 ${cardsHtml}</body></html>`;
             };
 
             const handleDownloadFile = async (membersList, filename) => {
-                const logoSrc = await getLogoDataUrl();
-                const html = buildStandaloneHtml(membersList, logoSrc);
+                const [logoSrc, schoolLogoSrc] = await Promise.all([
+                    getImageDataUrl('./logo.jpg'),
+                    getImageDataUrl('./school-logo.jpg')
+                ]);
+                const html = buildStandaloneHtml(membersList, logoSrc, schoolLogoSrc);
                 const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -5509,93 +5803,355 @@
         // ==========================================
         // 13. MEMBERS DIRECTORY & DOSSIER MODAL
         // ==========================================
-        function MembersDirectoryView({ profiles, hours, attendanceStats, onOpenMemberProfile, isPresident, onDeleteMember, t, tRole, tSector }) {
+        function MembersDirectoryView({ profiles, hours, attendanceStats, onOpenMemberProfile, isPresident, onDeleteMember, lang, t, tRole, tSector }) {
             const [searchTerm, setSearchTerm] = useState('');
             const [selectedSector, setSelectedSector] = useState('All');
+            const [selectedClass, setSelectedClass] = useState('All');
+            const [sortBy, setSortBy] = useState('hours_desc');
+            const [viewMode, setViewMode] = useState(isPresident ? 'spreadsheet' : 'cards');
 
+            const isMn = lang === 'mn';
             const activeMembers = useMemo(() => profiles.filter((p) => !isRevoked(p)), [profiles]);
-            const filteredMembers = useMemo(() => {
-                const q = searchTerm.toLowerCase().trim();
-                return activeMembers.filter((p) => {
-                    const matchQ = !q || (p.name && p.name.toLowerCase().includes(q)) || (p.nickname && p.nickname.toLowerCase().includes(q)) || (p.schoolClass && p.schoolClass.toLowerCase().includes(q));
-                    const matchSec = selectedSector === 'All' || p.sector === selectedSector;
-                    return matchQ && matchSec;
+
+            const classOptions = useMemo(() => {
+                const set = new Set();
+                activeMembers.forEach((p) => {
+                    const cls = String(p.schoolClass || '').trim().toUpperCase();
+                    if (cls) set.add(cls);
                 });
-            }, [activeMembers, searchTerm, selectedSector]);
+                return Array.from(set).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+            }, [activeMembers]);
+
+            const enrichedMembers = useMemo(() => {
+                const q = searchTerm.toLowerCase().trim();
+                const list = activeMembers
+                    .map((m) => {
+                        const uid = m.userId || m.id;
+                        const hrs = hours
+                            .filter((h) => h.userId === uid && h.status === 'Approved')
+                            .reduce((a, b) => a + Number(b.amount || 0), 0);
+                        const stat = attendanceStats[uid] || { present: 0, excused: 0, absent: 0 };
+                        const abs = stat.absent || 0;
+                        const inRedZone = m.role !== ROLES.PRESIDENT && abs >= 3;
+                        const inWatch = m.role !== ROLES.PRESIDENT && abs === 2;
+                        const accent = getMemberAccent(m);
+                        return { ...m, _uid: uid, _hours: hrs, _stat: stat, _abs: abs, _inRedZone: inRedZone, _inWatch: inWatch, _accent: accent };
+                    })
+                    .filter((m) => {
+                        const matchQ = !q ||
+                            (m.name && m.name.toLowerCase().includes(q)) ||
+                            (m.nickname && m.nickname.toLowerCase().includes(q)) ||
+                            (m.schoolClass && m.schoolClass.toLowerCase().includes(q)) ||
+                            (m.email && m.email.toLowerCase().includes(q));
+                        const matchSec = selectedSector === 'All' || m.sector === selectedSector;
+                        const matchCls = !isPresident || selectedClass === 'All' || String(m.schoolClass || '').trim().toUpperCase() === selectedClass;
+                        return matchQ && matchSec && matchCls;
+                    });
+
+                if (isPresident) {
+                    list.sort((a, b) => {
+                        if (sortBy === 'hours_desc') return b._hours - a._hours || (a.name || '').localeCompare(b.name || '');
+                        if (sortBy === 'hours_asc') return a._hours - b._hours || (a.name || '').localeCompare(b.name || '');
+                        if (sortBy === 'attention_desc') return b._abs - a._abs || a._hours - b._hours;
+                        if (sortBy === 'class_asc') return String(a.schoolClass || 'ZZZ').localeCompare(String(b.schoolClass || 'ZZZ'), undefined, { numeric: true }) || (a.name || '').localeCompare(b.name || '');
+                        if (sortBy === 'name_asc') return (a.name || '').localeCompare(b.name || '');
+                        return 0;
+                    });
+                }
+                return list;
+            }, [activeMembers, hours, attendanceStats, searchTerm, selectedSector, selectedClass, sortBy, isPresident]);
 
             const sectorOptions = [
                 { value: 'All', label: t('all') },
                 ...SECTORS.map((s) => ({ value: s, label: tSector(s) }))
             ];
 
+            const viewModeOptions = [
+                { value: 'spreadsheet', label: isMn ? 'Хүснэгт' : 'Spreadsheet' },
+                { value: 'cards', label: isMn ? 'Карт' : 'Cards' }
+            ];
+
+            const handleExportCsv = () => {
+                const escCsv = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                const header = ['Name', 'Class', 'Sector', 'Role', 'Service Hours', 'Present', 'Excused', 'Unexcused Absences', 'Attention', 'Phone', 'Social', 'Email'];
+                const rows = enrichedMembers.map((m) => [
+                    m.name || '',
+                    m.schoolClass || '',
+                    m.sector || '',
+                    m.role || '',
+                    m._hours,
+                    m._stat.present || 0,
+                    m._stat.excused || 0,
+                    m._abs,
+                    m._inRedZone ? 'RED ZONE' : m._inWatch ? 'WATCH' : 'OK',
+                    m.phone || '',
+                    m.instagram || '',
+                    m.email || ''
+                ]);
+                const csv = [header, ...rows].map((r) => r.map(escCsv).join(',')).join('\r\n');
+                const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Orkhon-KhaSu-Interact-Members-${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            };
+
+            const toggleHoursSort = () => setSortBy((prev) => (prev === 'hours_desc' ? 'hours_asc' : 'hours_desc'));
+
             return (
-                <div className="space-y-7 anim-fade-up">
+                <div className="space-y-6 anim-fade-up">
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                         <div>
                             <div className="font-display text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: 'var(--orange)' }}>{t('directorySub')}</div>
                             <h1 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight mt-0.5">{t('clubMembers')}</h1>
                         </div>
-                        <span className="v3-pill self-start sm:self-auto" style={{ background: 'var(--navy)', color: '#FF8A2B' }}>
-                            {filteredMembers.length} {t('activeMembers')}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+                            {isPresident && (
+                                <LiquidTabs options={viewModeOptions} value={viewMode} onChange={setViewMode} size="sm" variant="navy" />
+                            )}
+                            <span className="v3-pill" style={{ background: 'var(--navy)', color: '#FF8A2B' }}>
+                                {enrichedMembers.length} {t('activeMembers')}
+                            </span>
+                        </div>
                     </div>
 
                     <section className="v3-card p-5 space-y-4">
-                        <div className="relative">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2" size={18} style={{ color: 'var(--faint)' }} />
-                            <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t('searchMembersPh')} className="v3-input pl-11 pr-20" />
-                            {searchTerm && (
-                                <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold px-2.5 py-1 rounded-full v3-card-soft">
-                                    Clear
-                                </button>
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                            <div className={`relative ${isPresident ? 'md:col-span-5' : 'md:col-span-12'}`}>
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2" size={18} style={{ color: 'var(--faint)' }} />
+                                <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={t('searchMembersPh')} className="v3-input pl-11 pr-16" />
+                                {searchTerm && (
+                                    <button onClick={() => setSearchTerm('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold px-2.5 py-1 rounded-full v3-card-soft">
+                                        ×
+                                    </button>
+                                )}
+                            </div>
+
+                            {isPresident && (
+                                <>
+                                    <select
+                                        value={selectedClass}
+                                        onChange={(e) => setSelectedClass(e.target.value)}
+                                        className="v3-input text-xs font-bold md:col-span-2 cursor-pointer"
+                                        aria-label="Filter by class"
+                                    >
+                                        <option value="All">{isMn ? 'Бүх анги' : 'All Classes'}</option>
+                                        {classOptions.map((c) => (
+                                            <option key={c} value={c}>{c}</option>
+                                        ))}
+                                    </select>
+
+                                    <select
+                                        value={sortBy}
+                                        onChange={(e) => setSortBy(e.target.value)}
+                                        className="v3-input text-xs font-bold md:col-span-3 cursor-pointer"
+                                        aria-label="Sort members"
+                                    >
+                                        <option value="hours_desc">{isMn ? 'Цаг: Ихээс бага ↓' : 'Service Hours: High → Low ↓'}</option>
+                                        <option value="hours_asc">{isMn ? 'Цаг: Багаас их ↑' : 'Service Hours: Low → High ↑'}</option>
+                                        <option value="attention_desc">{isMn ? 'Анхаарал / Таслалт ↓' : 'Attention / Absences ↓'}</option>
+                                        <option value="class_asc">{isMn ? 'Ангиар (A → Z)' : 'Class (A → Z)'}</option>
+                                        <option value="name_asc">{isMn ? 'Нэрээр (A → Z)' : 'Name (A → Z)'}</option>
+                                    </select>
+
+                                    <button
+                                        type="button"
+                                        onClick={handleExportCsv}
+                                        className="v3-btn v3-btn-orange text-xs md:col-span-2 py-2.5"
+                                        title="Export filtered spreadsheet as CSV"
+                                    >
+                                        <Download size={14} /> CSV
+                                    </button>
+                                </>
                             )}
                         </div>
                         <LiquidTabs options={sectorOptions} value={selectedSector} onChange={setSelectedSector} size="sm" variant="orange" />
                     </section>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                        {filteredMembers.map((m) => {
-                            const uid = m.userId || m.id;
-                            const hrs = hours.filter((h) => h.userId === uid && h.status === 'Approved').reduce((a, b) => a + Number(b.amount || 0), 0);
-                            const secMeta = SECTOR_META[m.sector] || SECTOR_META.Global;
-                            const inRedZone = m.role !== ROLES.PRESIDENT && (attendanceStats[uid]?.absent || 0) >= 3;
-
-                            return (
-                                <div
-                                    key={uid}
-                                    onClick={() => onOpenMemberProfile(m)}
-                                    className="v3-card p-5 cursor-pointer transition-all hover:-translate-y-1 flex flex-col justify-between gap-4 relative overflow-hidden"
-                                    style={{ borderTopWidth: '5px', borderTopColor: inRedZone ? '#DC2626' : secMeta.color }}
-                                >
-                                    <div className="flex items-start gap-3.5">
-                                        <div className="w-12 h-12 rounded-2xl flex items-center justify-center font-display font-extrabold text-lg overflow-hidden shrink-0" style={{ background: secMeta.color, color: secMeta.textOnSolid }}>
-                                            {m.avatar ? <img src={m.avatar} alt={m.name} className="w-full h-full object-cover" /> : (m.nickname || m.name || '?').charAt(0).toUpperCase()}
-                                        </div>
-                                        <div className="min-w-0 flex-1">
-                                            <div className="flex items-center gap-2">
-                                                <div className="font-display font-extrabold text-base truncate">{m.name}</div>
-                                                {inRedZone && (
-                                                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-[#DC2626] text-white shrink-0">RED ZONE</span>
-                                                )}
-                                            </div>
-                                            {m.nickname && <div className="text-xs font-bold truncate" style={{ color: 'var(--orange)' }}>&ldquo;{m.nickname}&rdquo;</div>}
-                                            <div className="text-[11px] font-bold truncate mt-1" style={{ color: 'var(--muted)' }}>{tRole(m.role)}</div>
-                                        </div>
-                                        {isPresident && m.role !== ROLES.PRESIDENT && (
-                                            <button onClick={(e) => { e.stopPropagation(); onDeleteMember(m); }} className="p-2 rounded-full shrink-0" style={{ background: 'var(--bad-soft)', color: 'var(--bad)' }} title="Purge member">
-                                                <Trash2 size={14} />
-                                            </button>
+                    {isPresident && viewMode === 'spreadsheet' ? (
+                        <section className="v3-card overflow-hidden">
+                            <div className="overflow-x-auto v3-scroll">
+                                <table className="w-full text-left border-collapse min-w-[780px]">
+                                    <thead>
+                                        <tr className="border-b text-[11px] font-display font-extrabold uppercase tracking-wider" style={{ background: 'var(--surface2)', borderColor: 'var(--line)', color: 'var(--muted)' }}>
+                                            <th className="py-3 px-4 w-10">#</th>
+                                            <th className="py-3 px-3 cursor-pointer select-none hover:text-[var(--ink)]" onClick={() => setSortBy('name_asc')}>
+                                                {isMn ? 'Гишүүн' : 'Member'} {sortBy === 'name_asc' && '↑'}
+                                            </th>
+                                            <th className="py-3 px-3 cursor-pointer select-none hover:text-[var(--ink)]" onClick={() => setSortBy('class_asc')}>
+                                                {isMn ? 'Анги' : 'Class'} {sortBy === 'class_asc' && '↑'}
+                                            </th>
+                                            <th className="py-3 px-3">{isMn ? 'Салбар' : 'Sector'}</th>
+                                            <th className="py-3 px-3 cursor-pointer select-none hover:text-[var(--ink)]" onClick={toggleHoursSort}>
+                                                {isMn ? 'Цаг' : 'Hours'} {sortBy === 'hours_desc' ? '↓' : sortBy === 'hours_asc' ? '↑' : '↕'}
+                                            </th>
+                                            <th className="py-3 px-3 cursor-pointer select-none hover:text-[var(--ink)]" onClick={() => setSortBy('attention_desc')}>
+                                                {isMn ? 'Ирц ба Анхаарал' : 'Attendance & Attention'} {sortBy === 'attention_desc' && '↓'}
+                                            </th>
+                                            <th className="py-3 px-3">{isMn ? 'Холбоо барих' : 'Contact'}</th>
+                                            <th className="py-3 px-4 text-right">{isMn ? 'Үйлдэл' : 'Actions'}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y text-xs" style={{ borderColor: 'var(--line)' }}>
+                                        {enrichedMembers.map((m, idx) => {
+                                            const socialHref = m.instagram ? normalizeSocialUrl(m.instagram) : '';
+                                            return (
+                                                <tr
+                                                    key={m._uid}
+                                                    onClick={() => onOpenMemberProfile(m)}
+                                                    className="cursor-pointer transition-colors hover:bg-[var(--surface2)]/70"
+                                                    style={{ borderColor: 'var(--line)' }}
+                                                >
+                                                    <td className="py-2.5 px-4 font-mono text-[11px] font-bold" style={{ color: 'var(--faint)' }}>{idx + 1}</td>
+                                                    <td className="py-2.5 px-3">
+                                                        <div className="flex items-center gap-2.5">
+                                                            <div
+                                                                className="w-8 h-8 rounded-xl flex items-center justify-center font-display font-extrabold text-xs text-white overflow-hidden shrink-0 shadow-sm"
+                                                                style={{ background: m._accent }}
+                                                            >
+                                                                {m.avatar ? <img src={m.avatar} alt={m.name} className="w-full h-full object-cover" /> : (m.nickname || m.name || '?').charAt(0).toUpperCase()}
+                                                            </div>
+                                                            <div className="min-w-0">
+                                                                <div className="font-display font-extrabold text-[13px] truncate max-w-[190px]">{m.name}</div>
+                                                                <div className="text-[10.5px] font-semibold truncate max-w-[190px]" style={{ color: 'var(--faint)' }}>{tRole(m.role)}</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="py-2.5 px-3">
+                                                        <span className="px-2 py-0.5 rounded-full font-mono font-bold text-[11px]" style={{ background: `${m._accent}1F`, color: m._accent }}>
+                                                            {m.schoolClass || '—'}
+                                                        </span>
+                                                    </td>
+                                                    <td className="py-2.5 px-3 font-semibold" style={{ color: 'var(--muted)' }}>
+                                                        {tSector(m.sector)}
+                                                    </td>
+                                                    <td className="py-2.5 px-3 font-mono font-extrabold text-sm" style={{ color: m._hours < 0 ? 'var(--crimson)' : 'var(--brand)' }}>
+                                                        {m._hours} h
+                                                    </td>
+                                                    <td className="py-2.5 px-3">
+                                                        <div className="flex items-center gap-2 flex-wrap">
+                                                            <span className="font-mono text-[11px] font-bold" style={{ color: 'var(--muted)' }}>
+                                                                P:{m._stat.present || 0} · E:{m._stat.excused || 0} · <span style={{ color: m._abs >= 2 ? 'var(--crimson)' : 'inherit' }}>A:{m._abs}</span>
+                                                            </span>
+                                                            {m._inRedZone ? (
+                                                                <span className="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold bg-[#DC2626] text-white red-zone-pulse">RED ZONE</span>
+                                                            ) : m._inWatch ? (
+                                                                <span className="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold" style={{ background: 'var(--warn-soft)', color: 'var(--warn)' }}>WATCH (2)</span>
+                                                            ) : (
+                                                                <span className="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold" style={{ background: 'var(--good-soft)', color: 'var(--good)' }}>OK</span>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                    <td className="py-2.5 px-3" onClick={(e) => e.stopPropagation()}>
+                                                        <div className="flex items-center gap-2 font-mono text-[11px]">
+                                                            <span style={{ color: 'var(--muted)' }}>{m.phone || '—'}</span>
+                                                            {socialHref && (
+                                                                <a
+                                                                    href={socialHref}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="px-1.5 py-0.5 rounded-md font-sans text-[10px] font-bold hover:opacity-80"
+                                                                    style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}
+                                                                    title={socialHref}
+                                                                >
+                                                                    IG/FB
+                                                                </a>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                    <td className="py-2.5 px-4 text-right" onClick={(e) => e.stopPropagation()}>
+                                                        <div className="inline-flex items-center gap-1.5">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => onOpenMemberProfile(m)}
+                                                                className="px-2.5 py-1 rounded-full text-[11px] font-bold v3-card-soft hover:opacity-80"
+                                                            >
+                                                                {isMn ? 'Харах' : 'View'}
+                                                            </button>
+                                                            {m.role !== ROLES.PRESIDENT && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => onDeleteMember(m)}
+                                                                    className="px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1 hover:opacity-85"
+                                                                    style={{ background: 'var(--bad-soft)', color: 'var(--bad)' }}
+                                                                    title="Purge member permanently"
+                                                                >
+                                                                    <Trash2 size={12} /> {isMn ? 'Устгах' : 'Purge'}
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                        {enrichedMembers.length === 0 && (
+                                            <tr>
+                                                <td colSpan="8" className="py-10 text-center text-sm font-semibold" style={{ color: 'var(--muted)' }}>
+                                                    {isMn ? 'Тохирох гишүүн олдсонгүй.' : 'No members match this filter.'}
+                                                </td>
+                                            </tr>
                                         )}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            {enrichedMembers.map((m) => {
+                                const accent = m._accent;
+                                return (
+                                    <div
+                                        key={m._uid}
+                                        onClick={() => onOpenMemberProfile(m)}
+                                        className="v3-card p-5 cursor-pointer transition-all hover:-translate-y-1 flex flex-col justify-between gap-4 relative overflow-hidden"
+                                        style={{
+                                            borderTopWidth: '5px',
+                                            borderTopColor: m._inRedZone ? '#DC2626' : accent,
+                                            boxShadow: `0 12px 32px ${accent}1F`
+                                        }}
+                                    >
+                                        <div
+                                            aria-hidden="true"
+                                            className="absolute -right-8 -top-8 w-28 h-28 rounded-full pointer-events-none opacity-15"
+                                            style={{ background: accent, filter: 'blur(18px)' }}
+                                        />
+                                        <div className="flex items-start gap-3.5 relative z-10">
+                                            <div
+                                                className="w-12 h-12 rounded-2xl flex items-center justify-center font-display font-extrabold text-lg text-white overflow-hidden shrink-0 shadow-md"
+                                                style={{ background: accent, boxShadow: `0 0 0 2px ${accent}40` }}
+                                            >
+                                                {m.avatar ? <img src={m.avatar} alt={m.name} className="w-full h-full object-cover" /> : (m.nickname || m.name || '?').charAt(0).toUpperCase()}
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="font-display font-extrabold text-base truncate">{m.name}</div>
+                                                    {m._inRedZone && (
+                                                        <span className="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-[#DC2626] text-white shrink-0">RED ZONE</span>
+                                                    )}
+                                                </div>
+                                                {m.nickname && <div className="text-xs font-bold truncate" style={{ color: accent }}>&ldquo;{m.nickname}&rdquo;</div>}
+                                                <div className="text-[11px] font-bold truncate mt-1" style={{ color: 'var(--muted)' }}>{tRole(m.role)}</div>
+                                            </div>
+                                            {isPresident && m.role !== ROLES.PRESIDENT && (
+                                                <button onClick={(e) => { e.stopPropagation(); onDeleteMember(m); }} className="p-2 rounded-full shrink-0" style={{ background: 'var(--bad-soft)', color: 'var(--bad)' }} title="Purge member">
+                                                    <Trash2 size={14} />
+                                                </button>
+                                            )}
+                                        </div>
+                                        <div className="flex items-center justify-between pt-3 border-t text-xs font-bold relative z-10" style={{ borderColor: 'var(--line)' }}>
+                                            <span className="v3-pill" style={{ background: `${accent}1E`, color: accent }}>{m.schoolClass || 'N/A'}</span>
+                                            <span className="font-mono font-extrabold" style={{ color: accent }}>{m._hours} h</span>
+                                        </div>
                                     </div>
-                                    <div className="flex items-center justify-between pt-3 border-t text-xs font-bold" style={{ borderColor: 'var(--line)' }}>
-                                        <span className="v3-pill v3-card-soft">{m.schoolClass || 'N/A'}</span>
-                                        <span className="font-mono font-extrabold" style={{ color: 'var(--brand)' }}>{hrs} h</span>
-                                    </div>
-                                </div>
-                            );
-                        })}
-                        {filteredMembers.length === 0 && <div className="sm:col-span-2 lg:col-span-3 v3-card-soft p-10 text-center text-sm font-semibold" style={{ color: 'var(--muted)' }}>No members match.</div>}
-                    </div>
+                                );
+                            })}
+                            {enrichedMembers.length === 0 && <div className="sm:col-span-2 lg:col-span-3 v3-card-soft p-10 text-center text-sm font-semibold" style={{ color: 'var(--muted)' }}>No members match.</div>}
+                        </div>
+                    )}
                 </div>
             );
         }
@@ -5604,12 +6160,14 @@
             const userApprovedList = hours.filter((h) => h.userId === profile.userId && h.status === 'Approved');
             const userApprovedHours = userApprovedList.reduce((acc, h) => acc + Number(h.amount || 0), 0);
             const secMeta = SECTOR_META[profile.sector] || SECTOR_META.Global;
+            const accent = getMemberAccent(profile);
             const absCount = attendanceStat?.absent || 0;
+            const socialHref = profile.instagram ? normalizeSocialUrl(profile.instagram) : '';
 
             return (
                 <div className="fixed inset-0 bg-[#050917]/70 backdrop-blur-sm flex items-end sm:items-center justify-center z-[100] p-0 sm:p-4" onClick={onClose}>
                     <div className="v3-card w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl anim-fade-up rounded-b-none sm:rounded-b-[26px]" onClick={(e) => e.stopPropagation()}>
-                        <div className="p-6 flex items-center justify-between gap-3" style={{ background: 'var(--navy)', color: '#FFFFFF' }}>
+                        <div className="p-6 flex items-center justify-between gap-3" style={{ background: `linear-gradient(135deg, var(--navy) 0%, ${accent} 140%)`, color: '#FFFFFF' }}>
                             <div className="min-w-0">
                                 <span className="font-display text-[10px] font-bold uppercase tracking-[0.14em] text-[#FF8A2B]">Member Dossier</span>
                                 <h2 className="font-display font-extrabold text-xl sm:text-2xl truncate mt-0.5">{profile.name}</h2>
@@ -5623,18 +6181,18 @@
                         </div>
                         <div className="p-6 overflow-y-auto v3-scroll space-y-5">
                             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 p-5 rounded-[22px] v3-card-soft">
-                                <div className="w-24 h-24 rounded-3xl flex items-center justify-center font-display font-black text-3xl overflow-hidden shrink-0" style={{ background: secMeta.color, color: secMeta.textOnSolid }}>
+                                <div className="w-24 h-24 rounded-3xl flex items-center justify-center font-display font-black text-3xl text-white overflow-hidden shrink-0 shadow-lg" style={{ background: accent }}>
                                     {profile.avatar ? <img src={profile.avatar} alt={profile.name} className="w-full h-full object-cover" /> : (profile.nickname || profile.name || '?').charAt(0).toUpperCase()}
                                 </div>
                                 <div className="flex-1 text-center sm:text-left space-y-2">
                                     <div>
                                         <h3 className="font-display font-extrabold text-2xl">{profile.name}</h3>
-                                        {profile.nickname && <p className="text-sm font-bold" style={{ color: 'var(--orange)' }}>&ldquo;{profile.nickname}&rdquo;</p>}
+                                        {profile.nickname && <p className="text-sm font-bold" style={{ color: accent }}>&ldquo;{profile.nickname}&rdquo;</p>}
                                     </div>
                                     <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
                                         <span className="v3-pill" style={{ background: 'var(--navy)', color: '#FF8A2B' }}>{tRole(profile.role)}</span>
                                         <span className="v3-pill" style={{ background: secMeta.color, color: secMeta.textOnSolid }}>{tSector(profile.sector)}</span>
-                                        {profile.schoolClass && <span className="v3-pill" style={{ background: 'var(--orange-soft)', color: 'var(--orange-ink)' }}>{profile.schoolClass}</span>}
+                                        {profile.schoolClass && <span className="v3-pill" style={{ background: `${accent}22`, color: accent }}>{profile.schoolClass}</span>}
                                         {profile.role !== ROLES.PRESIDENT && absCount >= 3 && (
                                             <span className="v3-pill bg-[#DC2626] text-white">RED ZONE ({absCount} abs)</span>
                                         )}
@@ -5645,7 +6203,7 @@
                             <div className="grid grid-cols-3 gap-3">
                                 <div className="v3-card-soft p-4 text-center">
                                     <div className="text-[10px] font-display font-bold uppercase tracking-wider" style={{ color: 'var(--faint)' }}>Hours</div>
-                                    <div className="font-display font-black text-2xl mt-1" style={{ color: 'var(--brand)' }}>{userApprovedHours}</div>
+                                    <div className="font-display font-black text-2xl mt-1" style={{ color: accent }}>{userApprovedHours}</div>
                                 </div>
                                 <div className="v3-card-soft p-4 text-center">
                                     <div className="text-[10px] font-display font-bold uppercase tracking-wider" style={{ color: 'var(--faint)' }}>{t('absent')}</div>
@@ -5667,6 +6225,17 @@
                                     {profile.phone ? <a href={`tel:${profile.phone}`} className="font-mono text-xs font-bold hover:underline">{profile.phone}</a> : <span className="font-mono text-xs" style={{ color: 'var(--faint)' }}>N/A</span>}
                                 </div>
                             </div>
+
+                            {socialHref && (
+                                <div className="p-4 rounded-2xl border flex items-center justify-between gap-3" style={{ background: 'var(--surface-solid)', borderColor: 'var(--line)' }}>
+                                    <div className="min-w-0">
+                                        <div className="text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 mb-1" style={{ color: 'var(--faint)' }}><Instagram size={12} /> Instagram / Facebook</div>
+                                        <a href={socialHref} target="_blank" rel="noopener noreferrer" className="font-mono text-xs font-bold hover:underline break-all" style={{ color: accent }}>
+                                            {socialHref}
+                                        </a>
+                                    </div>
+                                </div>
+                            )}
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div className="p-4 rounded-2xl border" style={{ background: 'var(--surface-solid)', borderColor: 'var(--line)' }}>
@@ -6556,14 +7125,17 @@
         // ==========================================
         // 17. PROFILE VIEW & IMAGE PREVIEW MODAL
         // ==========================================
-        function ProfileView({ profile, hours, onLogout, notify, t, tRole, tSector, tTier }) {
+        function ProfileView({ profile, hours, onLogout, notify, lang, t, tRole, tSector, tTier }) {
             const [name, setName] = useState(profile.name || '');
             const [nickname, setNickname] = useState(profile.nickname || '');
             const [avatar, setAvatar] = useState(profile.avatar || '');
+            const [instagram, setInstagram] = useState(profile.instagram || '');
+            const [themeColor, setThemeColor] = useState(getMemberAccent(profile));
             const [hobbies, setHobbies] = useState(profile.hobbies || '');
             const [skills, setSkills] = useState(profile.skills || '');
             const [newPassword, setNewPassword] = useState('');
             const [pwdMsg, setPwdMsg] = useState('');
+            const isMn = lang === 'mn';
 
             const approvedTotal = useMemo(() => (
                 hours.filter((h) => h.userId === profile.userId && h.status === 'Approved').reduce((acc, h) => acc + Number(h.amount || 0), 0)
@@ -6571,10 +7143,21 @@
 
             const handleSave = async (e) => {
                 e.preventDefault();
-                await db.collection('profiles').doc(profile.id || profile.userId).update({
-                    name: name.trim(), nickname: nickname.trim(), avatar: avatar.trim(), hobbies: hobbies.trim(), skills: skills.trim()
-                });
-                notify('Profile updated!');
+                const safeHex = /^#[0-9a-fA-F]{6}$/.test(themeColor) ? themeColor : getMemberAccent(profile);
+                try {
+                    await db.collection('profiles').doc(profile.id || profile.userId).update({
+                        name: name.trim(),
+                        nickname: nickname.trim(),
+                        avatar: avatar.trim(),
+                        instagram: normalizeSocialUrl(instagram),
+                        themeColor: safeHex,
+                        hobbies: hobbies.trim(),
+                        skills: skills.trim()
+                    });
+                    notify(isMn ? 'Профайл шинэчлэгдлээ!' : 'Profile updated!');
+                } catch (err) {
+                    notify(err?.message || 'Could not save profile.');
+                }
             };
 
             const handlePasswordChange = async (e) => {
@@ -6592,8 +7175,11 @@
 
             return (
                 <div className="max-w-3xl mx-auto space-y-6 anim-fade-up">
-                    <section className="relative overflow-hidden rounded-[30px] p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-end gap-5 shadow-xl" style={{ background: 'linear-gradient(135deg, #121C42 0%, #2B2D83 100%)', color: '#FFFFFF' }}>
-                        <div className="w-20 h-20 rounded-3xl flex items-center justify-center font-display font-black text-3xl overflow-hidden shrink-0 bg-[#F97316] text-white">
+                    <section
+                        className="relative overflow-hidden rounded-[30px] p-6 sm:p-8 flex flex-col sm:flex-row items-center sm:items-end gap-5 shadow-xl"
+                        style={{ background: `linear-gradient(135deg, #121C42 0%, ${themeColor} 125%)`, color: '#FFFFFF' }}
+                    >
+                        <div className="w-20 h-20 rounded-3xl flex items-center justify-center font-display font-black text-3xl overflow-hidden shrink-0 text-white shadow-lg" style={{ background: themeColor, boxShadow: '0 0 0 3px rgba(255,255,255,0.28)' }}>
                             {avatar ? <img src={avatar} alt="Avatar" className="w-full h-full object-cover" /> : (nickname || name || '?').charAt(0).toUpperCase()}
                         </div>
                         <div className="flex-1 text-center sm:text-left">
@@ -6606,6 +7192,45 @@
                     <section className="v3-card p-6 sm:p-8 space-y-5">
                         <h2 className="font-display font-extrabold text-xl">{t('editProfile')}</h2>
                         <form onSubmit={handleSave} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="md:col-span-2 p-4 rounded-2xl v3-card-soft space-y-3">
+                                <div className="flex items-center justify-between gap-2">
+                                    <label className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--muted)' }}>
+                                        {isMn ? 'Өөрийн өнгө (Гишүүдийн хэсэгт харагдана)' : 'Personal Theme Color (Shown in Members)'}
+                                    </label>
+                                    <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full text-white" style={{ background: themeColor }}>
+                                        {themeColor.toUpperCase()}
+                                    </span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2.5">
+                                    {MEMBER_THEME_COLORS.map((c) => {
+                                        const active = themeColor.toLowerCase() === c.hex.toLowerCase();
+                                        return (
+                                            <button
+                                                key={c.hex}
+                                                type="button"
+                                                onClick={() => setThemeColor(c.hex)}
+                                                title={c.name}
+                                                className="w-8 h-8 rounded-full transition-transform hover:scale-110 cursor-pointer"
+                                                style={{
+                                                    background: c.hex,
+                                                    boxShadow: active ? `0 0 0 3px var(--surface-solid), 0 0 0 5.5px ${c.hex}` : '0 2px 6px rgba(0,0,0,0.18)'
+                                                }}
+                                                aria-label={c.name}
+                                            />
+                                        );
+                                    })}
+                                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer border" style={{ background: 'var(--surface-solid)', borderColor: 'var(--line-2)' }}>
+                                        <input
+                                            type="color"
+                                            value={themeColor}
+                                            onChange={(e) => setThemeColor(e.target.value)}
+                                            className="w-5 h-5 border-0 bg-transparent cursor-pointer p-0"
+                                        />
+                                        <span>{isMn ? 'Бусад өнгө' : 'Custom'}</span>
+                                    </label>
+                                </div>
+                            </div>
+
                             <div className="md:col-span-2">
                                 <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>Avatar Image URL</label>
                                 <input type="text" value={avatar} onChange={(e) => setAvatar(e.target.value)} placeholder="https://..." className="v3-input font-mono text-xs" />
@@ -6617,6 +7242,10 @@
                             <div>
                                 <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>Nickname</label>
                                 <input type="text" value={nickname} onChange={(e) => setNickname(e.target.value)} className="v3-input" />
+                            </div>
+                            <div className="md:col-span-2">
+                                <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>Instagram / Facebook Link</label>
+                                <input type="text" value={instagram} onChange={(e) => setInstagram(e.target.value)} placeholder="https://instagram.com/username or https://facebook.com/..." className="v3-input font-mono text-xs" />
                             </div>
                             <div className="md:col-span-2">
                                 <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>Email (Locked)</label>
