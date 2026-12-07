@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar, Clock, CheckCircle, XCircle, Users, Plus, Edit3, Trash2, Save, Send } from 'lucide-react';
+import { Calendar, Clock, CheckCircle, XCircle, Users, Plus, Edit3, Trash2, Save, Send, Sparkles } from 'lucide-react';
 import { db } from '../firebase.js';
-import { SECTORS, SECTOR_META, formatReadableDate, generateIcs } from '../constants.js';
+import { ROLES, SECTORS, SECTOR_META, isRevoked, formatReadableDate, generateIcs } from '../constants.js';
 import { LiquidTabs } from '../components/LiquidUI.jsx';
 
 export function EventDetailsModal({ event, eventRecruitments, profile, profiles, onClose, onOpenMemberProfile, notify, lang, tSector }) {

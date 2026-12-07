@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import {
-    ShieldAlert, Calendar, CheckCircle, LogOut, Users, ChevronLeft, ChevronRight,
+    ShieldAlert, Calendar, CheckCircle, LogOut, Users, Menu, ChevronLeft, ChevronRight,
     Flag, Instagram, Award, Home
 } from 'lucide-react';
 import { auth, db } from './firebase.js';

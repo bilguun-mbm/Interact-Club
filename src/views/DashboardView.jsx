@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
 import {
     Calendar, Clock, CheckCircle, XCircle, ChevronLeft, ChevronRight,
-    Plus, Trash2, Camera, Bell, Send, AlertTriangle, Maximize2
+    Plus, Trash2, Camera, Bell, Send, AlertTriangle, Maximize2,
+    FileText, MessageSquare, Award
 } from 'lucide-react';
 import { db } from '../firebase.js';
 import { ROLES, TIERS, SECTOR_META, getTierIndex, isRevoked, formatReadableDate, generateIcs } from '../constants.js';

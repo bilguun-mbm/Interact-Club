@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import {
     ShieldAlert, Calendar, CheckCircle, XCircle, Users, Flag, Plus,
-    Trash2, Send, AlertTriangle, MessageSquare
+    Trash2, Send, AlertTriangle, MessageSquare, FileText, Edit3
 } from 'lucide-react';
 import { db } from '../firebase.js';
 import { ROLES, SECTORS, isRevoked, formatReadableDate } from '../constants.js';
