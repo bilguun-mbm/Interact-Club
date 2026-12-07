@@ -101,28 +101,48 @@ html.dark .v3-card {
 }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-    .v3-input { font-size: 16px; min-height: 44px; }
-    .v3-btn { min-height: 42px; }
-    .v3-card { border-radius: 22px; }
-}
-
 .v3-input {
+    display: block;
     width: 100%;
-    border: 1.5px solid var(--line-2);
+    min-width: 0;
+    max-width: 100%;
+    border: 1.5px solid rgba(18, 28, 66, 0.24);
     border-radius: var(--r-sm);
-    background: var(--surface-solid);
-    color: var(--ink);
+    background: #FFFFFF;
+    color: #101A3E;
     padding: 10px 14px;
     font-size: 14px;
     font-weight: 500;
     outline: none;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+html.dark .v3-input {
+    background: #101D47;
+    color: #F8FAFF;
+    border-color: rgba(139, 168, 255, 0.34);
+    color-scheme: dark;
+}
+html.dark .v3-input option {
+    background: #0D1738;
+    color: #F8FAFF;
 }
 .v3-input:focus {
     border-color: var(--orange);
-    box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.18);
+    box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.22);
 }
-.v3-input::placeholder { color: var(--faint); font-weight: 400; }
+.v3-input::placeholder {
+    color: #5B6B94;
+    font-weight: 400;
+    opacity: 1;
+}
+html.dark .v3-input::placeholder {
+    color: #9AB0E0;
+    opacity: 1;
+}
+.v3-card form > *,
+.v3-card .grid > * {
+    min-width: 0;
+}
 
 .v3-btn {
     display: inline-flex;
@@ -180,3 +200,10 @@ html.dark .v3-btn-pri {
 .v3-scroll::-webkit-scrollbar-track { background: transparent; }
 .v3-scroll::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 999px; }
 .v3-scroll::-webkit-scrollbar-thumb:hover { background: var(--faint); }
+
+/* Mobile-first touch sizing & prevent iOS input zoom */
+@media (max-width: 767px) {
+    .v3-input { font-size: 16px; min-height: 44px; }
+    .v3-btn { min-height: 42px; }
+    .v3-card { border-radius: 22px; }
+}

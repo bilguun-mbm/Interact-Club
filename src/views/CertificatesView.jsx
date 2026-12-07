@@ -384,8 +384,8 @@ export function CertificatesView({ profiles, hours, profile, isPresident, isHead
                     <div className="text-xs font-display font-extrabold uppercase tracking-wider" style={{ color: 'var(--brand)' }}>
                         {t('signerNamesTitle')}
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-                        <div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                        <div className="min-w-0">
                             <label className="block text-[11px] font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('pres1Name')}</label>
                             <input
                                 type="text"
@@ -395,7 +395,7 @@ export function CertificatesView({ profiles, hours, profile, isPresident, isHead
                                 className="v3-input py-2 text-xs"
                             />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <label className="block text-[11px] font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('pres2Name')}</label>
                             <input
                                 type="text"
@@ -405,7 +405,7 @@ export function CertificatesView({ profiles, hours, profile, isPresident, isHead
                                 className="v3-input py-2 text-xs"
                             />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             <label className="block text-[11px] font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('socialWorkerName')}</label>
                             <input
                                 type="text"
