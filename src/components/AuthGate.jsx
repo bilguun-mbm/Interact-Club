@@ -9,11 +9,23 @@ export function ProfileRecoveryCard({ user, error, lang, t, tRole, tSector, onRe
     const [phone, setPhone] = useState('');
     const [schoolClass, setSchoolClass] = useState('');
     const [socialLink, setSocialLink] = useState('');
+    const [role, setRole] = useState(ROLES.MEMBER);
     const [sector, setSector] = useState(SECTORS[0]);
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState('');
 
     const memberSectors = SECTORS.filter((s) => s !== 'Global');
+
+    const handleRoleChange = (e) => {
+        const newRole = e.target.value;
+        setRole(newRole);
+        if (newRole === ROLES.PRESIDENT) setSector('Global');
+        else if (newRole === ROLES.HEAD_FINANCE) setSector('Finance & Marketing');
+        else if (newRole === ROLES.HEAD_EVENTS) setSector('Events & Operations');
+        else if (newRole === ROLES.HEAD_COMMUNITY) setSector('Community & Partnership');
+        else if (newRole === ROLES.HEAD_MEDIA) setSector('Creative & Media');
+        else if (sector === 'Global') setSector(SECTORS[0]);
+    };
 
     const handleCreateProfile = async (e) => {
         e.preventDefault();
@@ -31,6 +43,15 @@ export function ProfileRecoveryCard({ user, error, lang, t, tRole, tSector, onRe
         }
         setSaving(true);
         try {
+            if (role === ROLES.PRESIDENT) {
+                const presSnap = await db.collection('profiles').where('role', '==', ROLES.PRESIDENT).get();
+                const activePresCount = presSnap.docs.filter((d) => d.data()?.status !== 'Removed').length;
+                if (activePresCount >= 2) {
+                    throw new Error(lang === 'mn'
+                        ? 'Клуб аль хэдийн 2 Ерөнхийлөгчтэй байна. Та Салбарын ахлагч эсвэл Гишүүнээр бүртгүүлнэ үү.'
+                        : 'Registration blocked: The club already has 2 Presidents. Please register as a Sector Head or Member.');
+                }
+            }
             const data = {
                 userId: user.uid,
                 name: name.trim().replace(/\s+/g, ' '),
@@ -39,8 +60,8 @@ export function ProfileRecoveryCard({ user, error, lang, t, tRole, tSector, onRe
                 phone: phone.trim(),
                 instagram: normalizeSocialUrl(socialLink),
                 schoolClass: schoolClass.trim().toUpperCase(),
-                role: ROLES.MEMBER,
-                sector,
+                role,
+                sector: role === ROLES.MEMBER && sector === 'Global' ? SECTORS[0] : sector,
                 status: 'Active',
                 joinedAt: Date.now()
             };
@@ -124,17 +145,28 @@ export function ProfileRecoveryCard({ user, error, lang, t, tRole, tSector, onRe
                             </label>
                             <input type="text" value={socialLink} onChange={(e) => setSocialLink(e.target.value)} placeholder="https://instagram.com/username or facebook.com/..." className="v3-input font-mono text-xs" />
                         </div>
-                        <div>
-                            <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('sector')}</label>
-                            <select
-                                value={sector}
-                                onChange={(e) => setSector(e.target.value)}
-                                className="v3-input text-xs cursor-pointer"
-                            >
-                                {memberSectors.map((s) => (
-                                    <option key={s} value={s}>{tSector(s)}</option>
-                                ))}
-                            </select>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('role')}</label>
+                                <select value={role} onChange={handleRoleChange} className="v3-input text-xs cursor-pointer">
+                                    {Object.values(ROLES).map((r) => (
+                                        <option key={r} value={r}>{tRole(r)}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('sector')}</label>
+                                <select
+                                    value={sector}
+                                    onChange={(e) => setSector(e.target.value)}
+                                    disabled={role !== ROLES.MEMBER}
+                                    className="v3-input text-xs cursor-pointer disabled:opacity-60"
+                                >
+                                    {(role === ROLES.MEMBER ? memberSectors : SECTORS).map((s) => (
+                                        <option key={s} value={s}>{tSector(s)}</option>
+                                    ))}
+                                </select>
+                            </div>
                         </div>
                         <div className="flex gap-2.5 pt-2">
                             <button type="submit" disabled={saving} className="v3-btn v3-btn-orange flex-1 py-3 font-display font-extrabold">
@@ -160,6 +192,7 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
     const [phone, setPhone] = useState('');
     const [schoolClass, setSchoolClass] = useState('');
     const [socialLink, setSocialLink] = useState('');
+    const [role, setRole] = useState(ROLES.MEMBER);
     const [sector, setSector] = useState(SECTORS[0]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -170,6 +203,17 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
         const saved = localStorage.getItem('khasu_saved_email');
         if (saved) { setEmail(saved); setRememberMe(true); }
     }, []);
+
+    const handleRoleChange = (e) => {
+        const newRole = e.target.value;
+        setRole(newRole);
+        if (newRole === ROLES.PRESIDENT) setSector('Global');
+        else if (newRole === ROLES.HEAD_FINANCE) setSector('Finance & Marketing');
+        else if (newRole === ROLES.HEAD_EVENTS) setSector('Events & Operations');
+        else if (newRole === ROLES.HEAD_COMMUNITY) setSector('Community & Partnership');
+        else if (newRole === ROLES.HEAD_MEDIA) setSector('Creative & Media');
+        else if (sector === 'Global') setSector(SECTORS[0]);
+    };
 
     const handleForgotPassword = async () => {
         setError('');
@@ -222,6 +266,16 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                         : 'A valid phone number (at least 6 digits) and School Class are mandatory.');
                 }
                 const cred = await auth.createUserWithEmailAndPassword(cleanEmail, password);
+                if (role === ROLES.PRESIDENT) {
+                    const presSnap = await db.collection('profiles').where('role', '==', ROLES.PRESIDENT).get();
+                    const activePresCount = presSnap.docs.filter((d) => d.data()?.status !== 'Removed').length;
+                    if (activePresCount >= 2) {
+                        try { await cred.user.delete(); } catch {}
+                        throw new Error(lang === 'mn'
+                            ? 'Клуб аль хэдийн 2 Ерөнхийлөгчтэй байна. Та Салбарын ахлагч эсвэл Гишүүнээр бүртгүүлнэ үү.'
+                            : 'Registration blocked: The club already has 2 Presidents. Please register as a Sector Head or Member.');
+                    }
+                }
                 await db.collection('profiles').doc(cred.user.uid).set({
                     userId: cred.user.uid,
                     name: name.trim().replace(/\s+/g, ' '),
@@ -230,8 +284,8 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                     phone: phone.trim(),
                     instagram: normalizeSocialUrl(socialLink),
                     schoolClass: schoolClass.trim().toUpperCase(),
-                    role: ROLES.MEMBER,
-                    sector,
+                    role,
+                    sector: role === ROLES.MEMBER && sector === 'Global' ? SECTORS[0] : sector,
                     status: 'Active',
                     joinedAt: Date.now()
                 });
@@ -414,21 +468,34 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                                             />
                                         </div>
 
-                                        <div>
-                                            <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('sector')}</label>
-                                            <select
-                                                value={sector}
-                                                onChange={(e) => setSector(e.target.value)}
-                                                className="v3-input text-xs cursor-pointer"
-                                            >
-                                                {showcaseSectors.map((s) => (
-                                                    <option key={s} value={s}>{tSector(s)}</option>
-                                                ))}
-                                            </select>
-                                            <p className="text-[10.5px] mt-1 font-medium" style={{ color: 'var(--faint)' }}>
+                                        <div className="space-y-1.5">
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                <div>
+                                                    <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('role')}</label>
+                                                    <select value={role} onChange={handleRoleChange} className="v3-input text-xs cursor-pointer">
+                                                        {Object.values(ROLES).map((r) => (
+                                                            <option key={r} value={r}>{tRole(r)}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('sector')}</label>
+                                                    <select
+                                                        value={sector}
+                                                        onChange={(e) => setSector(e.target.value)}
+                                                        disabled={role !== ROLES.MEMBER}
+                                                        className="v3-input text-xs cursor-pointer disabled:opacity-60"
+                                                    >
+                                                        {(role === ROLES.MEMBER ? showcaseSectors : SECTORS).map((s) => (
+                                                            <option key={s} value={s}>{tSector(s)}</option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <p className="text-[10.5px] font-medium" style={{ color: 'var(--faint)' }}>
                                                 {lang === 'mn'
-                                                    ? 'Шинэ бүртгэл Гишүүнээр үүсэх бөгөөд Ерөнхийлөгч албан тушаал ахиулна.'
-                                                    : 'New accounts join as Member. Presidents assign Head/Officer roles in Administration.'}
+                                                    ? 'Ерөнхийлөгч дээд тал нь 2 байх ба Ерөнхийлөгч/Ахлагчийн салбар автоматаар тохируулагдана.'
+                                                    : 'Max 2 Presidents allowed; sector auto-assigns for Presidents & Sector Heads.'}
                                             </p>
                                         </div>
                                     </>

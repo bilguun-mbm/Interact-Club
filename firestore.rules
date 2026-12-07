@@ -266,6 +266,15 @@ service cloud.firestore {
       ];
     }
 
+    function isValidRoleSectorPair(role, sector) {
+      return (role == 'President' && sector == 'Global') ||
+        (role == 'Head of Finance & Marketing' && sector == 'Finance & Marketing') ||
+        (role == 'Head of Events & Operations' && sector == 'Events & Operations') ||
+        (role == 'Head of Community & Partnership' && sector == 'Community & Partnership') ||
+        (role == 'Head of Creative & Media' && sector == 'Creative & Media') ||
+        (role == 'Member' && sector != 'Global' && isValidSector(sector));
+    }
+
     // ===============================================================
     // Domain Validators (Used in BOTH create and update rules)
     // ===============================================================
@@ -496,13 +505,14 @@ service cloud.firestore {
     match /profiles/{profileId} {
       allow read: if isAuthenticated();
 
-      // Self-registration / recovery: locked to own UID and non-privileged 'Member' role
-      // to prevent self-escalation to President or Head.
+      // Self-registration / onboarding: locked to own UID, 'Active' status,
+      // and valid role-to-sector pairing (Presidents -> Global, Heads -> matching division, Members -> non-Global).
       allow create: if isAuthenticated() &&
         isOwner(profileId) &&
         uidUnchanged('userId') &&
         request.resource.data.userId == request.auth.uid &&
-        request.resource.data.role == 'Member' &&
+        isValidRole(request.resource.data.role) &&
+        isValidRoleSectorPair(request.resource.data.role, request.resource.data.sector) &&
         request.resource.data.status == 'Active' &&
         isValidProfile(request.resource.data);
 
