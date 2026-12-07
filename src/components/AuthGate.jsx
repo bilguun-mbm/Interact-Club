@@ -1,8 +1,144 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldAlert, LogOut } from 'lucide-react';
+import { ShieldAlert, LogOut, Mail, CheckCircle } from 'lucide-react';
 import { auth, db, friendlyAuthError } from '../firebase.js';
-import { ROLES, SECTORS, SECTOR_META, isValidLatinFullName, normalizeSocialUrl } from '../constants.js';
+import { ROLES, SECTORS, SECTOR_META, SCHOOL_EMAIL_DOMAIN, formatSchoolEmail, isValidLatinFullName, normalizeSocialUrl } from '../constants.js';
 import { LiquidTabs, SunMoonToggle, SiteFooter } from './LiquidUI.jsx';
+
+export function VerifyEmailGate({ user, lang, t, onVerified, onLogout }) {
+    const [checking, setChecking] = useState(false);
+    const [resending, setResending] = useState(false);
+    const [cooldown, setCooldown] = useState(0);
+    const [notice, setNotice] = useState('');
+    const [error, setError] = useState('');
+    const isMn = lang === 'mn';
+
+    useEffect(() => {
+        if (cooldown <= 0) return;
+        const id = setTimeout(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
+        return () => clearTimeout(id);
+    }, [cooldown]);
+
+    const checkVerified = async (silent = false) => {
+        if (!auth.currentUser) return;
+        if (!silent) {
+            setChecking(true);
+            setError('');
+            setNotice('');
+        }
+        try {
+            await auth.currentUser.reload();
+            if (auth.currentUser.emailVerified) {
+                await auth.currentUser.getIdToken(true);
+                if (onVerified) await onVerified(auth.currentUser);
+            } else if (!silent) {
+                setError(isMn
+                    ? 'И-мэйл хараахан баталгаажаагүй байна. Сургуулийн и-мэйлээ (Spam хавтас орно) нээж баталгаажуулах холбоос дээр дарна уу.'
+                    : 'Not verified yet — please open your school inbox (check Spam too) and click the verification link first.');
+            }
+        } catch (err) {
+            if (!silent) setError(err?.message || String(err));
+        } finally {
+            if (!silent) setChecking(false);
+        }
+    };
+
+    useEffect(() => {
+        const onFocus = () => checkVerified(true);
+        window.addEventListener('focus', onFocus);
+        return () => window.removeEventListener('focus', onFocus);
+    }, []);
+
+    const handleResend = async () => {
+        if (!auth.currentUser || cooldown > 0) return;
+        setResending(true);
+        setError('');
+        setNotice('');
+        try {
+            await auth.currentUser.sendEmailVerification();
+            setCooldown(60);
+            setNotice(isMn
+                ? `Баталгаажуулах захиаг ${user?.email} хаяг руу дахин илгээлээ.`
+                : `Verification email resent to ${user?.email}.`);
+        } catch (err) {
+            setError(friendlyAuthError(err, lang));
+        } finally {
+            setResending(false);
+        }
+    };
+
+    return (
+        <div className="min-h-screen flex items-center justify-center p-5 relative z-10">
+            <div className="v3-card max-w-md w-full p-7 sm:p-8 text-center space-y-5 anim-fade-up">
+                <div className="w-16 h-16 rounded-full mx-auto flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg, #FF8A2B 0%, #F97316 100%)', color: '#FFFFFF' }}>
+                    <Mail size={30} />
+                </div>
+
+                <div className="space-y-1.5">
+                    <div className="font-display text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--orange)' }}>
+                        {isMn ? 'И-мэйл баталгаажуулалт' : 'Email Verification Required'}
+                    </div>
+                    <h1 className="font-display font-black text-2xl tracking-tight">
+                        {isMn ? 'Сургуулийн и-мэйлээ шалгана уу' : 'Verify Your School Email'}
+                    </h1>
+                    <p className="text-xs font-mono font-bold pt-1 break-all" style={{ color: 'var(--brand)' }}>
+                        {user?.email}
+                    </p>
+                </div>
+
+                <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--muted)' }}>
+                    {isMn
+                        ? 'Бид таны сургуулийн и-мэйл рүү баталгаажуулах холбоос илгээлээ. И-мэйлээ (Spam / Junk хавтсыг мөн шалгаарай) нээж холбоос дээр дарсны дараа доорх товчийг дарна уу.'
+                        : 'We sent a verification link to your @orkhonschool.edu.mn inbox. Open your school email (check Spam/Junk too), click the link, then tap the button below to enter.'}
+                </p>
+
+                {notice && (
+                    <div className="p-3 rounded-2xl text-xs font-bold" style={{ background: 'var(--good-soft)', color: 'var(--good)' }}>
+                        {notice}
+                    </div>
+                )}
+                {error && (
+                    <div className="p-3 rounded-2xl text-xs font-bold" style={{ background: 'var(--bad-soft)', color: 'var(--bad)' }}>
+                        {error}
+                    </div>
+                )}
+
+                <div className="space-y-2.5 pt-1">
+                    <button
+                        type="button"
+                        disabled={checking}
+                        onClick={() => checkVerified(false)}
+                        className="v3-btn v3-btn-orange w-full py-3.5 text-sm font-display font-extrabold"
+                    >
+                        <CheckCircle size={16} />
+                        {checking
+                            ? t('processing')
+                            : (isMn ? 'Баталгаажуулсан — Үргэлжлүүлэх' : "I've Verified — Continue")}
+                    </button>
+
+                    <div className="grid grid-cols-2 gap-2.5">
+                        <button
+                            type="button"
+                            disabled={resending || cooldown > 0}
+                            onClick={handleResend}
+                            className="v3-btn text-xs py-3"
+                        >
+                            {cooldown > 0
+                                ? `${isMn ? 'Хүлээнэ үү' : 'Wait'} (${cooldown}s)`
+                                : (isMn ? 'Дахин илгээх' : 'Resend Email')}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onLogout}
+                            className="v3-btn v3-btn-bad text-xs py-3"
+                        >
+                            <LogOut size={14} /> {t('signOut')}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
 
 export function ProfileRecoveryCard({ user, error, lang, t, tRole, tSector, onRetry, onProfileCreated, onLogout }) {
     const [name, setName] = useState(user?.displayName || '');
@@ -201,7 +337,13 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
 
     useEffect(() => {
         const saved = localStorage.getItem('khasu_saved_email');
-        if (saved) { setEmail(saved); setRememberMe(true); }
+        if (saved) {
+            const stripped = saved.toLowerCase().endsWith(SCHOOL_EMAIL_DOMAIN)
+                ? saved.slice(0, -SCHOOL_EMAIL_DOMAIN.length)
+                : saved;
+            setEmail(stripped);
+            setRememberMe(true);
+        }
     }, []);
 
     const handleRoleChange = (e) => {
@@ -218,7 +360,7 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
     const handleForgotPassword = async () => {
         setError('');
         setResetNotice('');
-        const cleanEmail = email.trim();
+        const cleanEmail = formatSchoolEmail(email);
         if (!cleanEmail) {
             setError(lang === 'mn'
                 ? 'Нууц үг сэргээхийн тулд эхлээд сургуулийн и-мэйл хаягаа оруулна уу.'
@@ -244,7 +386,10 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
         setResetNotice('');
         setLoading(true);
         try {
-            const cleanEmail = email.trim();
+            const cleanEmail = formatSchoolEmail(email);
+            if (!cleanEmail) {
+                throw new Error(lang === 'mn' ? 'Сургуулийн и-мэйл хаягаа оруулна уу.' : 'Please enter your school email.');
+            }
             if (rememberMe) localStorage.setItem('khasu_saved_email', cleanEmail);
             else localStorage.removeItem('khasu_saved_email');
 
@@ -254,7 +399,7 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                         ? 'Овог нэрээ бүтнээр нь зөвхөн латин үсгээр бичнэ үү (жишээ нь: Bilguun Ganzorig — кирилл үсэг ашиглахгүй).'
                         : 'Please enter your complete First and Last name in Latin letters only (e.g. Bilguun Ganzorig — no Cyrillic).');
                 }
-                if (!cleanEmail.toLowerCase().endsWith('@orkhonschool.edu.mn')) {
+                if (!cleanEmail.toLowerCase().endsWith(SCHOOL_EMAIL_DOMAIN)) {
                     throw new Error('Only @orkhonschool.edu.mn emails are allowed to register.');
                 }
                 const exists = profiles.some((p) => p.email && p.email.toLowerCase() === cleanEmail.toLowerCase());
@@ -289,6 +434,11 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                     status: 'Active',
                     joinedAt: Date.now()
                 });
+                try {
+                    await cred.user.sendEmailVerification();
+                } catch (verifyErr) {
+                    console.warn('Could not send verification email immediately:', verifyErr);
+                }
                 if (onRegistered) onRegistered();
             } else {
                 const cred = await auth.signInWithEmailAndPassword(cleanEmail, password);
@@ -434,7 +584,33 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
 
                                 <div>
                                     <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('schoolEmail')}</label>
-                                    <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@orkhonschool.edu.mn" className="v3-input font-mono" />
+                                    <div className="relative flex items-center">
+                                        <input
+                                            required
+                                            type="text"
+                                            inputMode="email"
+                                            autoCapitalize="none"
+                                            autoCorrect="off"
+                                            spellCheck="false"
+                                            value={email}
+                                            onChange={(e) => setEmail(e.target.value)}
+                                            placeholder="bilguun.g2016"
+                                            className={`v3-input font-mono ${!email.includes('@') ? 'pr-[168px]' : ''}`}
+                                        />
+                                        {!email.includes('@') && (
+                                            <span
+                                                className="pointer-events-none absolute right-2.5 px-2 py-1 rounded-lg font-mono text-[11px] font-bold select-none"
+                                                style={{ background: 'var(--surface2)', color: 'var(--muted)' }}
+                                            >
+                                                {SCHOOL_EMAIL_DOMAIN}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <p className="text-[10.5px] mt-1 font-medium" style={{ color: 'var(--faint)' }}>
+                                        {lang === 'mn'
+                                            ? 'Зөвхөн эхний хэсгийг (ж.нь: bilguun.g2016) бичихэд хангалттай — @orkhonschool.edu.mn автоматаар нэмэгдэнэ.'
+                                            : 'Just type your username (e.g. bilguun.g2016) — @orkhonschool.edu.mn is added automatically.'}
+                                    </p>
                                 </div>
 
                                 <div>

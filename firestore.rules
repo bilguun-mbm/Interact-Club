@@ -165,6 +165,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isEmailVerified() {
+      return isAuthenticated() && request.auth.token.email_verified == true;
+    }
+
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
     }
@@ -179,7 +183,7 @@ service cloud.firestore {
     }
 
     function isActiveMember() {
-      return hasProfile() && userProfile().get('status', 'Active') == 'Active';
+      return isEmailVerified() && hasProfile() && userProfile().get('status', 'Active') == 'Active';
     }
 
     function isPresident() {

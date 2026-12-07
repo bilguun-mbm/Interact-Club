@@ -10,7 +10,7 @@ import {
 } from './constants.js';
 import { InteractiveSkyCanvas } from './components/SkyCanvas.jsx';
 import { LiquidTabs, SunMoonToggle, RadialThemeOverlay, SiteFooter, WelcomeOverlay } from './components/LiquidUI.jsx';
-import { IdentityGate, ProfileRecoveryCard, BannedScreen } from './components/AuthGate.jsx';
+import { IdentityGate, ProfileRecoveryCard, BannedScreen, VerifyEmailGate } from './components/AuthGate.jsx';
 import { DashboardView } from './views/DashboardView.jsx';
 import { EventsView, EventDetailsModal } from './views/EventsView.jsx';
 import { CertificatesView } from './views/CertificatesView.jsx';
@@ -20,6 +20,7 @@ import { ProfileView, ImagePreviewModal } from './views/ProfileView.jsx';
 
 export function App() {
     const [user, setUser] = useState(null);
+    const [emailVerified, setEmailVerified] = useState(false);
     const [profile, setProfile] = useState(null);
     const [loadingAuth, setLoadingAuth] = useState(true);
     const [profileLoading, setProfileLoading] = useState(false);
@@ -160,10 +161,14 @@ export function App() {
         const unsubscribe = auth.onAuthStateChanged(async (u) => {
             if (u) {
                 setUser(u);
+                setEmailVerified(!!u.emailVerified);
                 setLoadingAuth(false);
-                await resolveUserProfile(u);
+                if (u.emailVerified) {
+                    await resolveUserProfile(u);
+                }
             } else {
                 setUser(null);
+                setEmailVerified(false);
                 setProfile(null);
                 setProfileLoading(false);
                 setAuthProfileError('');
@@ -175,7 +180,7 @@ export function App() {
     }, []);
 
     useEffect(() => {
-        if (!user) return;
+        if (!user || !emailVerified) return;
         const unsubs = [];
         const mapSnap = (snap) => snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
         const onSnapErr = (label) => (err) => console.warn(`Firestore [${label}] listener error:`, err);
@@ -232,7 +237,7 @@ export function App() {
         ));
 
         return () => unsubs.forEach((unsub) => unsub());
-    }, [user]);
+    }, [user, emailVerified]);
 
     const saveCertSigners = async (nextSigners) => {
         setCertSigners(nextSigners);
@@ -849,10 +854,32 @@ export function App() {
                         t={t}
                         tRole={tRole}
                         tSector={tSector}
-                        onSignedIn={(u) => resolveUserProfile(u)}
+                        onSignedIn={async (u) => {
+                            setEmailVerified(!!u.emailVerified);
+                            if (u.emailVerified) await resolveUserProfile(u);
+                        }}
                         onRegistered={() => setShowWelcome(true)}
                     />
                 </div>
+            </>
+        );
+    }
+
+    if (!emailVerified) {
+        return (
+            <>
+                <InteractiveSkyCanvas darkMode={darkMode} />
+                <RadialThemeOverlay transition={themeTransition} />
+                <VerifyEmailGate
+                    user={user}
+                    lang={lang}
+                    t={t}
+                    onVerified={async (refreshedUser) => {
+                        setEmailVerified(true);
+                        await resolveUserProfile(refreshedUser);
+                    }}
+                    onLogout={handleLogout}
+                />
             </>
         );
     }

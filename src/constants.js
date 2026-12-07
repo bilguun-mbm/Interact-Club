@@ -81,6 +81,15 @@ export const isValidLatinFullName = (raw) => {
     return /^[A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z][A-Za-z'-]*)+$/.test(trimmed);
 };
 
+export const SCHOOL_EMAIL_DOMAIN = '@orkhonschool.edu.mn';
+
+export const formatSchoolEmail = (raw) => {
+    const cleaned = String(raw || '').trim().toLowerCase();
+    if (!cleaned) return '';
+    if (cleaned.includes('@')) return cleaned;
+    return `${cleaned}${SCHOOL_EMAIL_DOMAIN}`;
+};
+
 export const normalizeSocialUrl = (raw) => {
     const s = String(raw || '').trim();
     if (!s) return '';
