@@ -9,20 +9,11 @@ export function ProfileRecoveryCard({ user, error, lang, t, tRole, tSector, onRe
     const [phone, setPhone] = useState('');
     const [schoolClass, setSchoolClass] = useState('');
     const [socialLink, setSocialLink] = useState('');
-    const [role, setRole] = useState(ROLES.MEMBER);
     const [sector, setSector] = useState(SECTORS[0]);
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState('');
 
-    const handleRoleChange = (e) => {
-        const newRole = e.target.value;
-        setRole(newRole);
-        if (newRole === ROLES.PRESIDENT) setSector('Global');
-        else if (newRole === ROLES.HEAD_FINANCE) setSector('Finance & Marketing');
-        else if (newRole === ROLES.HEAD_EVENTS) setSector('Events & Operations');
-        else if (newRole === ROLES.HEAD_COMMUNITY) setSector('Community & Partnership');
-        else if (newRole === ROLES.HEAD_MEDIA) setSector('Creative & Media');
-    };
+    const memberSectors = SECTORS.filter((s) => s !== 'Global');
 
     const handleCreateProfile = async (e) => {
         e.preventDefault();
@@ -48,7 +39,7 @@ export function ProfileRecoveryCard({ user, error, lang, t, tRole, tSector, onRe
                 phone: phone.trim(),
                 instagram: normalizeSocialUrl(socialLink),
                 schoolClass: schoolClass.trim().toUpperCase(),
-                role,
+                role: ROLES.MEMBER,
                 sector,
                 status: 'Active',
                 joinedAt: Date.now()
@@ -133,28 +124,17 @@ export function ProfileRecoveryCard({ user, error, lang, t, tRole, tSector, onRe
                             </label>
                             <input type="text" value={socialLink} onChange={(e) => setSocialLink(e.target.value)} placeholder="https://instagram.com/username or facebook.com/..." className="v3-input font-mono text-xs" />
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('role')}</label>
-                                <select value={role} onChange={handleRoleChange} className="v3-input text-xs cursor-pointer">
-                                    {Object.values(ROLES).map((r) => (
-                                        <option key={r} value={r}>{tRole(r)}</option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('sector')}</label>
-                                <select
-                                    value={sector}
-                                    onChange={(e) => setSector(e.target.value)}
-                                    disabled={role !== ROLES.MEMBER}
-                                    className="v3-input text-xs cursor-pointer disabled:opacity-60"
-                                >
-                                    {SECTORS.map((s) => (
-                                        <option key={s} value={s}>{tSector(s)}</option>
-                                    ))}
-                                </select>
-                            </div>
+                        <div>
+                            <label className="block text-xs font-bold mb-1" style={{ color: 'var(--muted)' }}>{t('sector')}</label>
+                            <select
+                                value={sector}
+                                onChange={(e) => setSector(e.target.value)}
+                                className="v3-input text-xs cursor-pointer"
+                            >
+                                {memberSectors.map((s) => (
+                                    <option key={s} value={s}>{tSector(s)}</option>
+                                ))}
+                            </select>
                         </div>
                         <div className="flex gap-2.5 pt-2">
                             <button type="submit" disabled={saving} className="v3-btn v3-btn-orange flex-1 py-3 font-display font-extrabold">
@@ -180,10 +160,10 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
     const [phone, setPhone] = useState('');
     const [schoolClass, setSchoolClass] = useState('');
     const [socialLink, setSocialLink] = useState('');
-    const [role, setRole] = useState(ROLES.MEMBER);
     const [sector, setSector] = useState(SECTORS[0]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [resetNotice, setResetNotice] = useState('');
     const [rememberMe, setRememberMe] = useState(true);
 
     useEffect(() => {
@@ -191,19 +171,33 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
         if (saved) { setEmail(saved); setRememberMe(true); }
     }, []);
 
-    const handleRoleChange = (e) => {
-        const newRole = e.target.value;
-        setRole(newRole);
-        if (newRole === ROLES.PRESIDENT) setSector('Global');
-        else if (newRole === ROLES.HEAD_FINANCE) setSector('Finance & Marketing');
-        else if (newRole === ROLES.HEAD_EVENTS) setSector('Events & Operations');
-        else if (newRole === ROLES.HEAD_COMMUNITY) setSector('Community & Partnership');
-        else if (newRole === ROLES.HEAD_MEDIA) setSector('Creative & Media');
+    const handleForgotPassword = async () => {
+        setError('');
+        setResetNotice('');
+        const cleanEmail = email.trim();
+        if (!cleanEmail) {
+            setError(lang === 'mn'
+                ? 'Нууц үг сэргээхийн тулд эхлээд сургуулийн и-мэйл хаягаа оруулна уу.'
+                : 'Please enter your school email address above first, then click Forgot Password.');
+            return;
+        }
+        setLoading(true);
+        try {
+            await auth.sendPasswordResetEmail(cleanEmail);
+            setResetNotice(lang === 'mn'
+                ? `Нууц үг сэргээх холбоосыг ${cleanEmail} хаяг руу илгээлээ. И-мэйлээ (Spam хавтас орно) шалгана уу.`
+                : `Password reset link sent to ${cleanEmail}. Check your inbox (and spam folder).`);
+        } catch (err) {
+            setError(friendlyAuthError(err, lang));
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
+        setResetNotice('');
         setLoading(true);
         try {
             const cleanEmail = email.trim();
@@ -236,7 +230,7 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                     phone: phone.trim(),
                     instagram: normalizeSocialUrl(socialLink),
                     schoolClass: schoolClass.trim().toUpperCase(),
-                    role,
+                    role: ROLES.MEMBER,
                     sector,
                     status: 'Active',
                     joinedAt: Date.now()
@@ -363,6 +357,11 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                                     {error}
                                 </div>
                             )}
+                            {resetNotice && (
+                                <div className="p-3.5 rounded-2xl mb-5 text-xs font-bold" style={{ background: 'var(--good-soft)', color: 'var(--good)' }}>
+                                    {resetNotice}
+                                </div>
+                            )}
 
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 {!isLogin && (
@@ -415,36 +414,43 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                                             />
                                         </div>
 
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            <div>
-                                                <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('role')}</label>
-                                                <select value={role} onChange={handleRoleChange} className="v3-input text-xs cursor-pointer">
-                                                    {Object.values(ROLES).map((r) => (
-                                                        <option key={r} value={r}>{tRole(r)}</option>
-                                                    ))}
-                                                </select>
-                                            </div>
-                                            <div>
-                                                <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('sector')}</label>
-                                                <select
-                                                    value={sector}
-                                                    onChange={(e) => setSector(e.target.value)}
-                                                    disabled={role !== ROLES.MEMBER}
-                                                    className="v3-input text-xs cursor-pointer disabled:opacity-60"
-                                                >
-                                                    {SECTORS.map((s) => (
-                                                        <option key={s} value={s}>{tSector(s)}</option>
-                                                    ))}
-                                                </select>
-                                            </div>
+                                        <div>
+                                            <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('sector')}</label>
+                                            <select
+                                                value={sector}
+                                                onChange={(e) => setSector(e.target.value)}
+                                                className="v3-input text-xs cursor-pointer"
+                                            >
+                                                {showcaseSectors.map((s) => (
+                                                    <option key={s} value={s}>{tSector(s)}</option>
+                                                ))}
+                                            </select>
+                                            <p className="text-[10.5px] mt-1 font-medium" style={{ color: 'var(--faint)' }}>
+                                                {lang === 'mn'
+                                                    ? 'Шинэ бүртгэл Гишүүнээр үүсэх бөгөөд Ерөнхийлөгч албан тушаал ахиулна.'
+                                                    : 'New accounts join as Member. Presidents assign Head/Officer roles in Administration.'}
+                                            </p>
                                         </div>
                                     </>
                                 )}
 
-                                <label className="flex items-center gap-2.5 cursor-pointer pt-1">
-                                    <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded accent-[#F97316] cursor-pointer" />
-                                    <span className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>{t('rememberEmail')}</span>
-                                </label>
+                                <div className="flex items-center justify-between gap-2 pt-1">
+                                    <label className="flex items-center gap-2.5 cursor-pointer">
+                                        <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="w-4 h-4 rounded accent-[#F97316] cursor-pointer" />
+                                        <span className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>{t('rememberEmail')}</span>
+                                    </label>
+                                    {isLogin && (
+                                        <button
+                                            type="button"
+                                            onClick={handleForgotPassword}
+                                            disabled={loading}
+                                            className="text-xs font-bold hover:underline cursor-pointer"
+                                            style={{ color: 'var(--orange)' }}
+                                        >
+                                            {lang === 'mn' ? 'Нууц үгээ мартсан уу?' : 'Forgot password?'}
+                                        </button>
+                                    )}
+                                </div>
 
                                 <button type="submit" disabled={loading} className="v3-btn v3-btn-orange w-full py-3.5 text-sm font-display font-extrabold mt-2">
                                     {loading ? t('processing') : (isLogin ? t('enterPortal') : t('createAccount'))}

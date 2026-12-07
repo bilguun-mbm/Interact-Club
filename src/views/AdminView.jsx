@@ -364,6 +364,40 @@ export function AdminView({
         notify('Hours adjusted.');
     };
 
+    const handleMarkAllPresent = async () => {
+        if (!selectedMeeting || attMembersList.length === 0) return;
+        const updates = {
+            updatedBy: currentUser.userId,
+            updatedByName: currentUser.name
+        };
+        const now = Date.now();
+        let count = 0;
+        for (const m of attMembersList) {
+            const uid = m.userId || m.id;
+            const cur = (selectedMeeting.records || {})[uid]?.status;
+            if (cur === 'Excused') continue;
+            updates[`records.${uid}`] = { status: 'Present', updatedAt: now, by: currentUser.name };
+            count++;
+        }
+        if (count === 0) return;
+        await db.collection('meetings').doc(selectedMeeting.id).update(updates);
+        notify(lang === 'mn' ? `${count} гишүүнийг Ирсэн гэж тэмдэглэлээ.` : `Marked ${count} member(s) Present.`);
+    };
+
+    const handleChangeMemberRole = async (member, newRole) => {
+        if (!isPresident) return;
+        const uid = member.userId || member.id;
+        let nextSector = member.sector || SECTORS[0];
+        if (newRole === ROLES.PRESIDENT) nextSector = 'Global';
+        else if (newRole === ROLES.HEAD_FINANCE) nextSector = 'Finance & Marketing';
+        else if (newRole === ROLES.HEAD_EVENTS) nextSector = 'Events & Operations';
+        else if (newRole === ROLES.HEAD_COMMUNITY) nextSector = 'Community & Partnership';
+        else if (newRole === ROLES.HEAD_MEDIA) nextSector = 'Creative & Media';
+        else if (nextSector === 'Global') nextSector = SECTORS[0];
+        await db.collection('profiles').doc(member.id || uid).update({ role: newRole, sector: nextSector });
+        notify(lang === 'mn' ? `${member.name}-ийн албан тушаал шинэчлэгдлээ.` : `Updated ${member.name}'s role to ${newRole}.`);
+    };
+
     const attMembersList = useMemo(() => (
         activeNonPres.filter((m) => attSectorFilter === 'All' || m.sector === attSectorFilter)
     ), [activeNonPres, attSectorFilter]);
@@ -595,7 +629,16 @@ export function AdminView({
                                                 {formatReadableDate(selectedMeeting.date, lang)} · {selectedMeeting.updatedByName ? `Updated by ${selectedMeeting.updatedByName}` : ''}
                                             </div>
                                         </div>
-                                        <LiquidTabs options={attSectorOptions} value={attSectorFilter} onChange={setAttSectorFilter} size="sm" variant="orange" />
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={handleMarkAllPresent}
+                                                className="v3-btn v3-btn-good text-[11px] py-1.5 px-3.5 shrink-0"
+                                            >
+                                                <CheckCircle size={13} /> {lang === 'mn' ? 'Бүгдийг ирсэн болгох' : 'Mark All Present'}
+                                            </button>
+                                            <LiquidTabs options={attSectorOptions} value={attSectorFilter} onChange={setAttSectorFilter} size="sm" variant="orange" />
+                                        </div>
                                     </div>
 
                                     <div className="space-y-2.5 max-h-[560px] overflow-y-auto v3-scroll pr-1">
@@ -749,7 +792,22 @@ export function AdminView({
                                                     {p.name} {p.nickname && <span className="font-mono font-normal" style={{ color: 'var(--faint)' }}>({p.nickname})</span>}
                                                 </button>
                                             </td>
-                                            <td className="p-3.5 font-bold" style={{ color: 'var(--orange)' }}>{tRole(p.role)}</td>
+                                            <td className="p-3.5 font-bold" style={{ color: 'var(--orange)' }}>
+                                                {isPresident && !isSelf ? (
+                                                    <select
+                                                        value={p.role}
+                                                        onChange={(e) => handleChangeMemberRole(p, e.target.value)}
+                                                        className="v3-input py-1 px-2 text-[11px] font-bold cursor-pointer max-w-[180px]"
+                                                        aria-label={`Change role for ${p.name}`}
+                                                    >
+                                                        {Object.values(ROLES).map((r) => (
+                                                            <option key={r} value={r}>{tRole(r)}</option>
+                                                        ))}
+                                                    </select>
+                                                ) : (
+                                                    tRole(p.role)
+                                                )}
+                                            </td>
                                             <td className="p-3.5 font-semibold">{tSector(p.sector)}</td>
                                             <td className="p-3.5 font-mono">
                                                 <div>📞 {p.phone || 'N/A'}</div>
