@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 
 export function LiquidTabs({ options, value, onChange, fullWidth = false, size = 'md', variant = 'navy' }) {
     const containerRef = useRef(null);
@@ -343,6 +344,133 @@ export function WelcomeOverlay({ name, lang, onContinue }) {
                     {lang === 'mn' ? 'Портал руу орох →' : 'Enter Club Hub →'}
                 </button>
             </div>
+        </div>
+    );
+}
+
+export function PeelPasswordInput({
+    value,
+    onChange,
+    placeholder = '••••••••',
+    required = false,
+    minLength,
+    autoComplete,
+    lang = 'en',
+    invalid = false,
+    inputClassName = ''
+}) {
+    const [revealed, setRevealed] = useState(false);
+    const [phase, setPhase] = useState('sealed');
+    const timerRef = useRef(null);
+    const dragStartXRef = useRef(null);
+    const justDraggedRef = useRef(false);
+
+    useEffect(() => () => {
+        if (timerRef.current) clearTimeout(timerRef.current);
+    }, []);
+
+    const triggerToggle = () => {
+        if (timerRef.current) {
+            clearTimeout(timerRef.current);
+            timerRef.current = null;
+        }
+        const isCurrentlyHidden = !revealed || phase === 'sealing';
+        if (isCurrentlyHidden) {
+            setRevealed(true);
+            setPhase('peeling');
+            timerRef.current = setTimeout(() => {
+                setPhase('revealed');
+                timerRef.current = null;
+            }, 520);
+        } else {
+            setRevealed(true);
+            setPhase('sealing');
+            timerRef.current = setTimeout(() => {
+                setRevealed(false);
+                setPhase('sealed');
+                timerRef.current = null;
+            }, 460);
+        }
+    };
+
+    const handlePointerDown = (e) => {
+        dragStartXRef.current = e.clientX;
+        justDraggedRef.current = false;
+    };
+
+    const handlePointerMove = (e) => {
+        if (dragStartXRef.current == null) return;
+        const deltaX = dragStartXRef.current - e.clientX;
+        const isCurrentlyHidden = !revealed || phase === 'sealing';
+        if (isCurrentlyHidden && deltaX >= 22) {
+            dragStartXRef.current = null;
+            justDraggedRef.current = true;
+            triggerToggle();
+        }
+    };
+
+    const handlePointerUp = () => {
+        dragStartXRef.current = null;
+    };
+
+    const handleClick = () => {
+        if (justDraggedRef.current) {
+            justDraggedRef.current = false;
+            return;
+        }
+        triggerToggle();
+    };
+
+    const isVisuallyRevealed = revealed && phase !== 'sealing';
+    const maskedPreview = value ? '•'.repeat(Math.min(value.length, 48)) : placeholder;
+    const labelText = isVisuallyRevealed
+        ? (lang === 'mn' ? 'Нууц үг нуух' : 'Hide password')
+        : (lang === 'mn' ? 'Хуулж харах' : 'Peel to reveal password');
+
+    return (
+        <div className="peel-pw-wrap">
+            <input
+                required={required}
+                minLength={minLength}
+                autoComplete={autoComplete}
+                type={revealed ? 'text' : 'password'}
+                value={value}
+                onChange={onChange}
+                placeholder={placeholder}
+                className={`v3-input peel-pw-input font-mono ${inputClassName}`}
+                style={invalid ? { borderColor: 'var(--crimson)', boxShadow: '0 0 0 3px var(--crimson-soft)' } : undefined}
+            />
+
+            {(phase === 'peeling' || phase === 'sealing') && (
+                <>
+                    <div className="peel-stage" aria-hidden="true">
+                        <div className={`peel-lid ${phase === 'peeling' ? 'is-peeling' : 'is-sealing'}`}>
+                            <div style={{ opacity: value ? 1 : 0.55 }}>{maskedPreview}</div>
+                        </div>
+                    </div>
+                    <div
+                        className={`peel-flap ${phase === 'peeling' ? 'is-peeling' : 'is-sealing'}`}
+                        aria-hidden="true"
+                    />
+                </>
+            )}
+
+            {phase === 'revealed' && <div className="peel-tucked-edge" aria-hidden="true" />}
+
+            <button
+                type="button"
+                className="peel-tab"
+                data-revealed={isVisuallyRevealed ? 'true' : 'false'}
+                aria-label={labelText}
+                title={labelText}
+                onClick={handleClick}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+            >
+                {isVisuallyRevealed ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
         </div>
     );
 }

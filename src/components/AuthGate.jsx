@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ShieldAlert, LogOut, Mail, CheckCircle } from 'lucide-react';
 import { auth, db, friendlyAuthError } from '../firebase.js';
 import { ROLES, SECTORS, SECTOR_META, SCHOOL_EMAIL_DOMAIN, formatSchoolEmail, isValidLatinFullName, normalizeSocialUrl } from '../constants.js';
-import { LiquidTabs, SunMoonToggle, SiteFooter } from './LiquidUI.jsx';
+import { LiquidTabs, SunMoonToggle, SiteFooter, PeelPasswordInput } from './LiquidUI.jsx';
 
 export function VerifyEmailGate({ user, lang, t, onVerified, onLogout }) {
     const [checking, setChecking] = useState(false);
@@ -324,6 +324,7 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
     const isLogin = mode === 'login';
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const [name, setName] = useState('');
     const [phone, setPhone] = useState('');
     const [schoolClass, setSchoolClass] = useState('');
@@ -410,6 +411,16 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                         ? 'Утасны дугаар (дор хаяж 6 орон) болон ангиа заавал оруулна уу.'
                         : 'A valid phone number (at least 6 digits) and School Class are mandatory.');
                 }
+                if (password.length < 6) {
+                    throw new Error(lang === 'mn'
+                        ? 'Нууц үг дор хаяж 6 тэмдэгттэй байх ёстой.'
+                        : 'Password must be at least 6 characters.');
+                }
+                if (password !== confirmPassword) {
+                    throw new Error(lang === 'mn'
+                        ? 'Хоёр нууц үг таарахгүй байна. Ижил нууц үг оруулна уу.'
+                        : 'Passwords do not match. Please enter the same password in both fields.');
+                }
                 const cred = await auth.createUserWithEmailAndPassword(cleanEmail, password);
                 if (role === ROLES.PRESIDENT) {
                     const presSnap = await db.collection('profiles').where('role', '==', ROLES.PRESIDENT).get();
@@ -486,7 +497,7 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                         <SunMoonToggle darkMode={darkMode} onToggle={onToggleTheme} />
                         <button
                             type="button"
-                            onClick={() => { setMode(isLogin ? 'register' : 'login'); setError(''); }}
+                            onClick={() => { setMode(isLogin ? 'register' : 'login'); setError(''); setConfirmPassword(''); }}
                             className="v3-btn v3-btn-orange text-xs sm:text-sm sm:min-w-[104px] hidden sm:inline-flex"
                         >
                             {isLogin ? t('joinClub') : t('signIn')}
@@ -543,7 +554,7 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                                 <LiquidTabs
                                     options={authSwitchOptions}
                                     value={mode}
-                                    onChange={(v) => { setMode(v); setError(''); }}
+                                    onChange={(v) => { setMode(v); setError(''); setConfirmPassword(''); }}
                                     fullWidth
                                     variant="navy"
                                 />
@@ -615,11 +626,48 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
 
                                 <div>
                                     <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('password')}</label>
-                                    <input required type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="v3-input font-mono" />
+                                    <PeelPasswordInput
+                                        required
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
+                                        minLength={isLogin ? undefined : 6}
+                                        autoComplete={isLogin ? 'current-password' : 'new-password'}
+                                        lang={lang}
+                                    />
                                 </div>
 
                                 {!isLogin && (
                                     <>
+                                        <div>
+                                            <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>
+                                                {lang === 'mn' ? 'Нууц үг давтах' : 'Confirm Password'}
+                                            </label>
+                                            <PeelPasswordInput
+                                                required
+                                                value={confirmPassword}
+                                                onChange={(e) => setConfirmPassword(e.target.value)}
+                                                minLength={6}
+                                                autoComplete="new-password"
+                                                lang={lang}
+                                                invalid={confirmPassword.length > 0 && confirmPassword !== password}
+                                            />
+                                            {confirmPassword.length > 0 && (
+                                                <p
+                                                    className="text-[11px] mt-1 font-bold"
+                                                    style={{
+                                                        color: confirmPassword !== password
+                                                            ? 'var(--crimson)'
+                                                            : (password.length >= 6 ? 'var(--good)' : 'var(--muted)')
+                                                    }}
+                                                >
+                                                    {confirmPassword !== password
+                                                        ? (lang === 'mn' ? 'Нууц үг таарахгүй байна.' : 'Passwords do not match.')
+                                                        : (password.length >= 6
+                                                            ? (lang === 'mn' ? '✓ Нууц үг таарлаа.' : '✓ Passwords match.')
+                                                            : (lang === 'mn' ? 'Нууц үг дор хаяж 6 тэмдэгттэй байх ёстой.' : 'Password must be at least 6 characters.'))}
+                                                </p>
+                                            )}
+                                        </div>
                                         <div className="grid grid-cols-2 gap-3">
                                             <div>
                                                 <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--muted)' }}>{t('phone')} *</label>
