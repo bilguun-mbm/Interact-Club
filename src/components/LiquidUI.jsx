@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { PeelSheetCanvas, supportsWebGL } from './PeelSheetCanvas.jsx';
 
 export function LiquidTabs({ options, value, onChange, fullWidth = false, size = 'md', variant = 'navy' }) {
     const containerRef = useRef(null);
@@ -396,129 +397,266 @@ export function PeelPasswordInput({
     invalid = false,
     inputClassName = ''
 }) {
-    const [revealed, setRevealed] = useState(false);
-    const [phase, setPhase] = useState('sealed');
-    const timerRef = useRef(null);
-    const dragStartXRef = useRef(null);
-    const justDraggedRef = useRef(false);
+    const wrapRef = useRef(null);
+    const drawRef = useRef(null);
+    const [isRevealed, setIsRevealed] = useState(false);
+    const [canvasMounted, setCanvasMounted] = useState(false);
+    const [isDraggingUI, setIsDraggingUI] = useState(false);
+    const [boxSize, setBoxSize] = useState({ w: 320, h: 42 });
+    const [darkMode, setDarkMode] = useState(() => document.documentElement.classList.contains('dark'));
 
-    useEffect(() => () => {
-        if (timerRef.current) clearTimeout(timerRef.current);
+    const physRef = useRef({
+        p: 0,
+        v: 0,
+        target: 0,
+        dragging: false,
+        hovering: false,
+        raf: 0,
+        lastTs: 0
+    });
+
+    // Track input container dimensions for exact 1:1 WebGL pixel alignment
+    useEffect(() => {
+        const el = wrapRef.current;
+        if (!el) return;
+        const measure = () => {
+            const r = el.getBoundingClientRect();
+            const w = Math.max(40, Math.round(r.width - 3));
+            const h = Math.max(28, Math.round(r.height - 3));
+            setBoxSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+        };
+        measure();
+        if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(measure);
+            ro.observe(el);
+            return () => ro.disconnect();
+        }
+        window.addEventListener('resize', measure);
+        return () => window.removeEventListener('resize', measure);
     }, []);
 
-    const triggerToggle = () => {
-        if (timerRef.current) {
-            clearTimeout(timerRef.current);
-            timerRef.current = null;
+    // Track light/dark theme flips so the WebGL top sheet updates live
+    useEffect(() => {
+        const obs = new MutationObserver(() => {
+            setDarkMode(document.documentElement.classList.contains('dark'));
+        });
+        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        return () => obs.disconnect();
+    }, []);
+
+    const startSpring = () => {
+        const ph = physRef.current;
+        if (ph.raf) return;
+        ph.lastTs = performance.now();
+        const step = (now) => {
+            const dt = Math.min(0.032, Math.max(0.004, (now - ph.lastTs) / 1000));
+            ph.lastTs = now;
+
+            if (!ph.dragging) {
+                const stiffness = 195;
+                const damping = 21;
+                const force = (ph.target - ph.p) * stiffness;
+                ph.v = (ph.v + force * dt) * Math.exp(-damping * dt);
+                ph.p += ph.v * dt;
+                if (ph.p < 0) { ph.p = 0; ph.v = 0; }
+                if (ph.p > 1) { ph.p = 1; ph.v = 0; }
+            }
+
+            if (drawRef.current) {
+                drawRef.current(ph.p);
+            }
+
+            const settledAtZero = !ph.dragging && !ph.hovering && ph.target === 0 && ph.p < 0.002 && Math.abs(ph.v) < 0.01;
+            const settledAtOne = !ph.dragging && ph.target === 1 && ph.p > 0.995 && Math.abs(ph.v) < 0.01;
+            const settledAtHover = !ph.dragging && ph.hovering && Math.abs(ph.target - ph.p) < 0.002 && Math.abs(ph.v) < 0.01;
+
+            if (settledAtZero) {
+                ph.p = 0;
+                ph.v = 0;
+                ph.raf = 0;
+                setCanvasMounted(false);
+                setIsRevealed(false);
+                return;
+            }
+            if (settledAtOne) {
+                ph.p = 1;
+                ph.v = 0;
+                ph.raf = 0;
+                setCanvasMounted(false);
+                setIsRevealed(true);
+                return;
+            }
+            if (settledAtHover) {
+                ph.p = ph.target;
+                ph.v = 0;
+                ph.raf = 0;
+                return;
+            }
+
+            ph.raf = requestAnimationFrame(step);
+        };
+        ph.raf = requestAnimationFrame(step);
+    };
+
+    useEffect(() => () => {
+        if (physRef.current.raf) cancelAnimationFrame(physRef.current.raf);
+    }, []);
+
+    // Draw initial frame as soon as PeelSheetCanvas mounts
+    useEffect(() => {
+        if (canvasMounted && drawRef.current) {
+            drawRef.current(physRef.current.p);
         }
-        const isCurrentlyHidden = !revealed || phase === 'sealing';
-        if (isCurrentlyHidden) {
-            setRevealed(true);
-            setPhase('peeling');
-            timerRef.current = setTimeout(() => {
-                setPhase('revealed');
-                timerRef.current = null;
-            }, 640);
-        } else {
-            setRevealed(true);
-            setPhase('sealing');
-            timerRef.current = setTimeout(() => {
-                setRevealed(false);
-                setPhase('sealed');
-                timerRef.current = null;
-            }, 540);
+    }, [canvasMounted]);
+
+    const animateTo = (nextTarget) => {
+        if (!supportsWebGL()) {
+            setIsRevealed(nextTarget >= 0.5);
+            return;
         }
+        const ph = physRef.current;
+        ph.target = nextTarget;
+        if (nextTarget >= 0.5) setIsRevealed(true);
+        if (nextTarget === 0) setIsRevealed(false);
+        setCanvasMounted(true);
+        startSpring();
+    };
+
+    const handleMouseEnter = () => {
+        if (!supportsWebGL()) return;
+        const ph = physRef.current;
+        if (ph.dragging || ph.target >= 0.5) return;
+        ph.hovering = true;
+        ph.target = 0.11;
+        setCanvasMounted(true);
+        startSpring();
+    };
+
+    const handleMouseLeave = () => {
+        const ph = physRef.current;
+        ph.hovering = false;
+        if (ph.dragging || ph.target >= 0.5) return;
+        ph.target = 0;
+        startSpring();
     };
 
     const handlePointerDown = (e) => {
-        dragStartXRef.current = e.clientX;
-        justDraggedRef.current = false;
-    };
-
-    const handlePointerMove = (e) => {
-        if (dragStartXRef.current == null) return;
-        const deltaX = dragStartXRef.current - e.clientX;
-        const isCurrentlyHidden = !revealed || phase === 'sealing';
-        if (isCurrentlyHidden && deltaX >= 22) {
-            dragStartXRef.current = null;
-            justDraggedRef.current = true;
-            triggerToggle();
-        }
-    };
-
-    const handlePointerUp = () => {
-        dragStartXRef.current = null;
-    };
-
-    const handleClick = () => {
-        if (justDraggedRef.current) {
-            justDraggedRef.current = false;
+        if (!supportsWebGL()) {
+            setIsRevealed((prev) => !prev);
             return;
         }
-        triggerToggle();
+        e.preventDefault();
+        const ph = physRef.current;
+        const startX = e.clientX;
+        const startP = ph.p;
+        const dragSpan = Math.max(120, boxSize.w * 0.78);
+        let moved = false;
+        let lastX = startX;
+        let lastT = performance.now();
+        let velX = 0;
+
+        const onMove = (ev) => {
+            const dx = startX - ev.clientX;
+            if (!moved && Math.abs(dx) >= 6) {
+                moved = true;
+                ph.dragging = true;
+                setIsDraggingUI(true);
+                setCanvasMounted(true);
+                startSpring();
+            }
+            if (moved) {
+                const now = performance.now();
+                const dt = Math.max(1, now - lastT);
+                velX = (lastX - ev.clientX) / dt; // px/ms leftward
+                lastX = ev.clientX;
+                lastT = now;
+
+                const nextP = Math.max(0.015, Math.min(1, startP + dx / dragSpan));
+                ph.p = nextP;
+                ph.target = nextP;
+                ph.v = 0;
+                if (drawRef.current) drawRef.current(nextP);
+            }
+        };
+
+        const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+
+            ph.dragging = false;
+            setIsDraggingUI(false);
+
+            if (!moved) {
+                // Crisp click toggle
+                const wantOpen = ph.target < 0.5;
+                ph.hovering = false;
+                animateTo(wantOpen ? 1 : 0);
+            } else {
+                // Drag release: snap open if past 34% or flicked left
+                const snapOpen = ph.p >= 0.34 || velX > 0.45;
+                ph.hovering = false;
+                ph.v = Math.max(-4, Math.min(4, velX * 2.2));
+                animateTo(snapOpen ? 1 : 0);
+            }
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
     };
 
-    const isVisuallyRevealed = revealed && phase !== 'sealing';
-    const animClass = phase === 'peeling' ? 'is-peeling' : phase === 'sealing' ? 'is-sealing' : '';
-    const maskedPreview = value ? '•'.repeat(Math.min(value.length, 48)) : placeholder;
-    const dotOpacity = value ? 1 : 0.55;
-    const labelText = isVisuallyRevealed
+    const showOrangeUnderneath = isRevealed || canvasMounted;
+    const showTuckedEdge = isRevealed && !canvasMounted;
+    const labelText = isRevealed
         ? (lang === 'mn' ? 'Нууц үг нуух' : 'Hide password')
-        : (lang === 'mn' ? 'Хуулж харах' : 'Peel 3D sheet to reveal');
+        : (lang === 'mn' ? 'Хуулж харах (дарах эсвэл чирэх)' : 'Peel 3D sheet (click or drag left)');
 
     return (
-        <div className="peel-pw-wrap">
+        <div ref={wrapRef} className="peel-pw-wrap">
             <input
                 required={required}
                 minLength={minLength}
                 autoComplete={autoComplete}
-                type={revealed ? 'text' : 'password'}
+                type={showOrangeUnderneath ? 'text' : 'password'}
                 value={value}
                 onChange={onChange}
                 placeholder={placeholder}
-                className={`v3-input peel-pw-input font-mono ${revealed ? 'is-revealed' : ''} ${inputClassName}`}
+                className={`v3-input peel-pw-input font-mono ${showOrangeUnderneath ? 'is-revealed' : ''} ${inputClassName}`}
                 style={invalid ? { borderColor: 'var(--crimson)', boxShadow: '0 0 0 3px var(--crimson-soft)' } : undefined}
             />
 
-            {(phase === 'peeling' || phase === 'sealing') && (
-                <div className="peel-3d-stage" aria-hidden="true">
-                    <div className={`peel-cast-shadow ${animClass}`} />
-                    <div className={`peel-seg peel-seg-1 ${animClass}`}>
-                        <div className="peel-face peel-face-front">
-                            <div className="peel-dots-strip" style={{ opacity: dotOpacity }}>{maskedPreview}</div>
-                        </div>
-                        <div className="peel-face peel-face-back" />
-                        <div className={`peel-seg peel-seg-2 ${animClass}`}>
-                            <div className="peel-face peel-face-front">
-                                <div className="peel-dots-strip" style={{ opacity: dotOpacity }}>{maskedPreview}</div>
-                            </div>
-                            <div className="peel-face peel-face-back" />
-                            <div className={`peel-seg peel-seg-3 ${animClass}`}>
-                                <div className="peel-face peel-face-front">
-                                    <div className="peel-dots-strip" style={{ opacity: dotOpacity }}>{maskedPreview}</div>
-                                </div>
-                                <div className="peel-face peel-face-back" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            {canvasMounted && (
+                <PeelSheetCanvas
+                    width={boxSize.w}
+                    height={boxSize.h}
+                    value={value}
+                    placeholder={placeholder}
+                    darkMode={darkMode}
+                    drawRef={drawRef}
+                    initialProgress={physRef.current.p}
+                />
             )}
 
-            {phase === 'revealed' && <div className="peel-tucked-edge" aria-hidden="true" />}
+            {showTuckedEdge && <div className="peel-tucked-edge" aria-hidden="true" />}
 
             <button
                 type="button"
-                className="peel-tab"
-                data-revealed={isVisuallyRevealed ? 'true' : 'false'}
+                className={`peel-tab ${isDraggingUI ? 'is-dragging' : ''}`}
+                data-revealed={isRevealed ? 'true' : 'false'}
                 aria-label={labelText}
                 title={labelText}
-                onClick={handleClick}
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
                 onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerUp}
-                onPointerCancel={handlePointerUp}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        animateTo(isRevealed ? 0 : 1);
+                    }
+                }}
             >
-                {isVisuallyRevealed ? <EyeOff size={16} /> : <Eye size={16} />}
+                {isRevealed ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
         </div>
     );
