@@ -5,7 +5,7 @@ import {
     FileText, MessageSquare, Award
 } from 'lucide-react';
 import { db } from '../firebase.js';
-import { ROLES, TIERS, SECTOR_META, getTierIndex, isRevoked, formatReadableDate, generateIcs } from '../constants.js';
+import { ROLES, TIERS, SECTOR_META, getTierIndex, isRevoked, parseDateParts, dateSortValue, formatReadableDate } from '../constants.js';
 
 export function DashboardView({
     treasuryBalance, hours, profiles, profile, events, news, reminders,

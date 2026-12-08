@@ -505,7 +505,7 @@ export const isRevoked = (p) => {
     return status === 'removed' || status === 'banned' || status === 'revoked';
 };
 
-const parseDateParts = (val) => {
+export const parseDateParts = (val) => {
     if (!val) return null;
     if (typeof val === 'string' && /^\d{4}-\d{2}-\d{2}/.test(val)) {
         const [y, m, d] = val.slice(0, 10).split('-').map(Number);
@@ -516,7 +516,7 @@ const parseDateParts = (val) => {
     return { y: dt.getFullYear(), m: dt.getMonth(), d: dt.getDate() };
 };
 
-const dateSortValue = (val) => {
+export const dateSortValue = (val) => {
     const p = parseDateParts(val);
     return p ? new Date(p.y, p.m, p.d).getTime() : 0;
 };
