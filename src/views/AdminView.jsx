@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
     ShieldAlert, Calendar, CheckCircle, XCircle, Users, Flag, Plus,
     Trash2, Send, AlertTriangle, MessageSquare, FileText, Edit3
@@ -99,12 +99,18 @@ export function SupportView({ profile, profiles, isPresident, onGoAdminReports, 
 
 export function AdminView({
     profiles, meetings, excuses, attendanceStats, redZoneMembers,
-    isPresident, canModifyTreasury, reports,
+    isPresident, canModifyTreasury, reports, feedbacks = [], adminNav,
     treasuryBalance, treasuryRecords, currentUser,
     eventRecruitments, onOpenMemberProfile, onDeleteMember,
     notify, lang, t, tRole, tSector
 }) {
-    const [subTab, setSubTab] = useState('attendance');
+    const [subTab, setSubTab] = useState(adminNav?.subTab || 'attendance');
+
+    useEffect(() => {
+        if (adminNav?.subTab) {
+            setSubTab(adminNav.subTab);
+        }
+    }, [adminNav?.seq]);
 
     const [selectedUsers, setSelectedUsers] = useState([]);
     const [lastChecked, setLastChecked] = useState(null);
@@ -138,8 +144,20 @@ export function AdminView({
     const adminTabOptions = [
         { value: 'attendance', label: t('tabAttendance'), badge: (isPresident ? pendingExcuses.length : 0) + redZoneMembers.length },
         { value: 'roster', label: t('tabRoster') },
-        ...(isPresident ? [{ value: 'reports', label: t('tabReports'), badge: openReports.length }] : [])
+        ...(isPresident ? [
+            { value: 'reports', label: t('tabReports'), badge: openReports.length },
+            { value: 'feedbacks', label: t('devFeedback'), badge: feedbacks.length }
+        ] : [])
     ];
+
+    const handleResolveFeedback = async (id) => {
+        try {
+            await db.collection('feedbacks').doc(id).delete();
+            notify(lang === 'mn' ? 'Санал хүсэлтийг шийдвэрлэлээ.' : 'Feedback marked as resolved.');
+        } catch (err) {
+            notify(err?.message || 'Could not remove feedback.');
+        }
+    };
 
     const handleCreateMeeting = async (e) => {
         e.preventDefault();
@@ -858,6 +876,52 @@ export function AdminView({
                             </div>
                         ))}
                         {openReports.length === 0 && <div className="md:col-span-2 v3-card-soft p-8 text-center text-sm font-semibold" style={{ color: 'var(--muted)' }}>No open reports.</div>}
+                    </div>
+                </section>
+            )}
+
+            {subTab === 'feedbacks' && isPresident && (
+                <section className="v3-card p-6 sm:p-7 space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="font-display font-extrabold text-xl flex items-center gap-2" style={{ color: 'var(--brand)' }}>
+                            <MessageSquare size={20} /> {t('devFeedback')} ({feedbacks.length})
+                        </h2>
+                        <span className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>
+                            {lang === 'mn' ? 'Support хуудаснаас ирсэн бүх санал хүсэлт' : 'All messages sent from the Support page'}
+                        </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {feedbacks.map((fb) => (
+                            <div key={fb.id} className="rounded-2xl p-5 border space-y-3" style={{ background: 'var(--surface-solid)', borderColor: 'var(--line-2)' }}>
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0">
+                                        <div className="font-extrabold text-sm truncate">{fb.authorName || 'Member'}</div>
+                                        <div className="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] font-semibold" style={{ color: 'var(--muted)' }}>
+                                            {fb.email && (
+                                                <a href={`mailto:${fb.email}`} className="underline hover:opacity-80 truncate" style={{ color: 'var(--brand)' }}>
+                                                    {fb.email}
+                                                </a>
+                                            )}
+                                            {fb.timestamp && <span>· {formatReadableDate(fb.timestamp)}</span>}
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleResolveFeedback(fb.id)}
+                                        className="v3-btn text-xs py-1.5 px-3 shrink-0"
+                                        style={{ background: 'var(--good-soft)', color: 'var(--good)' }}
+                                    >
+                                        <CheckCircle size={13} /> {lang === 'mn' ? 'Шийдсэн' : 'Resolve'}
+                                    </button>
+                                </div>
+                                <p className="text-xs sm:text-sm font-medium p-3.5 rounded-xl v3-card-soft whitespace-pre-wrap leading-relaxed">{fb.text}</p>
+                            </div>
+                        ))}
+                        {feedbacks.length === 0 && (
+                            <div className="md:col-span-2 v3-card-soft p-8 text-center text-sm font-semibold" style={{ color: 'var(--muted)' }}>
+                                {lang === 'mn' ? 'Одоогоор системийн санал хүсэлт алга.' : 'No developer feedback yet.'}
+                            </div>
+                        )}
                     </div>
                 </section>
             )}

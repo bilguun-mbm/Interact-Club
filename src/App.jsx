@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo } from 'react';
 import {
     ShieldAlert, Calendar, CheckCircle, LogOut, Users, Menu, ChevronLeft, ChevronRight,
-    Flag, Instagram, Award, Home
+    Flag, Instagram, Award, Home, Bell
 } from 'lucide-react';
 import { auth, db } from './firebase.js';
 import {
@@ -77,6 +77,11 @@ export function App() {
     const [reminders, setReminders] = useState([]);
     const [meetings, setMeetings] = useState([]);
     const [excuses, setExcuses] = useState([]);
+    const [feedbacks, setFeedbacks] = useState([]);
+    const [adminNav, setAdminNav] = useState({ subTab: 'attendance', seq: 0 });
+    const [showNotifMenu, setShowNotifMenu] = useState(false);
+    const [notifPerm, setNotifPerm] = useState(() => (typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'));
+    const notifMenuRef = useRef(null);
 
     const [certSigners, setCertSigners] = useState(() => {
         try {
@@ -391,8 +396,180 @@ export function App() {
     const pendingExcusesCount = useMemo(() => excuses.filter((e) => e.status === 'Pending').length, [excuses]);
     const currentBalance = useMemo(() => treasury.reduce((acc, curr) => acc + Number(curr.amount || 0), 0), [treasury]);
 
+    useEffect(() => {
+        if (!user || !emailVerified || !isPresident) {
+            setFeedbacks([]);
+            return;
+        }
+        const unsub = db.collection('feedbacks').orderBy('timestamp', 'desc').onSnapshot(
+            (snap) => setFeedbacks(snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }))),
+            (err) => console.warn('Firestore [feedbacks] listener error:', err)
+        );
+        return () => unsub();
+    }, [user, emailVerified, isPresident]);
+
+    useEffect(() => {
+        if (!showNotifMenu) return;
+        const onDocClick = (e) => {
+            if (notifMenuRef.current && !notifMenuRef.current.contains(e.target)) {
+                setShowNotifMenu(false);
+            }
+        };
+        document.addEventListener('mousedown', onDocClick);
+        return () => document.removeEventListener('mousedown', onDocClick);
+    }, [showNotifMenu]);
+
+    const officerNotifications = useMemo(() => {
+        if (!isPresident && !isHead) return [];
+        const items = [];
+        if (pendingHoursCount > 0) {
+            items.push({
+                id: 'hours',
+                count: pendingHoursCount,
+                title: lang === 'mn' ? 'Хүлээгдэж буй үйлчилгээний цаг' : 'Pending Service Hours',
+                sub: lang === 'mn' ? `${pendingHoursCount} гишүүний цагийн хүсэлт` : `${pendingHoursCount} hour request(s) awaiting approval`,
+                tone: 'orange',
+                tab: 'home',
+                scrollId: 'pending-hours-panel'
+            });
+        }
+        if (isPresident && pendingExcusesCount > 0) {
+            items.push({
+                id: 'excuses',
+                count: pendingExcusesCount,
+                title: lang === 'mn' ? 'Чөлөөний хүсэлтүүд' : 'Attendance Excuse Requests',
+                sub: lang === 'mn' ? `${pendingExcusesCount} хүсэлт шийдвэр хүлээж байна` : `${pendingExcusesCount} excuse request(s) pending review`,
+                tone: 'orange',
+                tab: 'admin',
+                subTab: 'attendance'
+            });
+        }
+        if (redZoneMembers.length > 0) {
+            items.push({
+                id: 'redzone',
+                count: redZoneMembers.length,
+                title: lang === 'mn' ? 'Улаан бүсийн анхааруулга' : 'RED ZONE Attendance Alert',
+                sub: lang === 'mn' ? `${redZoneMembers.length} гишүүн 3+ таслалттай` : `${redZoneMembers.length} member(s) have 3+ unexcused absences`,
+                tone: 'crimson',
+                tab: 'admin',
+                subTab: 'attendance'
+            });
+        }
+        if (isPresident && pendingIdeasCount > 0) {
+            items.push({
+                id: 'ideas',
+                count: pendingIdeasCount,
+                title: lang === 'mn' ? 'Шинэ арга хэмжээний санаа' : 'Event Idea Pitches',
+                sub: lang === 'mn' ? `${pendingIdeasCount} санаа хяналт хүлээж байна` : `${pendingIdeasCount} member pitch(es) to review`,
+                tone: 'brand',
+                tab: 'events'
+            });
+        }
+        if (isPresident && openReportsCount > 0) {
+            items.push({
+                id: 'reports',
+                count: openReportsCount,
+                title: lang === 'mn' ? 'Албан ёсны гомдол' : 'Official Misconduct Reports',
+                sub: lang === 'mn' ? `${openReportsCount} нээлттэй гомдол` : `${openReportsCount} open report(s) requiring action`,
+                tone: 'crimson',
+                tab: 'admin',
+                subTab: 'reports'
+            });
+        }
+        if (isPresident && feedbacks.length > 0) {
+            items.push({
+                id: 'feedbacks',
+                count: feedbacks.length,
+                title: lang === 'mn' ? 'Системийн санал хүсэлт' : 'Dev Feedback Inbox',
+                sub: lang === 'mn' ? `${feedbacks.length} санал ирсэн байна` : `${feedbacks.length} developer feedback message(s)`,
+                tone: 'brand',
+                tab: 'admin',
+                subTab: 'feedbacks'
+            });
+        }
+        return items;
+    }, [isPresident, isHead, lang, pendingHoursCount, pendingExcusesCount, redZoneMembers.length, pendingIdeasCount, openReportsCount, feedbacks.length]);
+
+    const totalNotifCount = useMemo(
+        () => officerNotifications.reduce((acc, item) => acc + item.count, 0),
+        [officerNotifications]
+    );
+
+    const prevNotifCountsRef = useRef(null);
+    const notifHydratedAtRef = useRef(0);
+    useEffect(() => {
+        if (!user || !emailVerified || (!isPresident && !isHead)) {
+            prevNotifCountsRef.current = null;
+            notifHydratedAtRef.current = 0;
+            return;
+        }
+        if (!notifHydratedAtRef.current) {
+            notifHydratedAtRef.current = Date.now();
+        }
+        const curr = {
+            hours: pendingHoursCount,
+            excuses: isPresident ? pendingExcusesCount : 0,
+            ideas: isPresident ? pendingIdeasCount : 0,
+            reports: isPresident ? openReportsCount : 0,
+            feedbacks: isPresident ? feedbacks.length : 0
+        };
+        const prev = prevNotifCountsRef.current;
+        prevNotifCountsRef.current = curr;
+        // Ignore initial Firestore snapshot burst during first 2.5 seconds
+        if (!prev || Date.now() - notifHydratedAtRef.current < 2500) return;
+
+        const alerts = [];
+        if (curr.hours > prev.hours) alerts.push(lang === 'mn' ? 'Шинэ үйлчилгээний цагийн хүсэлт ирлээ!' : 'New service hour request received!');
+        if (curr.excuses > prev.excuses) alerts.push(lang === 'mn' ? 'Шинэ чөлөөний хүсэлт ирлээ!' : 'New attendance excuse request received!');
+        if (curr.ideas > prev.ideas) alerts.push(lang === 'mn' ? 'Шинэ арга хэмжээний санаа ирлээ!' : 'New event idea pitch submitted!');
+        if (curr.reports > prev.reports) alerts.push(lang === 'mn' ? 'Шинэ гомдол бүртгэгдлээ!' : 'New misconduct report filed!');
+        if (curr.feedbacks > prev.feedbacks) alerts.push(lang === 'mn' ? 'Шинэ системийн санал хүсэлт ирлээ!' : 'New developer feedback received!');
+
+        if (alerts.length > 0) {
+            const msg = alerts.join(' ');
+            notify(msg);
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                try {
+                    new Notification('Orkhon KhaSu Interact Club', { body: msg, icon: './logo.jpg' });
+                } catch {}
+            }
+        }
+    }, [user, emailVerified, isPresident, isHead, lang, pendingHoursCount, pendingExcusesCount, pendingIdeasCount, openReportsCount, feedbacks.length]);
+
+    const handleEnableBrowserNotifs = async () => {
+        if (typeof Notification === 'undefined') {
+            notify(lang === 'mn' ? 'Энэ хөтөч мэдэгдэл дэмжихгүй байна.' : 'Browser notifications are not supported here.');
+            return;
+        }
+        try {
+            const res = await Notification.requestPermission();
+            setNotifPerm(res);
+            if (res === 'granted') {
+                notify(lang === 'mn' ? 'Хөтчийн мэдэгдэл идэвхжлээ!' : 'Browser alerts enabled!');
+            } else if (res === 'denied') {
+                notify(lang === 'mn' ? 'Хөтчийн тохиргооноос мэдэгдлийг зөвшөөрнө үү.' : 'Alerts blocked — enable in browser site settings.');
+            }
+        } catch {}
+    };
+
+    const handleNavigateNotif = (item) => {
+        setShowNotifMenu(false);
+        if (item.tab === 'admin') {
+            setAdminNav((prev) => ({ subTab: item.subTab || 'attendance', seq: prev.seq + 1 }));
+            setActiveTab('admin');
+        } else {
+            setActiveTab(item.tab);
+            if (item.scrollId) {
+                setTimeout(() => {
+                    const el = document.getElementById(item.scrollId);
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 120);
+            }
+        }
+    };
+
     const adminBadgeCount = isPresident
-        ? openReportsCount + pendingExcusesCount + redZoneMembers.length
+        ? openReportsCount + pendingExcusesCount + redZoneMembers.length + feedbacks.length
         : redZoneMembers.length;
 
     const navItems = useMemo(() => [
@@ -1168,6 +1345,93 @@ export function App() {
                             <span className="font-mono font-bold">₮{currentBalance.toLocaleString()}</span>
                         </button>
 
+                        {(isPresident || isHead) && (
+                            <div className="relative" ref={notifMenuRef}>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowNotifMenu((prev) => !prev)}
+                                    title={lang === 'mn' ? 'Мэдэгдлүүд' : 'Notifications'}
+                                    aria-label={lang === 'mn' ? 'Мэдэгдлүүд' : 'Notifications'}
+                                    className="relative p-2.5 rounded-full transition-transform hover:-translate-y-0.5 cursor-pointer flex items-center justify-center"
+                                    style={{
+                                        background: totalNotifCount > 0 ? 'var(--orange-soft)' : 'var(--surface)',
+                                        border: `1.5px solid ${totalNotifCount > 0 ? 'var(--orange)' : 'var(--line-2)'}`,
+                                        color: totalNotifCount > 0 ? 'var(--orange)' : 'var(--ink)'
+                                    }}
+                                >
+                                    <Bell size={16} />
+                                    {totalNotifCount > 0 && (
+                                        <span
+                                            className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center shadow"
+                                            style={{ background: 'var(--crimson)', color: '#FFFFFF' }}
+                                        >
+                                            {totalNotifCount > 99 ? '99+' : totalNotifCount}
+                                        </span>
+                                    )}
+                                </button>
+
+                                {showNotifMenu && (
+                                    <div
+                                        className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl p-3.5 shadow-2xl z-50 border space-y-2.5"
+                                        style={{ background: 'var(--surface-solid)', borderColor: 'var(--line-2)' }}
+                                    >
+                                        <div className="flex items-center justify-between gap-2 pb-2 border-b" style={{ borderColor: 'var(--line)' }}>
+                                            <div className="font-display font-extrabold text-sm flex items-center gap-2">
+                                                <Bell size={15} style={{ color: 'var(--orange)' }} />
+                                                {lang === 'mn' ? 'Мэдэгдэл ба хүсэлтүүд' : 'Live Notifications'}
+                                            </div>
+                                            {notifPerm === 'default' && (
+                                                <button
+                                                    type="button"
+                                                    onClick={handleEnableBrowserNotifs}
+                                                    className="text-[10px] font-extrabold px-2.5 py-1 rounded-full cursor-pointer"
+                                                    style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}
+                                                >
+                                                    {lang === 'mn' ? 'Мэдэгдэл асаах' : 'Enable Alerts'}
+                                                </button>
+                                            )}
+                                            {notifPerm === 'granted' && (
+                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: 'var(--good-soft)', color: 'var(--good)' }}>
+                                                    {lang === 'mn' ? 'Идэвхтэй' : 'Alerts On'}
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        {officerNotifications.length === 0 ? (
+                                            <div className="py-5 text-center text-xs font-semibold" style={{ color: 'var(--muted)' }}>
+                                                {lang === 'mn' ? 'Одоогоор хүлээгдэж буй хүсэлт алга.' : 'All caught up — no pending member requests.'}
+                                            </div>
+                                        ) : (
+                                            <div className="space-y-1.5 max-h-72 overflow-y-auto v3-scroll">
+                                                {officerNotifications.map((item) => (
+                                                    <button
+                                                        key={item.id}
+                                                        type="button"
+                                                        onClick={() => handleNavigateNotif(item)}
+                                                        className="w-full text-left p-2.5 rounded-xl flex items-center justify-between gap-2.5 transition-colors cursor-pointer v3-card-soft hover:opacity-90"
+                                                    >
+                                                        <div className="min-w-0">
+                                                            <div className="text-xs font-extrabold truncate">{item.title}</div>
+                                                            <div className="text-[11px] font-medium truncate mt-0.5" style={{ color: 'var(--muted)' }}>{item.sub}</div>
+                                                        </div>
+                                                        <span
+                                                            className="shrink-0 min-w-[24px] h-6 px-2 rounded-full text-[11px] font-extrabold flex items-center justify-center"
+                                                            style={{
+                                                                background: item.tone === 'crimson' ? 'var(--crimson)' : item.tone === 'orange' ? 'var(--orange)' : 'var(--brand)',
+                                                                color: '#FFFFFF'
+                                                            }}
+                                                        >
+                                                            {item.count}
+                                                        </span>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
                         <SunMoonToggle darkMode={darkMode} onToggle={handleToggleTheme} />
 
                         <button
@@ -1219,6 +1483,11 @@ export function App() {
                             onOpenImageModal={setViewingImageModal}
                             onSelectEvent={setSelectedEventModal}
                             onGoAdmin={() => setActiveTab('admin')}
+                            officerNotifications={officerNotifications}
+                            totalNotifCount={totalNotifCount}
+                            notifPerm={notifPerm}
+                            onEnableBrowserNotifs={handleEnableBrowserNotifs}
+                            onNavigateNotif={handleNavigateNotif}
                             notify={notify}
                             lang={lang}
                             t={t}
@@ -1281,7 +1550,10 @@ export function App() {
                             profile={profile}
                             profiles={profiles}
                             isPresident={isPresident}
-                            onGoAdminReports={() => setActiveTab('admin')}
+                            onGoAdminReports={() => {
+                                setAdminNav((prev) => ({ subTab: 'reports', seq: prev.seq + 1 }));
+                                setActiveTab('admin');
+                            }}
                             notify={notify}
                             t={t}
                             tRole={tRole}
@@ -1298,6 +1570,8 @@ export function App() {
                             isPresident={isPresident}
                             canModifyTreasury={canModifyTreasury}
                             reports={reports}
+                            feedbacks={feedbacks}
+                            adminNav={adminNav}
                             treasuryBalance={currentBalance}
                             treasuryRecords={treasury}
                             currentUser={profile}

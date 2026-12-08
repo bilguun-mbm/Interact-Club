@@ -12,6 +12,7 @@ export function DashboardView({
     meetings, excuses, redZoneMembers, pendingExcusesCount, myAttendanceStat,
     isPresident, isHead, canModifyTreasury,
     onOpenTreasury, onOpenMemberProfile, onOpenImageModal, onSelectEvent, onGoAdmin,
+    officerNotifications = [], totalNotifCount = 0, notifPerm, onEnableBrowserNotifs, onNavigateNotif,
     notify, lang, t, tSector, tTier
 }) {
     const activeProfiles = useMemo(() => profiles.filter((p) => !isRevoked(p)), [profiles]);
@@ -215,40 +216,108 @@ export function DashboardView({
                         {isPresident ? t('clubPulse') : t('yourImpact')}
                     </h1>
 
-                    <div className="flex items-end gap-3.5 mt-5">
-                        <span className="font-display font-black text-6xl sm:text-8xl leading-[0.86] tracking-[-0.05em] text-white">
-                            {isPresident ? clubTotalHours : userApprovedHours}
-                        </span>
-                        <div className="pb-1.5">
-                            <div className="font-display font-extrabold text-base sm:text-lg text-[#FF8A2B]">
-                                {isPresident ? t('clubHrs') : t('approvedHrs')}
-                            </div>
-                            <div className="text-xs font-semibold text-[#C9D4F5]">
-                                {isPresident
-                                    ? `${t('personal')}: ${userApprovedHours} h`
-                                    : (nextTier ? `${Math.max(0, nextTier.min - userApprovedHours)} ${t('toNextTier')} ${tTier(tierIdx + 1)}` : t('maxTier'))}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6">
-                        {TIERS.map((tier, i) => {
-                            const isCurrent = i === tierIdx;
-                            const isDone = i < tierIdx;
-                            return (
-                                <div
-                                    key={tier.nameEn}
-                                    className="rounded-full px-3 py-2 text-[11px] font-bold truncate text-center"
-                                    style={{
-                                        background: isCurrent ? '#F97316' : isDone ? 'rgba(249, 115, 22, 0.28)' : 'rgba(255, 255, 255, 0.1)',
-                                        color: '#FFFFFF'
-                                    }}
-                                >
-                                    {tTier(i).split(' ')[0]} · {tier.min}h
+                    {isPresident ? (
+                        <div className="mt-5 rounded-[22px] p-4 sm:p-5 bg-white/10 backdrop-blur-sm border border-white/15 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex items-center gap-2 font-display font-extrabold text-sm text-white">
+                                    <Bell size={16} className="text-[#FF8A2B]" />
+                                    {lang === 'mn' ? 'Шууд мэдэгдэл ба хүсэлтүүд' : 'Live Notifications & Requests'}
+                                    <span
+                                        className="px-2 py-0.5 rounded-full text-[11px] font-extrabold"
+                                        style={{
+                                            background: totalNotifCount > 0 ? '#F97316' : 'rgba(16, 185, 129, 0.28)',
+                                            color: '#FFFFFF'
+                                        }}
+                                    >
+                                        {totalNotifCount}
+                                    </span>
                                 </div>
-                            );
-                        })}
-                    </div>
+                                {notifPerm === 'default' && onEnableBrowserNotifs && (
+                                    <button
+                                        type="button"
+                                        onClick={onEnableBrowserNotifs}
+                                        className="text-[11px] font-extrabold px-3 py-1 rounded-full cursor-pointer transition-colors"
+                                        style={{ background: 'rgba(249, 115, 22, 0.28)', color: '#FFD7B3' }}
+                                    >
+                                        {lang === 'mn' ? 'Хөтчийн мэдэгдэл асаах' : 'Enable Browser Alerts'}
+                                    </button>
+                                )}
+                                {notifPerm === 'granted' && (
+                                    <span className="text-[11px] font-bold text-[#86EFAC]">
+                                        ● {lang === 'mn' ? 'Шууд мэдэгдэл асаалттай' : 'Live alerts active'}
+                                    </span>
+                                )}
+                            </div>
+
+                            {officerNotifications.length === 0 ? (
+                                <div className="rounded-2xl p-3.5 bg-white/5 border border-white/10 flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-[#C9D4F5]">
+                                    <CheckCircle size={17} className="text-[#4ADE80] shrink-0" />
+                                    {lang === 'mn'
+                                        ? 'Бүх хүсэлт шийдвэрлэгдсэн — одоогоор шинэ мэдэгдэл алга.'
+                                        : 'All caught up — no pending member requests right now.'}
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto v3-scroll pr-0.5">
+                                    {officerNotifications.map((item) => (
+                                        <button
+                                            key={item.id}
+                                            type="button"
+                                            onClick={() => onNavigateNotif && onNavigateNotif(item)}
+                                            className="text-left rounded-2xl p-3 bg-white/10 hover:bg-white/15 border border-white/15 transition-colors cursor-pointer flex items-center justify-between gap-2.5"
+                                        >
+                                            <div className="min-w-0">
+                                                <div className="text-xs font-extrabold text-white truncate">{item.title}</div>
+                                                <div className="text-[11px] font-medium text-[#C9D4F5] truncate mt-0.5">{item.sub}</div>
+                                            </div>
+                                            <span
+                                                className="shrink-0 min-w-[26px] h-6 px-2 rounded-full text-[11px] font-extrabold flex items-center justify-center text-white"
+                                                style={{
+                                                    background: item.tone === 'crimson' ? '#EF4444' : item.tone === 'orange' ? '#F97316' : '#6366F1'
+                                                }}
+                                            >
+                                                {item.count}
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <>
+                            <div className="flex items-end gap-3.5 mt-5">
+                                <span className="font-display font-black text-6xl sm:text-8xl leading-[0.86] tracking-[-0.05em] text-white">
+                                    {userApprovedHours}
+                                </span>
+                                <div className="pb-1.5">
+                                    <div className="font-display font-extrabold text-base sm:text-lg text-[#FF8A2B]">
+                                        {t('approvedHrs')}
+                                    </div>
+                                    <div className="text-xs font-semibold text-[#C9D4F5]">
+                                        {nextTier ? `${Math.max(0, nextTier.min - userApprovedHours)} ${t('toNextTier')} ${tTier(tierIdx + 1)}` : t('maxTier')}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6">
+                                {TIERS.map((tier, i) => {
+                                    const isCurrent = i === tierIdx;
+                                    const isDone = i < tierIdx;
+                                    return (
+                                        <div
+                                            key={tier.nameEn}
+                                            className="rounded-full px-3 py-2 text-[11px] font-bold truncate text-center"
+                                            style={{
+                                                background: isCurrent ? '#F97316' : isDone ? 'rgba(249, 115, 22, 0.28)' : 'rgba(255, 255, 255, 0.1)',
+                                                color: '#FFFFFF'
+                                            }}
+                                        >
+                                            {tTier(i).split(' ')[0]} · {tier.min}h
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </>
+                    )}
                 </div>
 
                 <div className="lg:col-span-5 grid grid-cols-2 gap-3 relative z-10">
@@ -324,7 +393,7 @@ export function DashboardView({
             )}
 
             {(isPresident || isHead) && pendingHours.length > 0 && (
-                <section className="v3-card p-6 border-2" style={{ borderColor: 'var(--orange)' }}>
+                <section id="pending-hours-panel" className="v3-card p-6 border-2" style={{ borderColor: 'var(--orange)' }}>
                     <div className="flex items-center justify-between gap-2 mb-4">
                         <h2 className="font-display font-extrabold text-base sm:text-lg flex items-center gap-2">
                             <Clock size={19} style={{ color: 'var(--orange)' }} />
