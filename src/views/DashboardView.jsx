@@ -2,10 +2,11 @@ import React, { useState, useMemo } from 'react';
 import {
     Calendar, Clock, CheckCircle, XCircle, ChevronLeft, ChevronRight,
     Plus, Trash2, Camera, Bell, Send, AlertTriangle, Maximize2,
-    FileText, MessageSquare, Award
+    FileText, MessageSquare, Award, Edit3
 } from 'lucide-react';
 import { db } from '../firebase.js';
 import { ROLES, TIERS, SECTOR_META, getTierIndex, isRevoked, parseDateParts, dateSortValue, formatReadableDate } from '../constants.js';
+import { useDraftState } from '../components/LiquidUI.jsx';
 
 export function DashboardView({
     treasuryBalance, hours, profiles, profile, events, news, reminders,
@@ -40,19 +41,31 @@ export function DashboardView({
 
     const pendingHours = useMemo(() => hours.filter((h) => h.status === 'Pending'), [hours]);
 
-    const [newsText, setNewsText] = useState('');
-    const [newsImage, setNewsImage] = useState(null);
-    const [commentInputs, setCommentInputs] = useState({});
+    const [newsText, setNewsText, clearNewsText] = useDraftState('news_text', '');
+    const [newsImage, setNewsImage, clearNewsImage] = useDraftState('news_image', null);
+    const [commentInputs, setCommentInputs] = useDraftState('comment_inputs', {});
+
+    // Inline editing states for announcements, comments, hours, excuses, reminders
+    const [editingNewsId, setEditingNewsId] = useState(null);
+    const [editNewsText, setEditNewsText] = useState('');
+    const [editNewsImage, setEditNewsImage] = useState(null);
+    const [editingComment, setEditingComment] = useState(null);
+    const [editingHourId, setEditingHourId] = useState(null);
+    const [editHourForm, setEditHourForm] = useState({ amount: '', description: '' });
+    const [editingExcuseId, setEditingExcuseId] = useState(null);
+    const [editExcuseForm, setEditExcuseForm] = useState({ meetingTitle: '', meetingDate: '', reason: '' });
+    const [editingReminderId, setEditingReminderId] = useState(null);
+    const [editReminderForm, setEditReminderForm] = useState({ text: '', date: '' });
 
     // Quick Service Actions on Home (Hours + Excuses + Private Reminders)
-    const [hrAmount, setHrAmount] = useState('');
-    const [hrDesc, setHrDesc] = useState('');
-    const [remText, setRemText] = useState('');
-    const [remDate, setRemDate] = useState('');
-    const [excMeetingId, setExcMeetingId] = useState('');
-    const [excCustomTitle, setExcCustomTitle] = useState('');
-    const [excCustomDate, setExcCustomDate] = useState('');
-    const [excReason, setExcReason] = useState('');
+    const [hrAmount, setHrAmount, clearHrAmount] = useDraftState('hr_amount', '');
+    const [hrDesc, setHrDesc, clearHrDesc] = useDraftState('hr_desc', '');
+    const [remText, setRemText, clearRemText] = useDraftState('rem_text', '');
+    const [remDate, setRemDate, clearRemDate] = useDraftState('rem_date', '');
+    const [excMeetingId, setExcMeetingId, clearExcMeetingId] = useDraftState('exc_meeting', '');
+    const [excCustomTitle, setExcCustomTitle, clearExcCustomTitle] = useDraftState('exc_title', '');
+    const [excCustomDate, setExcCustomDate, clearExcCustomDate] = useDraftState('exc_date', '');
+    const [excReason, setExcReason, clearExcReason] = useDraftState('exc_reason', '');
 
     const myHours = useMemo(() => hours.filter((h) => h.userId === profile.userId), [hours, profile.userId]);
     const myExcuses = useMemo(() => (excuses || []).filter((e) => e.userId === profile.userId), [excuses, profile.userId]);
@@ -65,16 +78,43 @@ export function DashboardView({
             userId: profile.userId, userName: profile.name, amount: Number(hrAmount),
             description: hrDesc.trim(), status: 'Pending', timestamp: Date.now()
         });
-        setHrAmount(''); setHrDesc('');
+        clearHrAmount(); clearHrDesc();
         notify(lang === 'mn' ? 'Цаг илгээгдлээ!' : 'Hours submitted for approval!');
+    };
+
+    const handleSaveHourEdit = async (id) => {
+        const amt = Number(editHourForm.amount);
+        if (!amt || amt <= 0 || !editHourForm.description.trim()) return;
+        await db.collection('hours').doc(id).update({
+            amount: amt,
+            description: editHourForm.description.trim()
+        });
+        setEditingHourId(null);
+        notify(lang === 'mn' ? 'Цагийн бүртгэл шинэчлэгдлээ!' : 'Hour log updated!');
+    };
+
+    const handleDeleteHour = async (id) => {
+        if (!window.confirm(lang === 'mn' ? 'Энэ цагийн хүсэлтийг устгах уу?' : 'Delete this pending hour request?')) return;
+        await db.collection('hours').doc(id).delete();
+        notify(lang === 'mn' ? 'Цагийн хүсэлт устгагдлаа.' : 'Hour request deleted.');
     };
 
     const handleAddReminder = async (e) => {
         e.preventDefault();
         if (!remText.trim() || !remDate) return;
         await db.collection('reminders').add({ userId: profile.userId, text: remText.trim(), date: remDate, timestamp: Date.now() });
-        setRemText(''); setRemDate('');
+        clearRemText(); clearRemDate();
         notify(lang === 'mn' ? 'Сануулга нэмэгдлээ!' : 'Private reminder added!');
+    };
+
+    const handleSaveReminderEdit = async (id) => {
+        if (!editReminderForm.text.trim() || !editReminderForm.date) return;
+        await db.collection('reminders').doc(id).update({
+            text: editReminderForm.text.trim(),
+            date: editReminderForm.date
+        });
+        setEditingReminderId(null);
+        notify(lang === 'mn' ? 'Сануулга шинэчлэгдлээ!' : 'Reminder updated!');
     };
 
     const handleDeleteReminder = async (id) => {
@@ -109,8 +149,25 @@ export function DashboardView({
             status: 'Pending',
             timestamp: Date.now()
         });
-        setExcMeetingId(''); setExcCustomTitle(''); setExcCustomDate(''); setExcReason('');
+        clearExcMeetingId(); clearExcCustomTitle(); clearExcCustomDate(); clearExcReason();
         notify(lang === 'mn' ? 'Чөлөөний хүсэлт илгээгдлээ!' : 'Excuse permission sent to the Presidents!');
+    };
+
+    const handleSaveExcuseEdit = async (id) => {
+        if (!editExcuseForm.meetingTitle.trim() || !editExcuseForm.meetingDate || !editExcuseForm.reason.trim()) return;
+        await db.collection('excuses').doc(id).update({
+            meetingTitle: editExcuseForm.meetingTitle.trim(),
+            meetingDate: editExcuseForm.meetingDate,
+            reason: editExcuseForm.reason.trim()
+        });
+        setEditingExcuseId(null);
+        notify(lang === 'mn' ? 'Чөлөөний хүсэлт шинэчлэгдлээ!' : 'Excuse request updated!');
+    };
+
+    const handleDeleteExcuse = async (id) => {
+        if (!window.confirm(lang === 'mn' ? 'Энэ чөлөөний хүсэлтийг устгах уу?' : 'Delete this pending excuse request?')) return;
+        await db.collection('excuses').doc(id).delete();
+        notify(lang === 'mn' ? 'Чөлөөний хүсэлт устгагдлаа.' : 'Excuse request deleted.');
     };
 
     const handleApproveHour = async (id) => {
@@ -118,8 +175,7 @@ export function DashboardView({
         notify(lang === 'mn' ? 'Үйлчилгээний цаг батлагдлаа!' : 'Volunteer hours approved!');
     };
 
-    const handleImageUpload = (e) => {
-        const file = e.target.files[0];
+    const compressImageFile = (file, onDone) => {
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (event) => {
@@ -132,12 +188,14 @@ export function DashboardView({
                 canvas.width = img.width * scale;
                 canvas.height = img.height * scale;
                 canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                setNewsImage(canvas.toDataURL('image/jpeg', 0.7));
+                onDone(canvas.toDataURL('image/jpeg', 0.7));
             };
             img.src = event.target.result;
         };
         reader.readAsDataURL(file);
     };
+
+    const handleImageUpload = (e) => compressImageFile(e.target.files[0], setNewsImage);
 
     const handlePostNews = async (e) => {
         e.preventDefault();
@@ -150,10 +208,21 @@ export function DashboardView({
             comments: [],
             timestamp: Date.now()
         });
-        setNewsText(''); setNewsImage(null);
+        clearNewsText(); clearNewsImage();
         const el = document.getElementById('news-file');
         if (el) el.value = '';
         notify(lang === 'mn' ? 'Зарлал нийтлэгдлээ!' : 'Announcement posted!');
+    };
+
+    const handleSaveNewsEdit = async (newsId) => {
+        if (!editNewsText.trim() && !editNewsImage) return;
+        await db.collection('news').doc(newsId).update({
+            text: editNewsText.trim(),
+            imageUrl: editNewsImage || null,
+            editedAt: Date.now()
+        });
+        setEditingNewsId(null);
+        notify(lang === 'mn' ? 'Зарлал шинэчлэгдлээ!' : 'Announcement updated!');
     };
 
     const handleDeleteNews = async (newsId) => {
@@ -180,6 +249,19 @@ export function DashboardView({
             comments: [...(targetNews?.comments || []), newComment]
         });
         setCommentInputs((prev) => ({ ...prev, [newsId]: '' }));
+    };
+
+    const handleSaveCommentEdit = async (newsId, commentId) => {
+        const nextText = (editingComment?.text || '').trim();
+        if (!nextText) return;
+        const targetNews = news.find((n) => n.id === newsId);
+        if (!targetNews) return;
+        const updated = (targetNews.comments || []).map((c) =>
+            c.id === commentId ? { ...c, text: nextText, editedAt: Date.now() } : c
+        );
+        await db.collection('news').doc(newsId).update({ comments: updated });
+        setEditingComment(null);
+        notify(lang === 'mn' ? 'Сэтгэгдэл шинэчлэгдлээ!' : 'Comment updated!');
     };
 
     const handleDeleteComment = async (newsId, commentId) => {
@@ -405,20 +487,44 @@ export function DashboardView({
                     </div>
                     <div className="space-y-2.5 max-h-60 overflow-y-auto v3-scroll pr-1">
                         {pendingHours.map((h) => (
-                            <div key={h.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl v3-card-soft">
-                                <div>
-                                    <div className="font-extrabold text-sm">
-                                        {h.userName}{' '}
-                                        <span className="font-mono text-xs px-2 py-0.5 rounded-full ml-1" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}>
-                                            +{h.amount} h
-                                        </span>
+                            editingHourId === h.id ? (
+                                <div key={h.id} className="p-4 rounded-2xl v3-card-soft border-2 space-y-2.5" style={{ borderColor: 'var(--orange)' }}>
+                                    <div className="font-extrabold text-xs">{h.userName}</div>
+                                    <div className="flex flex-col sm:flex-row gap-2">
+                                        <input type="number" min="0.5" step="0.5" value={editHourForm.amount} onChange={(e) => setEditHourForm({ ...editHourForm, amount: e.target.value })} className="v3-input py-1.5 text-xs font-mono sm:w-24" placeholder="Hrs" />
+                                        <input type="text" value={editHourForm.description} onChange={(e) => setEditHourForm({ ...editHourForm, description: e.target.value })} className="v3-input py-1.5 text-xs flex-1" placeholder="Description" />
                                     </div>
-                                    <p className="text-xs font-medium mt-1" style={{ color: 'var(--muted)' }}>{h.description}</p>
+                                    <div className="flex gap-2">
+                                        <button type="button" onClick={() => handleSaveHourEdit(h.id)} className="v3-btn v3-btn-good text-xs py-1.5 px-3">Save</button>
+                                        <button type="button" onClick={() => setEditingHourId(null)} className="v3-btn text-xs py-1.5 px-3">Cancel</button>
+                                    </div>
                                 </div>
-                                <button onClick={() => handleApproveHour(h.id)} className="v3-btn v3-btn-pri text-xs shrink-0">
-                                    <CheckCircle size={15} /> {t('approve')}
-                                </button>
-                            </div>
+                            ) : (
+                                <div key={h.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl v3-card-soft">
+                                    <div>
+                                        <div className="font-extrabold text-sm">
+                                            {h.userName}{' '}
+                                            <span className="font-mono text-xs px-2 py-0.5 rounded-full ml-1" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}>
+                                                +{h.amount} h
+                                            </span>
+                                        </div>
+                                        <p className="text-xs font-medium mt-1" style={{ color: 'var(--muted)' }}>{h.description}</p>
+                                    </div>
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => { setEditingHourId(h.id); setEditHourForm({ amount: h.amount, description: h.description }); }}
+                                            className="v3-btn p-2 text-xs"
+                                            title={lang === 'mn' ? 'Засах' : 'Edit'}
+                                        >
+                                            <Edit3 size={14} />
+                                        </button>
+                                        <button onClick={() => handleApproveHour(h.id)} className="v3-btn v3-btn-pri text-xs">
+                                            <CheckCircle size={15} /> {t('approve')}
+                                        </button>
+                                    </div>
+                                </div>
+                            )
                         ))}
                     </div>
                 </section>
@@ -443,17 +549,36 @@ export function DashboardView({
                             <button type="submit" className="v3-btn v3-btn-orange px-5 shrink-0 text-xs">{t('submitHours')}</button>
                         </form>
                         {myHours.length > 0 && (
-                            <div className="space-y-1.5 max-h-40 overflow-y-auto v3-scroll pr-1">
+                            <div className="space-y-1.5 max-h-44 overflow-y-auto v3-scroll pr-1">
                                 {myHours.slice(0, 8).map((h) => (
-                                    <div key={h.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs v3-card-soft">
-                                        <span className="font-bold truncate">{h.description}</span>
-                                        <div className="flex items-center gap-2 shrink-0">
-                                            <span className="font-mono font-bold">{h.amount}h</span>
-                                            <span className="v3-pill py-0.5 px-2 text-[10px]" style={{ background: h.status === 'Approved' ? 'var(--good-soft)' : 'var(--orange-soft)', color: h.status === 'Approved' ? 'var(--good)' : 'var(--orange)' }}>
-                                                {h.status}
-                                            </span>
+                                    editingHourId === h.id ? (
+                                        <div key={h.id} className="p-2.5 rounded-xl v3-card-soft border-2 space-y-2" style={{ borderColor: 'var(--orange)' }}>
+                                            <div className="flex gap-2">
+                                                <input type="number" min="0.5" step="0.5" value={editHourForm.amount} onChange={(e) => setEditHourForm({ ...editHourForm, amount: e.target.value })} className="v3-input py-1 text-xs font-mono w-20" />
+                                                <input type="text" value={editHourForm.description} onChange={(e) => setEditHourForm({ ...editHourForm, description: e.target.value })} className="v3-input py-1 text-xs flex-1" />
+                                            </div>
+                                            <div className="flex gap-1.5">
+                                                <button type="button" onClick={() => handleSaveHourEdit(h.id)} className="v3-btn v3-btn-good py-1 px-2.5 text-[11px]">Save</button>
+                                                <button type="button" onClick={() => setEditingHourId(null)} className="v3-btn py-1 px-2.5 text-[11px]">Cancel</button>
+                                            </div>
                                         </div>
-                                    </div>
+                                    ) : (
+                                        <div key={h.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs v3-card-soft">
+                                            <span className="font-bold truncate">{h.description}</span>
+                                            <div className="flex items-center gap-1.5 shrink-0">
+                                                <span className="font-mono font-bold">{h.amount}h</span>
+                                                <span className="v3-pill py-0.5 px-2 text-[10px]" style={{ background: h.status === 'Approved' ? 'var(--good-soft)' : 'var(--orange-soft)', color: h.status === 'Approved' ? 'var(--good)' : 'var(--orange)' }}>
+                                                    {h.status}
+                                                </span>
+                                                {h.status === 'Pending' && (
+                                                    <>
+                                                        <button type="button" onClick={() => { setEditingHourId(h.id); setEditHourForm({ amount: h.amount, description: h.description }); }} className="p-1 opacity-70 hover:opacity-100" title="Edit"><Edit3 size={12} /></button>
+                                                        <button type="button" onClick={() => handleDeleteHour(h.id)} className="p-1 opacity-70 hover:opacity-100" style={{ color: 'var(--bad)' }} title="Delete"><Trash2 size={12} /></button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )
                                 ))}
                             </div>
                         )}
@@ -491,14 +616,36 @@ export function DashboardView({
                             </div>
                         </form>
                         {myExcuses.length > 0 && (
-                            <div className="space-y-1.5 max-h-32 overflow-y-auto v3-scroll pr-1">
+                            <div className="space-y-1.5 max-h-44 overflow-y-auto v3-scroll pr-1">
                                 {myExcuses.slice(0, 5).map((ex) => (
-                                    <div key={ex.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs v3-card-soft">
-                                        <span className="font-bold truncate">{ex.meetingTitle} · <span className="font-normal opacity-75">{ex.reason}</span></span>
-                                        <span className="v3-pill py-0.5 px-2 text-[10px] shrink-0" style={{ background: ex.status === 'Accepted' ? 'var(--good-soft)' : ex.status === 'Declined' ? 'var(--bad-soft)' : 'var(--orange-soft)', color: ex.status === 'Accepted' ? 'var(--good)' : ex.status === 'Declined' ? 'var(--bad)' : 'var(--orange)' }}>
-                                            {ex.status === 'Accepted' ? t('accepted') : ex.status === 'Declined' ? t('declined') : t('pending')}
-                                        </span>
-                                    </div>
+                                    editingExcuseId === ex.id ? (
+                                        <div key={ex.id} className="p-2.5 rounded-xl v3-card-soft border-2 space-y-2" style={{ borderColor: 'var(--orange)' }}>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                                <input type="text" value={editExcuseForm.meetingTitle} onChange={(e) => setEditExcuseForm({ ...editExcuseForm, meetingTitle: e.target.value })} className="v3-input py-1 text-xs" placeholder={t('meetingTitleLabel')} />
+                                                <input type="date" value={editExcuseForm.meetingDate} onChange={(e) => setEditExcuseForm({ ...editExcuseForm, meetingDate: e.target.value })} className="v3-input py-1 font-mono text-xs" />
+                                            </div>
+                                            <input type="text" value={editExcuseForm.reason} onChange={(e) => setEditExcuseForm({ ...editExcuseForm, reason: e.target.value })} className="v3-input py-1 text-xs" placeholder={t('excuseReason')} />
+                                            <div className="flex gap-1.5">
+                                                <button type="button" onClick={() => handleSaveExcuseEdit(ex.id)} className="v3-btn v3-btn-good py-1 px-2.5 text-[11px]">Save</button>
+                                                <button type="button" onClick={() => setEditingExcuseId(null)} className="v3-btn py-1 px-2.5 text-[11px]">Cancel</button>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        <div key={ex.id} className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs v3-card-soft">
+                                            <span className="font-bold truncate">{ex.meetingTitle} · <span className="font-normal opacity-75">{ex.reason}</span></span>
+                                            <div className="flex items-center gap-1.5 shrink-0">
+                                                <span className="v3-pill py-0.5 px-2 text-[10px]" style={{ background: ex.status === 'Accepted' ? 'var(--good-soft)' : ex.status === 'Declined' ? 'var(--bad-soft)' : 'var(--orange-soft)', color: ex.status === 'Accepted' ? 'var(--good)' : ex.status === 'Declined' ? 'var(--bad)' : 'var(--orange)' }}>
+                                                    {ex.status === 'Accepted' ? t('accepted') : ex.status === 'Declined' ? t('declined') : t('pending')}
+                                                </span>
+                                                {ex.status === 'Pending' && (
+                                                    <>
+                                                        <button type="button" onClick={() => { setEditingExcuseId(ex.id); setEditExcuseForm({ meetingTitle: ex.meetingTitle, meetingDate: ex.meetingDate, reason: ex.reason }); }} className="p-1 opacity-70 hover:opacity-100" title="Edit"><Edit3 size={12} /></button>
+                                                        <button type="button" onClick={() => handleDeleteExcuse(ex.id)} className="p-1 opacity-70 hover:opacity-100" style={{ color: 'var(--bad)' }} title="Delete"><Trash2 size={12} /></button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )
                                 ))}
                             </div>
                         )}
@@ -524,12 +671,24 @@ export function DashboardView({
                             {sortedReminders.length > 0 && (
                                 <div className="flex flex-wrap gap-2">
                                     {sortedReminders.map((rm) => (
-                                        <span key={rm.id} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold v3-card-soft">
-                                            <span>🔔 {rm.text} <span className="font-mono text-[10px] opacity-70">({formatReadableDate(rm.date, lang)})</span></span>
-                                            <button onClick={() => handleDeleteReminder(rm.id)} className="opacity-60 hover:opacity-100" style={{ color: 'var(--bad)' }} title="Delete reminder">
-                                                <XCircle size={13} />
-                                            </button>
-                                        </span>
+                                        editingReminderId === rm.id ? (
+                                            <div key={rm.id} className="flex flex-wrap items-center gap-1.5 p-2 rounded-2xl v3-card-soft border-2" style={{ borderColor: 'var(--orange)' }}>
+                                                <input type="text" value={editReminderForm.text} onChange={(e) => setEditReminderForm({ ...editReminderForm, text: e.target.value })} className="v3-input py-1 text-xs w-40" />
+                                                <input type="date" value={editReminderForm.date} onChange={(e) => setEditReminderForm({ ...editReminderForm, date: e.target.value })} className="v3-input py-1 font-mono text-xs w-36" />
+                                                <button type="button" onClick={() => handleSaveReminderEdit(rm.id)} className="v3-btn v3-btn-good py-1 px-2.5 text-[11px]">Save</button>
+                                                <button type="button" onClick={() => setEditingReminderId(null)} className="v3-btn py-1 px-2.5 text-[11px]">Cancel</button>
+                                            </div>
+                                        ) : (
+                                            <span key={rm.id} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold v3-card-soft">
+                                                <span>🔔 {rm.text} <span className="font-mono text-[10px] opacity-70">({formatReadableDate(rm.date, lang)})</span></span>
+                                                <button type="button" onClick={() => { setEditingReminderId(rm.id); setEditReminderForm({ text: rm.text, date: rm.date }); }} className="opacity-60 hover:opacity-100" title="Edit reminder">
+                                                    <Edit3 size={12} />
+                                                </button>
+                                                <button onClick={() => handleDeleteReminder(rm.id)} className="opacity-60 hover:opacity-100" style={{ color: 'var(--bad)' }} title="Delete reminder">
+                                                    <XCircle size={13} />
+                                                </button>
+                                            </span>
+                                        )
                                     ))}
                                 </div>
                             )}
@@ -553,6 +712,16 @@ export function DashboardView({
 
                         {isPresident && (
                             <form onSubmit={handlePostNews} className="v3-card-soft p-4 sm:p-5 space-y-3">
+                                {(newsText || newsImage) && (
+                                    <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                                        <span className="px-2.5 py-0.5 rounded-full" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}>
+                                            ● {lang === 'mn' ? 'Ноорог хадгалагдсан' : 'Draft saved'}
+                                        </span>
+                                        <button type="button" onClick={() => { clearNewsText(); clearNewsImage(); }} className="underline opacity-75 hover:opacity-100 cursor-pointer" style={{ color: 'var(--muted)' }}>
+                                            {lang === 'mn' ? 'Цэвэрлэх' : 'Clear draft'}
+                                        </button>
+                                    </div>
+                                )}
                                 <textarea
                                     value={newsText}
                                     onChange={(e) => setNewsText(e.target.value)}
@@ -564,7 +733,7 @@ export function DashboardView({
                                         <img src={newsImage} alt="Preview" className="h-32 rounded-2xl object-cover" />
                                         <button
                                             type="button"
-                                            onClick={() => { setNewsImage(null); const el = document.getElementById('news-file'); if (el) el.value = ''; }}
+                                            onClick={() => { clearNewsImage(); const el = document.getElementById('news-file'); if (el) el.value = ''; }}
                                             className="absolute -top-2 -right-2 bg-[#DC2626] text-white rounded-full p-1 shadow"
                                         >
                                             <XCircle size={16} />
@@ -586,6 +755,8 @@ export function DashboardView({
                         <div className="space-y-5 max-h-[700px] overflow-y-auto v3-scroll pr-1">
                             {news.map((n) => {
                                 const commentsList = n.comments || [];
+                                const canEditPost = isPresident || n.authorId === profile.userId;
+                                const isEditingPost = editingNewsId === n.id;
                                 return (
                                     <article key={n.id} className="rounded-[22px] p-5 border space-y-4" style={{ background: 'var(--surface-solid)', borderColor: 'var(--line)' }}>
                                         <div className="flex items-center justify-between gap-3">
@@ -597,25 +768,73 @@ export function DashboardView({
                                                     <div className="font-extrabold text-sm truncate">{n.authorName}</div>
                                                     <div className="font-mono text-[11px]" style={{ color: 'var(--faint)' }}>
                                                         {n.timestamp ? new Date(n.timestamp).toLocaleString() : ''}
+                                                        {n.editedAt ? (lang === 'mn' ? ' · (зассан)' : ' · (edited)') : ''}
                                                     </div>
                                                 </div>
                                             </div>
-                                            {isPresident && (
-                                                <button onClick={() => handleDeleteNews(n.id)} className="v3-btn v3-btn-bad px-3 py-2 text-xs">
-                                                    <Trash2 size={14} />
-                                                </button>
-                                            )}
+                                            <div className="flex items-center gap-1.5 shrink-0">
+                                                {canEditPost && !isEditingPost && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => { setEditingNewsId(n.id); setEditNewsText(n.text || ''); setEditNewsImage(n.imageUrl || null); }}
+                                                        className="v3-btn px-3 py-2 text-xs"
+                                                        title={lang === 'mn' ? 'Засах' : 'Edit post'}
+                                                    >
+                                                        <Edit3 size={14} />
+                                                    </button>
+                                                )}
+                                                {isPresident && (
+                                                    <button onClick={() => handleDeleteNews(n.id)} className="v3-btn v3-btn-bad px-3 py-2 text-xs">
+                                                        <Trash2 size={14} />
+                                                    </button>
+                                                )}
+                                            </div>
                                         </div>
 
-                                        {n.text && <p className="text-sm leading-relaxed whitespace-pre-wrap font-medium">{n.text}</p>}
-
-                                        {n.imageUrl && (
-                                            <div onClick={() => onOpenImageModal({ url: n.imageUrl, title: n.text })} className="relative group cursor-pointer rounded-2xl overflow-hidden border" style={{ borderColor: 'var(--line)' }}>
-                                                <img src={n.imageUrl} alt="Announcement attachment" className="w-full h-64 object-cover group-hover:scale-[1.02] transition-transform duration-300" />
-                                                <div className="absolute inset-0 bg-[#121C42]/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-bold text-xs">
-                                                    <Maximize2 size={16} /> View Full &amp; Download
+                                        {isEditingPost ? (
+                                            <div className="v3-card-soft p-4 rounded-2xl border-2 space-y-3" style={{ borderColor: 'var(--orange)' }}>
+                                                <textarea
+                                                    value={editNewsText}
+                                                    onChange={(e) => setEditNewsText(e.target.value)}
+                                                    className="v3-input h-28"
+                                                    placeholder={lang === 'mn' ? 'Зарлалын текст...' : 'Announcement text...'}
+                                                />
+                                                {editNewsImage && (
+                                                    <div className="relative inline-block">
+                                                        <img src={editNewsImage} alt="Edit preview" className="h-28 rounded-xl object-cover" />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setEditNewsImage(null)}
+                                                            className="absolute -top-2 -right-2 bg-[#DC2626] text-white rounded-full p-1 shadow"
+                                                        >
+                                                            <XCircle size={15} />
+                                                        </button>
+                                                    </div>
+                                                )}
+                                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                                    <label className="v3-btn text-xs py-1.5 px-3 cursor-pointer">
+                                                        <Camera size={14} /> {editNewsImage ? (lang === 'mn' ? 'Зураг солих' : 'Replace Photo') : t('attachPhoto')}
+                                                        <input type="file" accept="image/*" onChange={(e) => compressImageFile(e.target.files[0], setEditNewsImage)} className="hidden" />
+                                                    </label>
+                                                    <div className="flex gap-2">
+                                                        <button type="button" onClick={() => handleSaveNewsEdit(n.id)} className="v3-btn v3-btn-good text-xs py-1.5 px-4">Save</button>
+                                                        <button type="button" onClick={() => setEditingNewsId(null)} className="v3-btn text-xs py-1.5 px-4">Cancel</button>
+                                                    </div>
                                                 </div>
                                             </div>
+                                        ) : (
+                                            <>
+                                                {n.text && <p className="text-sm leading-relaxed whitespace-pre-wrap font-medium">{n.text}</p>}
+
+                                                {n.imageUrl && (
+                                                    <div onClick={() => onOpenImageModal({ url: n.imageUrl, title: n.text })} className="relative group cursor-pointer rounded-2xl overflow-hidden border" style={{ borderColor: 'var(--line)' }}>
+                                                        <img src={n.imageUrl} alt="Announcement attachment" className="w-full h-64 object-cover group-hover:scale-[1.02] transition-transform duration-300" />
+                                                        <div className="absolute inset-0 bg-[#121C42]/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-bold text-xs">
+                                                            <Maximize2 size={16} /> View Full &amp; Download
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </>
                                         )}
 
                                         <div className="pt-3 border-t space-y-3" style={{ borderColor: 'var(--line)' }}>
@@ -625,22 +844,49 @@ export function DashboardView({
                                             {commentsList.length > 0 && (
                                                 <div className="space-y-2 max-h-44 overflow-y-auto v3-scroll">
                                                     {commentsList.map((c) => {
-                                                        const canDeleteComment = isPresident || c.authorId === profile.userId;
+                                                        const canModifyComment = isPresident || c.authorId === profile.userId;
+                                                        const isEditingThisComment = editingComment && editingComment.newsId === n.id && editingComment.commentId === c.id;
                                                         return (
                                                             <div key={c.id} className="p-3 rounded-2xl flex items-start justify-between gap-2 text-xs v3-card-soft">
-                                                                <div className="min-w-0">
+                                                                <div className="min-w-0 flex-1">
                                                                     <div className="flex items-center gap-2 mb-0.5">
                                                                         <span className="font-extrabold" style={{ color: 'var(--brand)' }}>{c.authorName}</span>
                                                                         <span className="font-mono text-[10px]" style={{ color: 'var(--faint)' }}>
                                                                             {c.timestamp ? new Date(c.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
+                                                                            {c.editedAt ? (lang === 'mn' ? ' · (зассан)' : ' · (edited)') : ''}
                                                                         </span>
                                                                     </div>
-                                                                    <p className="font-medium break-words">{c.text}</p>
+                                                                    {isEditingThisComment ? (
+                                                                        <div className="flex flex-col sm:flex-row gap-1.5 mt-1.5">
+                                                                            <input
+                                                                                type="text"
+                                                                                value={editingComment.text}
+                                                                                onChange={(e) => setEditingComment({ ...editingComment, text: e.target.value })}
+                                                                                className="v3-input py-1.5 text-xs flex-1"
+                                                                            />
+                                                                            <div className="flex gap-1.5 shrink-0">
+                                                                                <button type="button" onClick={() => handleSaveCommentEdit(n.id, c.id)} className="v3-btn v3-btn-good py-1 px-2.5 text-[11px]">Save</button>
+                                                                                <button type="button" onClick={() => setEditingComment(null)} className="v3-btn py-1 px-2.5 text-[11px]">Cancel</button>
+                                                                            </div>
+                                                                        </div>
+                                                                    ) : (
+                                                                        <p className="font-medium break-words">{c.text}</p>
+                                                                    )}
                                                                 </div>
-                                                                {canDeleteComment && (
-                                                                    <button onClick={() => handleDeleteComment(n.id, c.id)} className="p-1 opacity-60 hover:opacity-100 shrink-0" style={{ color: 'var(--bad)' }}>
-                                                                        <Trash2 size={13} />
-                                                                    </button>
+                                                                {canModifyComment && !isEditingThisComment && (
+                                                                    <div className="flex items-center gap-1 shrink-0">
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => setEditingComment({ newsId: n.id, commentId: c.id, text: c.text })}
+                                                                            className="p-1 opacity-60 hover:opacity-100"
+                                                                            title={lang === 'mn' ? 'Засах' : 'Edit comment'}
+                                                                        >
+                                                                            <Edit3 size={13} />
+                                                                        </button>
+                                                                        <button onClick={() => handleDeleteComment(n.id, c.id)} className="p-1 opacity-60 hover:opacity-100" style={{ color: 'var(--bad)' }} title="Delete comment">
+                                                                            <Trash2 size={13} />
+                                                                        </button>
+                                                                    </div>
                                                                 )}
                                                             </div>
                                                         );

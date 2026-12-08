@@ -5,13 +5,13 @@ import {
 } from 'lucide-react';
 import { db } from '../firebase.js';
 import { ROLES, SECTORS, isRevoked, formatReadableDate } from '../constants.js';
-import { LiquidTabs } from '../components/LiquidUI.jsx';
+import { LiquidTabs, useDraftState } from '../components/LiquidUI.jsx';
 
 export function SupportView({ profile, profiles, isPresident, onGoAdminReports, notify, t, tRole }) {
-    const [reportedUser, setReportedUser] = useState('');
-    const [reason, setReason] = useState('');
+    const [reportedUser, setReportedUser, clearReportedUser] = useDraftState('report_user', '');
+    const [reason, setReason, clearReason] = useDraftState('report_reason', '');
     const [reportSuccess, setReportSuccess] = useState(false);
-    const [feedbackText, setFeedbackText] = useState('');
+    const [feedbackText, setFeedbackText, clearFeedbackText] = useDraftState('dev_feedback', '');
     const [sendingFeedback, setSendingFeedback] = useState(false);
 
     const activeProfiles = useMemo(() => profiles.filter((p) => !isRevoked(p) && p.userId !== profile.userId), [profiles, profile.userId]);
@@ -25,7 +25,7 @@ export function SupportView({ profile, profiles, isPresident, onGoAdminReports, 
             reportedUserId: target.userId || target.id, reportedUserName: target.name,
             reporterId: profile.userId, reporterName: profile.name, reason: reason.trim(), status: 'Open', timestamp: Date.now()
         });
-        setReportedUser(''); setReason(''); setReportSuccess(true);
+        clearReportedUser(); clearReason(); setReportSuccess(true);
         notify('Report submitted.');
         setTimeout(() => setReportSuccess(false), 3500);
     };
@@ -37,7 +37,7 @@ export function SupportView({ profile, profiles, isPresident, onGoAdminReports, 
         await db.collection('feedbacks').add({
             text: feedbackText.trim(), authorId: profile.userId, authorName: profile.name, email: profile.email, timestamp: Date.now()
         });
-        setFeedbackText(''); setSendingFeedback(false);
+        clearFeedbackText(); setSendingFeedback(false);
         notify('Feedback received. Thank you!');
     };
 
@@ -117,12 +117,12 @@ export function AdminView({
     const [bulkSector, setBulkSector] = useState('');
     const [bulkHours, setBulkHours] = useState('');
 
-    const [meetingTitle, setMeetingTitle] = useState('');
+    const [meetingTitle, setMeetingTitle, clearMeetingTitle] = useDraftState('mtg_title', '');
     const [meetingDate, setMeetingDate] = useState(() => new Date().toISOString().slice(0, 10));
-    const [meetingScope, setMeetingScope] = useState('Global');
+    const [meetingScope, setMeetingScope] = useDraftState('mtg_scope', 'Global');
     const [selectedMeetingId, setSelectedMeetingId] = useState('');
     const [editingMeetingId, setEditingMeetingId] = useState(null);
-    const [editMeetingForm, setEditMeetingForm] = useState({ title: '', date: '' });
+    const [editMeetingForm, setEditMeetingForm] = useState({ title: '', date: '', sector: 'Global' });
     const [attSectorFilter, setAttSectorFilter] = useState('All');
 
     const activeNonPres = useMemo(() => (
@@ -185,7 +185,7 @@ export function AdminView({
             timestamp: Date.now()
         });
         setSelectedMeetingId(docRef.id);
-        setMeetingTitle('');
+        clearMeetingTitle();
         notify(lang === 'mn' ? 'Хурал үүсгэгдлээ!' : 'Meeting session created!');
     };
 
@@ -193,6 +193,7 @@ export function AdminView({
         await db.collection('meetings').doc(id).update({
             title: editMeetingForm.title.trim(),
             date: editMeetingForm.date,
+            sector: editMeetingForm.sector || 'Global',
             updatedBy: currentUser.userId,
             updatedByName: currentUser.name
         });
@@ -586,6 +587,9 @@ export function AdminView({
                                                 <div key={m.id} className="p-3 rounded-2xl v3-card-soft space-y-2 border-2" style={{ borderColor: 'var(--orange)' }}>
                                                     <input value={editMeetingForm.title} onChange={(e) => setEditMeetingForm({ ...editMeetingForm, title: e.target.value })} className="v3-input py-1.5 text-xs" />
                                                     <input type="date" value={editMeetingForm.date} onChange={(e) => setEditMeetingForm({ ...editMeetingForm, date: e.target.value })} className="v3-input py-1.5 font-mono text-xs" />
+                                                    <select value={editMeetingForm.sector} onChange={(e) => setEditMeetingForm({ ...editMeetingForm, sector: e.target.value })} className="v3-input py-1.5 text-xs cursor-pointer">
+                                                        {SECTORS.map((s) => <option key={s} value={s}>{s === 'Global' ? t('scopeAll') : tSector(s)}</option>)}
+                                                    </select>
                                                     <div className="flex gap-1.5">
                                                         <button onClick={() => handleSaveMeetingEdit(m.id)} className="v3-btn v3-btn-good flex-1 py-1.5 text-[11px]">Save</button>
                                                         <button onClick={() => setEditingMeetingId(null)} className="v3-btn flex-1 py-1.5 text-[11px]">Cancel</button>
@@ -610,7 +614,7 @@ export function AdminView({
                                                 </div>
                                                 <div className="flex items-center gap-1 shrink-0">
                                                     <button
-                                                        onClick={(e) => { e.stopPropagation(); setEditingMeetingId(m.id); setEditMeetingForm({ title: m.title, date: m.date }); }}
+                                                        onClick={(e) => { e.stopPropagation(); setEditingMeetingId(m.id); setEditMeetingForm({ title: m.title, date: m.date, sector: m.sector || 'Global' }); }}
                                                         className="p-1.5 rounded-full hover:bg-white/15"
                                                         title="Edit meeting"
                                                     >

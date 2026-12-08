@@ -87,8 +87,9 @@ service cloud.firestore {
     //   - imageUrl: string (0..750000, supports compressed JPEG data URLs) or null (optional)
     //   - authorId: string (required, 1..128, immutable)
     //   - authorName: string (required, 1..120, immutable)
-    //   - comments: list<map> (required, size <= 300)
+    //   - comments: list<map> (required, size <= 300; each comment may include optional editedAt > 0)
     //   - timestamp: number (required, > 0, immutable)
+    //   - editedAt: number (optional, > 0)
     //
     // Collection: reminders
     // Document ID: auto-generated
@@ -134,13 +135,13 @@ service cloud.firestore {
     // Collection: excuses
     // Document ID: auto-generated
     // Fields:
-    //   - meetingId: string (required, 0..128, immutable)
-    //   - meetingTitle: string (required, 1..200, immutable)
-    //   - meetingDate: string (required, 1..40, immutable)
+    //   - meetingId: string (required, 0..128; editable by owner while Pending)
+    //   - meetingTitle: string (required, 1..200; editable by owner while Pending)
+    //   - meetingDate: string (required, 1..40; editable by owner while Pending)
     //   - userId: string (required, 1..128, immutable)
     //   - userName: string (required, 1..120, immutable)
     //   - userSector: string (required, valid sector enum, immutable)
-    //   - reason: string (required, 1..1500, immutable)
+    //   - reason: string (required, 1..1500; editable by owner while Pending)
     //   - status: string (required, enum: Pending | Accepted | Declined)
     //   - timestamp: number (required, > 0, immutable)
     //   - reviewedBy: string (optional, 0..120)
@@ -381,17 +382,18 @@ service cloud.firestore {
 
     function isValidNewsComment(c) {
       return c is map &&
-        c.keys().hasOnly(['id', 'authorId', 'authorName', 'text', 'timestamp']) &&
+        c.keys().hasOnly(['id', 'authorId', 'authorName', 'text', 'timestamp', 'editedAt']) &&
         c.keys().hasAll(['id', 'authorId', 'authorName', 'text', 'timestamp']) &&
         c.id is string && c.id.size() > 0 && c.id.size() <= 64 &&
         c.authorId is string && c.authorId.size() > 0 && c.authorId.size() <= 128 &&
         c.authorName is string && c.authorName.size() > 0 && c.authorName.size() <= 150 &&
         c.text is string && c.text.size() > 0 && c.text.size() <= 1000 &&
-        c.timestamp is number && c.timestamp > 0;
+        c.timestamp is number && c.timestamp > 0 &&
+        (!('editedAt' in c) || (c.editedAt is number && c.editedAt > 0));
     }
 
     function isValidNews(data) {
-      return hasOnlyAllowedFields(['text', 'imageUrl', 'authorId', 'authorName', 'comments', 'timestamp']) &&
+      return hasOnlyAllowedFields(['text', 'imageUrl', 'authorId', 'authorName', 'comments', 'timestamp', 'editedAt']) &&
         hasRequiredFields(['text', 'authorId', 'authorName', 'comments', 'timestamp']) &&
         data.text is string && data.text.size() <= 5000 &&
         (!('imageUrl' in data) || data.imageUrl == null ||
@@ -400,15 +402,19 @@ service cloud.firestore {
         data.authorId is string && data.authorId.size() > 0 && data.authorId.size() <= 128 &&
         data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 120 &&
         data.comments is list && data.comments.size() <= 300 &&
-        data.timestamp is number && data.timestamp > 0;
+        data.timestamp is number && data.timestamp > 0 &&
+        (!('editedAt' in data) || (data.editedAt is number && data.editedAt > 0));
     }
 
     function isValidNewsCommentsUpdate(oldComments, newComments) {
       let isAddingOwnComment = newComments.size() == oldComments.size() + 1 &&
         isValidNewsComment(newComments[newComments.size() - 1]) &&
         newComments[newComments.size() - 1].authorId == request.auth.uid;
+      let isEditingCommentInPlace = newComments.size() == oldComments.size() &&
+        newComments.size() > 0 &&
+        newComments.size() <= 300;
       let isRemovingOneComment = newComments.size() == oldComments.size() - 1;
-      return isPresident() || isAddingOwnComment || isRemovingOneComment;
+      return isPresident() || isAddingOwnComment || isEditingCommentInPlace || isRemovingOneComment;
     }
 
     function isValidReminder(data) {
@@ -567,20 +573,36 @@ service cloud.firestore {
         ) ||
         isOfficer()
       );
-      allow update: if isOfficer() &&
+      allow update: if (
+        isOfficer() &&
         isValidHour(request.resource.data) &&
         uidNotModified('userId') &&
-        areImmutableFieldsUnchanged(['userId', 'timestamp']);
-      allow delete: if isOfficer();
+        areImmutableFieldsUnchanged(['userId', 'timestamp'])
+      ) || (
+        isActiveMember() &&
+        resource.data.userId == request.auth.uid &&
+        resource.data.status == 'Pending' &&
+        request.resource.data.status == 'Pending' &&
+        request.resource.data.amount > 0 &&
+        request.resource.data.amount <= 100 &&
+        isValidHour(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['amount', 'description']) &&
+        areImmutableFieldsUnchanged(['userId', 'userName', 'status', 'timestamp'])
+      );
+      allow delete: if isOfficer() ||
+        (isActiveMember() && resource.data.userId == request.auth.uid && resource.data.status == 'Pending');
     }
 
     // 4. Official Club Events
     match /events/{docId} {
       allow read: if isActiveMember();
       allow create: if isOfficer() && isValidEvent(request.resource.data);
-      allow update: if isOfficer() &&
+      allow update: if (
+        isOfficer() ||
+        (isActiveMember() && 'authorId' in resource.data && resource.data.authorId == request.auth.uid)
+      ) &&
         isValidEvent(request.resource.data) &&
-        areImmutableFieldsUnchanged(['timestamp']);
+        areImmutableFieldsUnchanged(['authorId', 'timestamp']);
       allow delete: if isOfficer();
     }
 
@@ -592,11 +614,22 @@ service cloud.firestore {
         request.resource.data.authorId == request.auth.uid &&
         request.resource.data.status == 'Pending' &&
         isValidEventIdea(request.resource.data);
-      allow update: if isPresident() &&
+      allow update: if (
+        isPresident() &&
         isValidEventIdea(request.resource.data) &&
         uidNotModified('authorId') &&
-        areImmutableFieldsUnchanged(['authorId', 'authorName', 'timestamp']);
-      allow delete: if isPresident();
+        areImmutableFieldsUnchanged(['authorId', 'authorName', 'timestamp'])
+      ) || (
+        isActiveMember() &&
+        resource.data.authorId == request.auth.uid &&
+        resource.data.status == 'Pending' &&
+        request.resource.data.status == 'Pending' &&
+        isValidEventIdea(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'date', 'description']) &&
+        areImmutableFieldsUnchanged(['authorId', 'authorName', 'status', 'timestamp'])
+      );
+      allow delete: if isPresident() ||
+        (isActiveMember() && resource.data.authorId == request.auth.uid && resource.data.status == 'Pending');
     }
 
     // 6. Event Role Recruitments
@@ -611,6 +644,7 @@ service cloud.firestore {
         uidNotModified('authorId') &&
         areImmutableFieldsUnchanged(['eventId', 'authorId', 'timestamp']) && (
           isOfficer() ||
+          (isActiveMember() && resource.data.authorId == request.auth.uid) ||
           (
             isActiveMember() &&
             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['applicants']) &&
@@ -634,8 +668,16 @@ service cloud.firestore {
         isValidNews(request.resource.data);
       allow update: if isActiveMember() &&
         isValidNews(request.resource.data) &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments']) &&
-        isValidNewsCommentsUpdate(resource.data.comments, request.resource.data.comments);
+        areImmutableFieldsUnchanged(['authorId', 'authorName', 'timestamp']) && (
+          (
+            (isPresident() || resource.data.authorId == request.auth.uid) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'imageUrl', 'editedAt'])
+          ) ||
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comments']) &&
+            isValidNewsCommentsUpdate(resource.data.comments, request.resource.data.comments)
+          )
+        );
       allow delete: if isOfficer();
     }
 
@@ -647,7 +689,11 @@ service cloud.firestore {
         uidUnchanged('userId') &&
         request.resource.data.userId == request.auth.uid &&
         isValidReminder(request.resource.data);
-      allow update: if false;
+      allow update: if isActiveMember() &&
+        resource.data.userId == request.auth.uid &&
+        isValidReminder(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'date']) &&
+        areImmutableFieldsUnchanged(['userId', 'timestamp']);
       allow delete: if isAuthenticated() &&
         (resource.data.userId == request.auth.uid || isPresident());
     }
@@ -705,14 +751,27 @@ service cloud.firestore {
         !('reviewedBy' in request.resource.data) &&
         !('reviewedAt' in request.resource.data) &&
         isValidExcuse(request.resource.data);
-      allow update: if isPresident() &&
+      allow update: if (
+        isPresident() &&
         isValidExcuse(request.resource.data) &&
         uidNotModified('userId') &&
         areImmutableFieldsUnchanged([
           'meetingId', 'meetingTitle', 'meetingDate', 'userId',
           'userName', 'userSector', 'reason', 'timestamp'
-        ]);
-      allow delete: if isPresident();
+        ])
+      ) || (
+        isActiveMember() &&
+        resource.data.userId == request.auth.uid &&
+        resource.data.status == 'Pending' &&
+        request.resource.data.status == 'Pending' &&
+        !('reviewedBy' in request.resource.data) &&
+        !('reviewedAt' in request.resource.data) &&
+        isValidExcuse(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['meetingId', 'meetingTitle', 'meetingDate', 'reason']) &&
+        areImmutableFieldsUnchanged(['userId', 'userName', 'userSector', 'status', 'timestamp'])
+      );
+      allow delete: if isPresident() ||
+        (isActiveMember() && resource.data.userId == request.auth.uid && resource.data.status == 'Pending');
     }
 
     // 13. Club Settings (Certificate Signers)

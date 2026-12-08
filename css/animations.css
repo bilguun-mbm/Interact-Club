@@ -137,13 +137,14 @@
 .sunmoon-mask-circle { transition: transform 0.54s cubic-bezier(0.34, 1.4, 0.64, 1); }
 .sunmoon-stars { transition: opacity 0.4s ease 0.14s, transform 0.48s cubic-bezier(0.34, 1.5, 0.64, 1) 0.1s; transform-origin: center; }
 
-/* Peel-Off Password Reveal (peels top privacy layer from right -> left) */
+/* 3D Peeling Sheet Password Reveal (chained 3-segment preserve-3d sheet + orange revealed interior) */
 .peel-pw-wrap {
     position: relative;
     width: 100%;
     overflow: visible;
     --peel-surface: #FFFFFF;
-    --peel-back-a: #FFF2E5;
+    --peel-surface-edge: #E5ECF7;
+    --peel-back-a: #FFF7ED;
     --peel-back-b: #FDBA74;
     --peel-back-c: #F97316;
     --peel-dot: #101A3E;
@@ -151,27 +152,107 @@
 }
 html.dark .peel-pw-wrap {
     --peel-surface: #101D47;
-    --peel-back-a: #243774;
-    --peel-back-b: #445BA3;
+    --peel-surface-edge: #1D306D;
+    --peel-back-a: #2B3F82;
+    --peel-back-b: #556DB6;
     --peel-back-c: #FF8A2B;
     --peel-dot: #F8FAFF;
     --peel-crease: rgba(139, 168, 255, 0.28);
 }
 .peel-pw-input {
     padding-right: 48px !important;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.28s ease, color 0.2s ease !important;
 }
-.peel-stage {
+.peel-pw-input.is-revealed {
+    background: linear-gradient(135deg, #FF8A2B 0%, #F97316 58%, #EA580C 100%) !important;
+    border-color: #EA580C !important;
+    color: #FFFFFF !important;
+    caret-color: #FFFFFF;
+    text-shadow: 0 1px 2px rgba(124, 45, 18, 0.35);
+    box-shadow: inset 0 2px 10px rgba(124, 45, 18, 0.28), 0 0 0 3px rgba(249, 115, 22, 0.26) !important;
+}
+.peel-pw-input.is-revealed::placeholder {
+    color: rgba(255, 255, 255, 0.75) !important;
+}
+
+.peel-3d-stage {
     position: absolute;
     inset: 1.5px;
-    border-radius: calc(var(--r-sm) - 1.5px);
+    z-index: 3;
     pointer-events: none;
-    z-index: 2;
-    overflow: hidden;
+    perspective: 820px;
+    perspective-origin: 22% 50%;
+    transform-style: preserve-3d;
+    overflow: visible;
 }
-.peel-lid {
+.peel-cast-shadow {
     position: absolute;
     inset: 0;
+    border-radius: calc(var(--r-sm) - 1.5px);
+    background: linear-gradient(90deg, rgba(15, 23, 42, 0.48) 0%, rgba(15, 23, 42, 0.24) 48%, transparent 100%);
+    pointer-events: none;
+}
+@keyframes peelShadowOff {
+    0% { opacity: 0; transform: scaleX(1); transform-origin: left center; }
+    20% { opacity: 0.9; transform: scaleX(0.95); transform-origin: left center; }
+    85% { opacity: 0.45; transform: scaleX(0.18); transform-origin: left center; }
+    100% { opacity: 0; transform: scaleX(0); transform-origin: left center; }
+}
+@keyframes peelShadowOn {
+    0% { opacity: 0; transform: scaleX(0); transform-origin: left center; }
+    20% { opacity: 0.55; transform: scaleX(0.25); transform-origin: left center; }
+    82% { opacity: 0.85; transform: scaleX(0.96); transform-origin: left center; }
+    100% { opacity: 0; transform: scaleX(1); transform-origin: left center; }
+}
+.peel-cast-shadow.is-peeling {
+    animation: peelShadowOff 640ms cubic-bezier(0.22, 0.85, 0.28, 1) forwards;
+}
+.peel-cast-shadow.is-sealing {
+    animation: peelShadowOn 540ms cubic-bezier(0.22, 0.85, 0.28, 1) forwards;
+}
+
+/* Chained 3-segment 3D sheet */
+.peel-seg {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    transform-style: preserve-3d;
+    transform-origin: left center;
+    will-change: transform, opacity;
+}
+.peel-seg-1 { left: 0; width: 34%; }
+.peel-seg-2 { left: 100%; width: 100%; }
+.peel-seg-3 { left: 100%; width: 100%; }
+
+.peel-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+.peel-face-front {
     background: var(--peel-surface);
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 var(--peel-surface-edge);
+}
+.peel-seg-1 > .peel-face-front { border-radius: calc(var(--r-sm) - 1.5px) 0 0 calc(var(--r-sm) - 1.5px); }
+.peel-seg-3 > .peel-face-front {
+    border-radius: 0 calc(var(--r-sm) - 1.5px) calc(var(--r-sm) - 1.5px) 0;
+    background: linear-gradient(90deg, var(--peel-surface) 0%, var(--peel-surface) 62%, var(--peel-surface-edge) 100%);
+}
+.peel-face-front::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.22) 48%, rgba(249, 115, 22, 0.08) 62%, transparent 80%);
+    pointer-events: none;
+}
+.peel-dots-strip {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 300%;
     display: flex;
     align-items: center;
     padding: 0 48px 0 14px;
@@ -179,102 +260,80 @@ html.dark .peel-pw-wrap {
     font-size: 14px;
     letter-spacing: 0.12em;
     color: var(--peel-dot);
-    overflow: hidden;
     white-space: nowrap;
-    will-change: clip-path;
 }
-.peel-lid::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(115deg, rgba(249, 115, 22, 0.04) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(249, 115, 22, 0.08) 100%);
-    pointer-events: none;
+.peel-seg-2 > .peel-face-front .peel-dots-strip { transform: translateX(-33.333%); }
+.peel-seg-3 > .peel-face-front .peel-dots-strip { transform: translateX(-66.666%); }
+
+.peel-face-back {
+    transform: rotateY(180deg);
+    background:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.14) 0px, rgba(255, 255, 255, 0.14) 3px, transparent 3px, transparent 8px),
+        linear-gradient(125deg, var(--peel-back-a) 0%, var(--peel-back-b) 44%, var(--peel-back-c) 100%);
+    box-shadow: inset 4px 0 10px rgba(15, 23, 42, 0.22), 0 6px 16px rgba(15, 23, 42, 0.28);
 }
-@keyframes peelLidOff {
-    0% { clip-path: inset(0 0% 0 0); }
-    100% { clip-path: inset(0 100% 0 0); }
+.peel-seg-1 > .peel-face-back { border-radius: 0 calc(var(--r-sm) - 1.5px) calc(var(--r-sm) - 1.5px) 0; }
+.peel-seg-3 > .peel-face-back { border-radius: calc(var(--r-sm) - 1.5px) 0 0 calc(var(--r-sm) - 1.5px); }
+
+@keyframes peelSeg3Off {
+    0% { transform: rotateY(0deg) rotateX(0deg); }
+    28% { transform: rotateY(-64deg) rotateX(4deg); }
+    65% { transform: rotateY(-80deg) rotateX(6deg); }
+    100% { transform: rotateY(-66deg) rotateX(3deg); }
 }
-@keyframes peelLidOn {
-    0% { clip-path: inset(0 100% 0 0); }
-    100% { clip-path: inset(0 0% 0 0); }
+@keyframes peelSeg2Off {
+    0% { transform: rotateY(0deg) rotateX(0deg); }
+    14% { transform: rotateY(0deg) rotateX(0deg); }
+    54% { transform: rotateY(-70deg) rotateX(3deg); }
+    100% { transform: rotateY(-74deg) rotateX(2deg); }
 }
-.peel-lid.is-peeling {
-    animation: peelLidOff 520ms cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
+@keyframes peelSeg1Off {
+    0% { transform: rotateY(0deg) translateZ(0px); opacity: 1; }
+    32% { transform: rotateY(0deg) translateZ(0px); opacity: 1; }
+    82% { transform: rotateY(-122deg) translateZ(7px); opacity: 0.96; }
+    100% { transform: rotateY(-160deg) translateZ(2px); opacity: 0; }
 }
-.peel-lid.is-sealing {
-    animation: peelLidOn 460ms cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
+
+@keyframes peelSeg1On {
+    0% { transform: rotateY(-160deg) translateZ(2px); opacity: 0; }
+    18% { transform: rotateY(-122deg) translateZ(7px); opacity: 0.96; }
+    68% { transform: rotateY(0deg) translateZ(0px); opacity: 1; }
+    100% { transform: rotateY(0deg) translateZ(0px); opacity: 1; }
 }
-.peel-flap {
-    position: absolute;
-    top: -4px;
-    bottom: 2px;
-    width: 34px;
-    border-radius: 10px 6px 8px 12px;
-    background: linear-gradient(90deg, var(--peel-back-c) 0%, var(--peel-back-b) 36%, var(--peel-back-a) 84%, #FFFFFF 100%);
-    box-shadow: -8px 4px 16px rgba(10, 18, 46, 0.34), 4px 2px 10px rgba(249, 115, 22, 0.25);
-    transform-origin: left center;
-    pointer-events: none;
-    z-index: 4;
-    will-change: right, transform, opacity;
+@keyframes peelSeg2On {
+    0% { transform: rotateY(-74deg) rotateX(2deg); }
+    46% { transform: rotateY(-70deg) rotateX(3deg); }
+    86% { transform: rotateY(0deg) rotateX(0deg); }
+    100% { transform: rotateY(0deg) rotateX(0deg); }
 }
-@keyframes peelFlapOff {
-    0% {
-        right: 2px;
-        opacity: 0;
-        transform: scaleX(0.35) skewY(-8deg) rotate(-4deg);
-    }
-    14% {
-        opacity: 1;
-        transform: scaleX(1.08) translateY(-5px) skewY(-10deg) rotate(-7deg);
-    }
-    75% {
-        opacity: 1;
-        transform: scaleX(1.0) translateY(-6px) skewY(-12deg) rotate(-9deg);
-    }
-    100% {
-        right: calc(100% - 10px);
-        opacity: 0;
-        transform: scaleX(0.45) translateY(-2px) skewY(-6deg) rotate(-14deg);
-    }
+@keyframes peelSeg3On {
+    0% { transform: rotateY(-66deg) rotateX(3deg); }
+    35% { transform: rotateY(-80deg) rotateX(6deg); }
+    72% { transform: rotateY(-64deg) rotateX(4deg); }
+    100% { transform: rotateY(0deg) rotateX(0deg); }
 }
-@keyframes peelFlapOn {
-    0% {
-        right: calc(100% - 10px);
-        opacity: 0;
-        transform: scaleX(0.45) translateY(-2px) skewY(-6deg) rotate(-14deg);
-    }
-    20% {
-        opacity: 1;
-        transform: scaleX(1.02) translateY(-6px) skewY(-11deg) rotate(-8deg);
-    }
-    84% {
-        opacity: 1;
-        transform: scaleX(1.04) translateY(-4px) skewY(-8deg) rotate(-5deg);
-    }
-    100% {
-        right: 2px;
-        opacity: 0;
-        transform: scaleX(0.35) skewY(-4deg) rotate(-2deg);
-    }
-}
-.peel-flap.is-peeling {
-    animation: peelFlapOff 520ms cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
-}
-.peel-flap.is-sealing {
-    animation: peelFlapOn 460ms cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
-}
+
+.peel-seg-1.is-peeling { animation: peelSeg1Off 640ms cubic-bezier(0.22, 0.85, 0.28, 1) forwards; }
+.peel-seg-2.is-peeling { animation: peelSeg2Off 640ms cubic-bezier(0.22, 0.85, 0.28, 1) forwards; }
+.peel-seg-3.is-peeling { animation: peelSeg3Off 640ms cubic-bezier(0.22, 0.85, 0.28, 1) forwards; }
+
+.peel-seg-1.is-sealing { animation: peelSeg1On 540ms cubic-bezier(0.22, 0.85, 0.28, 1) forwards; }
+.peel-seg-2.is-sealing { animation: peelSeg2On 540ms cubic-bezier(0.22, 0.85, 0.28, 1) forwards; }
+.peel-seg-3.is-sealing { animation: peelSeg3On 540ms cubic-bezier(0.22, 0.85, 0.28, 1) forwards; }
+
 .peel-tucked-edge {
     position: absolute;
     left: 2px;
-    top: 4px;
-    bottom: 4px;
-    width: 4px;
-    border-radius: 99px;
-    background: linear-gradient(180deg, var(--peel-back-c), var(--peel-back-b));
-    opacity: 0.85;
+    top: 3px;
+    bottom: 3px;
+    width: 8px;
+    border-radius: 6px 3px 3px 6px;
+    background: linear-gradient(90deg, #9A3412 0%, #FFF7ED 42%, #FDBA74 78%, #EA580C 100%);
+    box-shadow: 3px 0 8px rgba(124, 45, 18, 0.45);
     pointer-events: none;
     z-index: 3;
 }
+
 .peel-tab {
     position: absolute;
     top: 1.5px;
@@ -293,7 +352,7 @@ html.dark .peel-pw-wrap {
     justify-content: center;
     overflow: hidden;
     touch-action: pan-y;
-    transition: color 0.18s ease, background-color 0.18s ease !important;
+    transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease !important;
 }
 .peel-tab:hover,
 .peel-tab:focus-visible {
@@ -301,27 +360,32 @@ html.dark .peel-pw-wrap {
     outline: none;
 }
 .peel-tab[data-revealed="true"] {
-    color: var(--orange);
-    background: var(--orange-soft);
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.2);
+    border-left-color: rgba(255, 255, 255, 0.38);
+}
+.peel-tab[data-revealed="true"]:hover {
+    background: rgba(255, 255, 255, 0.3);
+    color: #FFFFFF;
 }
 .peel-tab::before {
     content: "";
     position: absolute;
     top: 0;
     right: 0;
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     background: linear-gradient(225deg, var(--orange) 0%, var(--orange) 46%, var(--peel-back-b) 50%, var(--peel-back-a) 100%);
     clip-path: polygon(100% 0, 0 0, 100% 100%);
-    filter: drop-shadow(-2px 2px 3px rgba(10, 18, 46, 0.25));
+    filter: drop-shadow(-2px 2px 3px rgba(10, 18, 46, 0.28));
     transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), height 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     pointer-events: none;
 }
 .peel-tab:hover::before,
 .peel-tab:focus-visible::before {
-    width: 19px;
-    height: 19px;
-    filter: drop-shadow(-3px 3px 5px rgba(249, 115, 22, 0.35));
+    width: 21px;
+    height: 21px;
+    filter: drop-shadow(-3px 3px 5px rgba(249, 115, 22, 0.42));
 }
 .peel-tab[data-revealed="true"]::before {
     width: 0;

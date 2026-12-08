@@ -348,6 +348,43 @@ export function WelcomeOverlay({ name, lang, onContinue }) {
     );
 }
 
+export function useDraftState(storageKey, initialValue) {
+    const fullKey = `khasu_draft_${storageKey}`;
+    const [val, setVal] = useState(() => {
+        try {
+            const raw = localStorage.getItem(fullKey);
+            if (raw !== null) return JSON.parse(raw);
+        } catch {}
+        return typeof initialValue === 'function' ? initialValue() : initialValue;
+    });
+
+    useEffect(() => {
+        try {
+            const isEmpty =
+                val === '' ||
+                val === null ||
+                val === undefined ||
+                (typeof val === 'object' && !Array.isArray(val) && Object.keys(val).every((k) => !val[k]));
+            if (isEmpty) {
+                localStorage.removeItem(fullKey);
+            } else {
+                const serialized = JSON.stringify(val);
+                if (serialized.length <= 350000) {
+                    localStorage.setItem(fullKey, serialized);
+                }
+            }
+        } catch {}
+    }, [fullKey, val]);
+
+    const clearDraft = () => {
+        const next = typeof initialValue === 'function' ? initialValue() : initialValue;
+        setVal(next);
+        try { localStorage.removeItem(fullKey); } catch {}
+    };
+
+    return [val, setVal, clearDraft];
+}
+
 export function PeelPasswordInput({
     value,
     onChange,
@@ -381,7 +418,7 @@ export function PeelPasswordInput({
             timerRef.current = setTimeout(() => {
                 setPhase('revealed');
                 timerRef.current = null;
-            }, 520);
+            }, 640);
         } else {
             setRevealed(true);
             setPhase('sealing');
@@ -389,7 +426,7 @@ export function PeelPasswordInput({
                 setRevealed(false);
                 setPhase('sealed');
                 timerRef.current = null;
-            }, 460);
+            }, 540);
         }
     };
 
@@ -422,10 +459,12 @@ export function PeelPasswordInput({
     };
 
     const isVisuallyRevealed = revealed && phase !== 'sealing';
+    const animClass = phase === 'peeling' ? 'is-peeling' : phase === 'sealing' ? 'is-sealing' : '';
     const maskedPreview = value ? '•'.repeat(Math.min(value.length, 48)) : placeholder;
+    const dotOpacity = value ? 1 : 0.55;
     const labelText = isVisuallyRevealed
         ? (lang === 'mn' ? 'Нууц үг нуух' : 'Hide password')
-        : (lang === 'mn' ? 'Хуулж харах' : 'Peel to reveal password');
+        : (lang === 'mn' ? 'Хуулж харах' : 'Peel 3D sheet to reveal');
 
     return (
         <div className="peel-pw-wrap">
@@ -437,22 +476,32 @@ export function PeelPasswordInput({
                 value={value}
                 onChange={onChange}
                 placeholder={placeholder}
-                className={`v3-input peel-pw-input font-mono ${inputClassName}`}
+                className={`v3-input peel-pw-input font-mono ${revealed ? 'is-revealed' : ''} ${inputClassName}`}
                 style={invalid ? { borderColor: 'var(--crimson)', boxShadow: '0 0 0 3px var(--crimson-soft)' } : undefined}
             />
 
             {(phase === 'peeling' || phase === 'sealing') && (
-                <>
-                    <div className="peel-stage" aria-hidden="true">
-                        <div className={`peel-lid ${phase === 'peeling' ? 'is-peeling' : 'is-sealing'}`}>
-                            <div style={{ opacity: value ? 1 : 0.55 }}>{maskedPreview}</div>
+                <div className="peel-3d-stage" aria-hidden="true">
+                    <div className={`peel-cast-shadow ${animClass}`} />
+                    <div className={`peel-seg peel-seg-1 ${animClass}`}>
+                        <div className="peel-face peel-face-front">
+                            <div className="peel-dots-strip" style={{ opacity: dotOpacity }}>{maskedPreview}</div>
+                        </div>
+                        <div className="peel-face peel-face-back" />
+                        <div className={`peel-seg peel-seg-2 ${animClass}`}>
+                            <div className="peel-face peel-face-front">
+                                <div className="peel-dots-strip" style={{ opacity: dotOpacity }}>{maskedPreview}</div>
+                            </div>
+                            <div className="peel-face peel-face-back" />
+                            <div className={`peel-seg peel-seg-3 ${animClass}`}>
+                                <div className="peel-face peel-face-front">
+                                    <div className="peel-dots-strip" style={{ opacity: dotOpacity }}>{maskedPreview}</div>
+                                </div>
+                                <div className="peel-face peel-face-back" />
+                            </div>
                         </div>
                     </div>
-                    <div
-                        className={`peel-flap ${phase === 'peeling' ? 'is-peeling' : 'is-sealing'}`}
-                        aria-hidden="true"
-                    />
-                </>
+                </div>
             )}
 
             {phase === 'revealed' && <div className="peel-tucked-edge" aria-hidden="true" />}

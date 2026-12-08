@@ -2,11 +2,11 @@ import React, { useState, useMemo } from 'react';
 import { Calendar, Clock, CheckCircle, XCircle, Users, Plus, Edit3, Trash2, Save, Send, Sparkles } from 'lucide-react';
 import { db } from '../firebase.js';
 import { ROLES, SECTORS, SECTOR_META, isRevoked, parseDateParts, dateSortValue, formatReadableDate } from '../constants.js';
-import { LiquidTabs } from '../components/LiquidUI.jsx';
+import { LiquidTabs, useDraftState } from '../components/LiquidUI.jsx';
 
 export function EventDetailsModal({ event, eventRecruitments, profile, profiles, onClose, onOpenMemberProfile, notify, lang, tSector }) {
     const [editingRecId, setEditingRecId] = useState(null);
-    const [editRecForm, setEditRecForm] = useState({ roleName: '', capacity: '', potentialHours: '' });
+    const [editRecForm, setEditRecForm] = useState({ roleName: '', sector: SECTORS[0], capacity: '', potentialHours: '' });
     const recs = eventRecruitments.filter((r) => r.eventId === event.id);
 
     const handleApply = async (recruitment) => {
@@ -20,8 +20,10 @@ export function EventDetailsModal({ event, eventRecruitments, profile, profiles,
     };
 
     const saveEdit = async (id) => {
+        if (!editRecForm.roleName.trim() || Number(editRecForm.capacity) < 1 || Number(editRecForm.potentialHours) <= 0) return;
         await db.collection('eventRecruitments').doc(id).update({
-            roleName: editRecForm.roleName,
+            roleName: editRecForm.roleName.trim(),
+            sector: editRecForm.sector,
             capacity: Number(editRecForm.capacity),
             potentialHours: Number(editRecForm.potentialHours)
         });
@@ -60,10 +62,25 @@ export function EventDetailsModal({ event, eventRecruitments, profile, profiles,
                             if (editingRecId === r.id) {
                                 return (
                                     <div key={r.id} className="v3-card-soft p-4 space-y-3 border-2" style={{ borderColor: 'var(--orange)' }}>
-                                        <input value={editRecForm.roleName} onChange={(e) => setEditRecForm({ ...editRecForm, roleName: e.target.value })} className="v3-input text-sm" />
+                                        <div>
+                                            <label className="block text-[10px] font-bold uppercase mb-1" style={{ color: 'var(--muted)' }}>Role Title</label>
+                                            <input value={editRecForm.roleName} onChange={(e) => setEditRecForm({ ...editRecForm, roleName: e.target.value })} className="v3-input text-sm" />
+                                        </div>
+                                        <div>
+                                            <label className="block text-[10px] font-bold uppercase mb-1" style={{ color: 'var(--muted)' }}>Sector</label>
+                                            <select value={editRecForm.sector} onChange={(e) => setEditRecForm({ ...editRecForm, sector: e.target.value })} className="v3-input text-xs cursor-pointer">
+                                                {SECTORS.map((s) => <option key={s} value={s}>{tSector(s)}</option>)}
+                                            </select>
+                                        </div>
                                         <div className="grid grid-cols-2 gap-2">
-                                            <input type="number" value={editRecForm.capacity} onChange={(e) => setEditRecForm({ ...editRecForm, capacity: e.target.value })} className="v3-input font-mono text-xs" />
-                                            <input type="number" step="0.5" value={editRecForm.potentialHours} onChange={(e) => setEditRecForm({ ...editRecForm, potentialHours: e.target.value })} className="v3-input font-mono text-xs" />
+                                            <div>
+                                                <label className="block text-[10px] font-bold uppercase mb-1" style={{ color: 'var(--muted)' }}>Capacity</label>
+                                                <input type="number" min="1" value={editRecForm.capacity} onChange={(e) => setEditRecForm({ ...editRecForm, capacity: e.target.value })} className="v3-input font-mono text-xs" />
+                                            </div>
+                                            <div>
+                                                <label className="block text-[10px] font-bold uppercase mb-1" style={{ color: 'var(--muted)' }}>Hours</label>
+                                                <input type="number" min="0.5" step="0.5" value={editRecForm.potentialHours} onChange={(e) => setEditRecForm({ ...editRecForm, potentialHours: e.target.value })} className="v3-input font-mono text-xs" />
+                                            </div>
                                         </div>
                                         <div className="flex gap-2">
                                             <button onClick={() => saveEdit(r.id)} className="v3-btn v3-btn-good flex-1 text-xs">Save</button>
@@ -83,7 +100,7 @@ export function EventDetailsModal({ event, eventRecruitments, profile, profiles,
                                         <div className="flex items-center gap-1.5 shrink-0">
                                             {canEdit && (
                                                 <>
-                                                    <button onClick={() => { setEditingRecId(r.id); setEditRecForm({ roleName: r.roleName, capacity: r.capacity, potentialHours: r.potentialHours }); }} className="p-1.5 rounded-full hover:bg-black/5"><Edit3 size={14} /></button>
+                                                    <button onClick={() => { setEditingRecId(r.id); setEditRecForm({ roleName: r.roleName, sector: r.sector || SECTORS[0], capacity: r.capacity, potentialHours: r.potentialHours }); }} className="p-1.5 rounded-full hover:bg-black/5"><Edit3 size={14} /></button>
                                                     <button onClick={() => deleteRec(r.id)} className="p-1.5 rounded-full hover:bg-black/5" style={{ color: 'var(--bad)' }}><Trash2 size={14} /></button>
                                                 </>
                                             )}
@@ -123,19 +140,21 @@ export function EventDetailsModal({ event, eventRecruitments, profile, profiles,
 
 export function EventsView({ events, eventIdeas, eventRecruitments, profile, isPresident, isHead, onSelectEvent, notify, lang, t, tSector }) {
     const [subTab, setSubTab] = useState('timeline');
-    const [title, setTitle] = useState('');
-    const [date, setDate] = useState('');
-    const [description, setDescription] = useState('');
+    const [title, setTitle, clearTitle] = useDraftState('evt_title', '');
+    const [date, setDate, clearDate] = useDraftState('evt_date', '');
+    const [description, setDescription, clearDescription] = useDraftState('evt_desc', '');
     const [editEventId, setEditEventId] = useState(null);
     const [editEventForm, setEditEventForm] = useState({ title: '', date: '', description: '' });
-    const [ideaTitle, setIdeaTitle] = useState('');
-    const [ideaDate, setIdeaDate] = useState('');
-    const [ideaDesc, setIdeaDesc] = useState('');
-    const [recruitmentEventId, setRecruitmentEventId] = useState('');
-    const [recruitmentRole, setRecruitmentRole] = useState('');
-    const [recruitmentCapacity, setRecruitmentCapacity] = useState('');
-    const [recruitmentHours, setRecruitmentHours] = useState('');
-    const [recruitmentSector, setRecruitmentSector] = useState(profile.sector || SECTORS[0]);
+    const [ideaTitle, setIdeaTitle, clearIdeaTitle] = useDraftState('idea_title', '');
+    const [ideaDate, setIdeaDate, clearIdeaDate] = useDraftState('idea_date', '');
+    const [ideaDesc, setIdeaDesc, clearIdeaDesc] = useDraftState('idea_desc', '');
+    const [editingIdeaId, setEditingIdeaId] = useState(null);
+    const [editIdeaForm, setEditIdeaForm] = useState({ title: '', date: '', description: '' });
+    const [recruitmentEventId, setRecruitmentEventId, clearRecEvt] = useDraftState('rec_evt', '');
+    const [recruitmentRole, setRecruitmentRole, clearRecRole] = useDraftState('rec_role', '');
+    const [recruitmentCapacity, setRecruitmentCapacity, clearRecCap] = useDraftState('rec_cap', '');
+    const [recruitmentHours, setRecruitmentHours, clearRecHrs] = useDraftState('rec_hrs', '');
+    const [recruitmentSector, setRecruitmentSector] = useDraftState('rec_sector', profile.sector || SECTORS[0]);
 
     const sortedEvents = useMemo(() => [...events].sort((a, b) => dateSortValue(a.date) - dateSortValue(b.date)), [events]);
     const pendingIdeas = useMemo(() => eventIdeas.filter((i) => i.status === 'Pending'), [eventIdeas]);
@@ -150,7 +169,7 @@ export function EventsView({ events, eventIdeas, eventRecruitments, profile, isP
         e.preventDefault();
         if (!title.trim() || !date) return;
         await db.collection('events').add({ title: title.trim(), date, description: description.trim(), authorId: profile.userId, timestamp: Date.now() });
-        setTitle(''); setDate(''); setDescription('');
+        clearTitle(); clearDate(); clearDescription();
         notify('Event published!');
     };
 
@@ -180,7 +199,7 @@ export function EventsView({ events, eventIdeas, eventRecruitments, profile, isP
             applicants: [],
             timestamp: Date.now()
         });
-        setRecruitmentRole(''); setRecruitmentCapacity(''); setRecruitmentHours('');
+        clearRecRole(); clearRecCap(); clearRecHrs();
         notify('Recruitment role posted!');
     };
 
@@ -191,8 +210,25 @@ export function EventsView({ events, eventIdeas, eventRecruitments, profile, isP
             title: ideaTitle.trim(), date: ideaDate, description: ideaDesc.trim(),
             authorId: profile.userId, authorName: profile.name, status: 'Pending', timestamp: Date.now()
         });
-        setIdeaTitle(''); setIdeaDate(''); setIdeaDesc('');
+        clearIdeaTitle(); clearIdeaDate(); clearIdeaDesc();
         notify('Event pitch submitted!');
+    };
+
+    const handleSaveIdeaEdit = async (id) => {
+        if (!editIdeaForm.title.trim() || !editIdeaForm.date || !editIdeaForm.description.trim()) return;
+        await db.collection('eventIdeas').doc(id).update({
+            title: editIdeaForm.title.trim(),
+            date: editIdeaForm.date,
+            description: editIdeaForm.description.trim()
+        });
+        setEditingIdeaId(null);
+        notify(lang === 'mn' ? 'Санаа шинэчлэгдлээ!' : 'Event pitch updated!');
+    };
+
+    const handleDeleteIdea = async (id) => {
+        if (!window.confirm(lang === 'mn' ? 'Энэ санааг устгах уу?' : 'Delete this pitch permanently?')) return;
+        await db.collection('eventIdeas').doc(id).delete();
+        notify(lang === 'mn' ? 'Санаа устгагдлаа.' : 'Pitch deleted.');
     };
 
     const handleApproveIdea = async (idea) => {
@@ -273,10 +309,10 @@ export function EventsView({ events, eventIdeas, eventRecruitments, profile, isP
                                             </div>
                                             <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                                                 <button onClick={() => onSelectEvent(evt)} className="v3-btn v3-btn-orange text-xs py-2 px-4">{t('viewRoles')} ({recsForEvt.length})</button>
-                                                {isPresident && (
+                                                {(isPresident || (evt.authorId && evt.authorId === profile.userId)) && (
                                                     <>
                                                         <button onClick={() => { setEditEventId(evt.id); setEditEventForm({ title: evt.title, date: evt.date, description: evt.description || '' }); }} className="v3-btn p-2.5"><Edit3 size={15} /></button>
-                                                        <button onClick={() => handleDeleteEvent(evt.id)} className="v3-btn v3-btn-bad p-2.5"><Trash2 size={15} /></button>
+                                                        {isPresident && <button onClick={() => handleDeleteEvent(evt.id)} className="v3-btn v3-btn-bad p-2.5"><Trash2 size={15} /></button>}
                                                     </>
                                                 )}
                                             </div>
@@ -291,7 +327,14 @@ export function EventsView({ events, eventIdeas, eventRecruitments, profile, isP
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                             {isPresident && (
                                 <section className="v3-card p-6 sm:p-7 space-y-4">
-                                    <div className="font-display text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: 'var(--orange)' }}>{t('presidentAction')}</div>
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="font-display text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: 'var(--orange)' }}>{t('presidentAction')}</div>
+                                        {(title || date || description) && (
+                                            <button type="button" onClick={() => { clearTitle(); clearDate(); clearDescription(); }} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full cursor-pointer" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}>
+                                                ● {lang === 'mn' ? 'Ноорог · Цэвэрлэх' : 'Draft · Clear'}
+                                            </button>
+                                        )}
+                                    </div>
                                     <h2 className="font-display font-extrabold text-xl">{t('publishEvent')}</h2>
                                     <form onSubmit={handleCreateEvent} className="space-y-3.5">
                                         <input required type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Event Title" className="v3-input" />
@@ -302,7 +345,14 @@ export function EventsView({ events, eventIdeas, eventRecruitments, profile, isP
                                 </section>
                             )}
                             <section className="v3-card p-6 sm:p-7 space-y-4">
-                                <div className="font-display text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: 'var(--good)' }}>{t('officerAction')}</div>
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="font-display text-[11px] font-bold uppercase tracking-[0.12em]" style={{ color: 'var(--good)' }}>{t('officerAction')}</div>
+                                    {(recruitmentRole || recruitmentCapacity || recruitmentHours) && (
+                                        <button type="button" onClick={() => { clearRecEvt(); clearRecRole(); clearRecCap(); clearRecHrs(); }} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full cursor-pointer" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}>
+                                            ● {lang === 'mn' ? 'Ноорог · Цэвэрлэх' : 'Draft · Clear'}
+                                        </button>
+                                    )}
+                                </div>
                                 <h2 className="font-display font-extrabold text-xl">{t('postRole')}</h2>
                                 <form onSubmit={handlePostRecruitment} className="space-y-3.5">
                                     <select required value={recruitmentEventId} onChange={(e) => setRecruitmentEventId(e.target.value)} className="v3-input cursor-pointer">
@@ -331,9 +381,16 @@ export function EventsView({ events, eventIdeas, eventRecruitments, profile, isP
                 !isPresident ? (
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                         <section className="lg:col-span-6 v3-card p-6 sm:p-7 space-y-4">
-                            <span className="v3-pill" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}>
-                                <Sparkles size={13} /> +1 Approved Hour
-                            </span>
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                                <span className="v3-pill" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}>
+                                    <Sparkles size={13} /> +1 Approved Hour
+                                </span>
+                                {(ideaTitle || ideaDate || ideaDesc) && (
+                                    <button type="button" onClick={() => { clearIdeaTitle(); clearIdeaDate(); clearIdeaDesc(); }} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full cursor-pointer" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}>
+                                        ● {lang === 'mn' ? 'Ноорог · Цэвэрлэх' : 'Draft · Clear'}
+                                    </button>
+                                )}
+                            </div>
                             <h2 className="font-display font-extrabold text-2xl">{t('pitchIdea')}</h2>
                             <form onSubmit={handleSubmitIdea} className="space-y-4">
                                 <input required type="text" value={ideaTitle} onChange={(e) => setIdeaTitle(e.target.value)} placeholder="Event Title" className="v3-input" />
@@ -346,16 +403,36 @@ export function EventsView({ events, eventIdeas, eventRecruitments, profile, isP
                             <h2 className="font-display font-extrabold text-xl">My Pitches ({myIdeas.length})</h2>
                             <div className="space-y-3">
                                 {myIdeas.map((idea) => (
-                                    <div key={idea.id} className="p-4 rounded-2xl border flex items-start justify-between gap-3" style={{ background: 'var(--surface-solid)', borderColor: 'var(--line)' }}>
-                                        <div>
-                                            <div className="font-extrabold text-sm">{idea.title}</div>
-                                            <div className="font-mono text-xs mt-0.5" style={{ color: 'var(--faint)' }}>{formatReadableDate(idea.date, lang)}</div>
-                                            <p className="text-xs mt-1.5" style={{ color: 'var(--muted)' }}>{idea.description}</p>
+                                    editingIdeaId === idea.id ? (
+                                        <div key={idea.id} className="p-4 rounded-2xl v3-card-soft border-2 space-y-2.5" style={{ borderColor: 'var(--orange)' }}>
+                                            <input type="text" value={editIdeaForm.title} onChange={(e) => setEditIdeaForm({ ...editIdeaForm, title: e.target.value })} className="v3-input text-xs" placeholder="Event Title" />
+                                            <input type="date" value={editIdeaForm.date} onChange={(e) => setEditIdeaForm({ ...editIdeaForm, date: e.target.value })} className="v3-input font-mono text-xs" />
+                                            <textarea value={editIdeaForm.description} onChange={(e) => setEditIdeaForm({ ...editIdeaForm, description: e.target.value })} className="v3-input h-20 text-xs" />
+                                            <div className="flex gap-2">
+                                                <button type="button" onClick={() => handleSaveIdeaEdit(idea.id)} className="v3-btn v3-btn-good text-xs py-1.5 px-3">Save</button>
+                                                <button type="button" onClick={() => setEditingIdeaId(null)} className="v3-btn text-xs py-1.5 px-3">Cancel</button>
+                                            </div>
                                         </div>
-                                        <span className="v3-pill shrink-0" style={{ background: idea.status === 'Approved' ? 'var(--good-soft)' : idea.status === 'Rejected' ? 'var(--bad-soft)' : 'var(--orange-soft)', color: idea.status === 'Approved' ? 'var(--good)' : idea.status === 'Rejected' ? 'var(--bad)' : 'var(--orange)' }}>
-                                            {idea.status}
-                                        </span>
-                                    </div>
+                                    ) : (
+                                        <div key={idea.id} className="p-4 rounded-2xl border flex items-start justify-between gap-3" style={{ background: 'var(--surface-solid)', borderColor: 'var(--line)' }}>
+                                            <div className="min-w-0">
+                                                <div className="font-extrabold text-sm">{idea.title}</div>
+                                                <div className="font-mono text-xs mt-0.5" style={{ color: 'var(--faint)' }}>{formatReadableDate(idea.date, lang)}</div>
+                                                <p className="text-xs mt-1.5" style={{ color: 'var(--muted)' }}>{idea.description}</p>
+                                            </div>
+                                            <div className="flex items-center gap-1.5 shrink-0">
+                                                <span className="v3-pill" style={{ background: idea.status === 'Approved' ? 'var(--good-soft)' : idea.status === 'Rejected' ? 'var(--bad-soft)' : 'var(--orange-soft)', color: idea.status === 'Approved' ? 'var(--good)' : idea.status === 'Rejected' ? 'var(--bad)' : 'var(--orange)' }}>
+                                                    {idea.status}
+                                                </span>
+                                                {idea.status === 'Pending' && (
+                                                    <>
+                                                        <button type="button" onClick={() => { setEditingIdeaId(idea.id); setEditIdeaForm({ title: idea.title, date: idea.date, description: idea.description }); }} className="p-1.5 rounded-full hover:bg-black/5" title="Edit pitch"><Edit3 size={13} /></button>
+                                                        <button type="button" onClick={() => handleDeleteIdea(idea.id)} className="p-1.5 rounded-full hover:bg-black/5" style={{ color: 'var(--bad)' }} title="Delete pitch"><Trash2 size={13} /></button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )
                                 ))}
                                 {myIdeas.length === 0 && <div className="v3-card-soft p-6 text-center text-xs font-semibold" style={{ color: 'var(--muted)' }}>No pitches yet.</div>}
                             </div>
@@ -366,17 +443,30 @@ export function EventsView({ events, eventIdeas, eventRecruitments, profile, isP
                         <h2 className="font-display font-extrabold text-2xl">{t('reviewPitches')}</h2>
                         <div className="space-y-4">
                             {pendingIdeas.map((idea) => (
-                                <div key={idea.id} className="rounded-2xl p-5 border flex flex-col md:flex-row justify-between items-start md:items-center gap-4" style={{ background: 'var(--surface-solid)', borderColor: 'var(--line)' }}>
-                                    <div>
-                                        <h3 className="font-display font-extrabold text-lg">{idea.title}</h3>
-                                        <p className="text-xs font-bold" style={{ color: 'var(--muted)' }}>{idea.authorName} · {formatReadableDate(idea.date, lang)}</p>
-                                        <p className="text-sm font-medium pt-1">{idea.description}</p>
+                                editingIdeaId === idea.id ? (
+                                    <div key={idea.id} className="rounded-2xl p-5 v3-card-soft border-2 space-y-3" style={{ borderColor: 'var(--orange)' }}>
+                                        <input type="text" value={editIdeaForm.title} onChange={(e) => setEditIdeaForm({ ...editIdeaForm, title: e.target.value })} className="v3-input" />
+                                        <input type="date" value={editIdeaForm.date} onChange={(e) => setEditIdeaForm({ ...editIdeaForm, date: e.target.value })} className="v3-input font-mono" />
+                                        <textarea value={editIdeaForm.description} onChange={(e) => setEditIdeaForm({ ...editIdeaForm, description: e.target.value })} className="v3-input h-20" />
+                                        <div className="flex gap-2">
+                                            <button type="button" onClick={() => handleSaveIdeaEdit(idea.id)} className="v3-btn v3-btn-good text-xs">Save</button>
+                                            <button type="button" onClick={() => setEditingIdeaId(null)} className="v3-btn text-xs">Cancel</button>
+                                        </div>
                                     </div>
-                                    <div className="flex gap-2 shrink-0 w-full md:w-auto">
-                                        <button onClick={() => handleApproveIdea(idea)} className="v3-btn v3-btn-good flex-1 md:flex-none text-xs">{t('approve')} (+1h)</button>
-                                        <button onClick={() => handleRejectIdea(idea.id)} className="v3-btn v3-btn-bad flex-1 md:flex-none text-xs">Reject</button>
+                                ) : (
+                                    <div key={idea.id} className="rounded-2xl p-5 border flex flex-col md:flex-row justify-between items-start md:items-center gap-4" style={{ background: 'var(--surface-solid)', borderColor: 'var(--line)' }}>
+                                        <div>
+                                            <h3 className="font-display font-extrabold text-lg">{idea.title}</h3>
+                                            <p className="text-xs font-bold" style={{ color: 'var(--muted)' }}>{idea.authorName} · {formatReadableDate(idea.date, lang)}</p>
+                                            <p className="text-sm font-medium pt-1">{idea.description}</p>
+                                        </div>
+                                        <div className="flex gap-2 shrink-0 w-full md:w-auto">
+                                            <button type="button" onClick={() => { setEditingIdeaId(idea.id); setEditIdeaForm({ title: idea.title, date: idea.date, description: idea.description }); }} className="v3-btn p-2.5" title="Edit pitch"><Edit3 size={14} /></button>
+                                            <button onClick={() => handleApproveIdea(idea)} className="v3-btn v3-btn-good flex-1 md:flex-none text-xs">{t('approve')} (+1h)</button>
+                                            <button onClick={() => handleRejectIdea(idea.id)} className="v3-btn v3-btn-bad flex-1 md:flex-none text-xs">Reject</button>
+                                        </div>
                                     </div>
-                                </div>
+                                )
                             ))}
                             {pendingIdeas.length === 0 && <div className="v3-card-soft p-8 text-center text-sm font-semibold" style={{ color: 'var(--muted)' }}>No pending pitches.</div>}
                         </div>
