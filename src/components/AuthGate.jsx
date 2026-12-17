@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldAlert, LogOut, Mail, CheckCircle } from 'lucide-react';
 import { auth, db, friendlyAuthError } from '../firebase.js';
-import { ROLES, SECTORS, SECTOR_META, SCHOOL_EMAIL_DOMAIN, formatSchoolEmail, isValidLatinFullName, normalizeSocialUrl } from '../constants.js';
+import { ROLES, SECTORS, SCHOOL_EMAIL_DOMAIN, formatSchoolEmail, isValidLatinFullName, normalizeSocialUrl } from '../constants.js';
 import { LiquidTabs, SunMoonToggle, SiteFooter, PeelPasswordInput } from './LiquidUI.jsx';
 
 export function VerifyEmailGate({ user, lang, t, onVerified, onLogout }) {
@@ -506,10 +506,19 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                 </div>
             </header>
 
-            <main className="flex-1 max-w-[1220px] w-full mx-auto px-5 py-10 md:py-16">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-                    <div className="lg:col-span-7 space-y-8">
-                        <div>
+            <main className="flex-1 max-w-[1220px] w-full mx-auto px-5 py-8 md:py-12 flex items-center">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center w-full">
+                    <div className="lg:col-span-7 flex flex-col justify-center relative pointer-events-none py-4 lg:py-8">
+                        <div className="relative text-center lg:text-left px-2 sm:px-4 py-4">
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -inset-x-6 -inset-y-5 -z-10"
+                                style={{
+                                    background: darkMode
+                                        ? 'radial-gradient(ellipse at 42% 52%, rgba(6, 10, 24, 0.78) 0%, rgba(6, 10, 24, 0.45) 54%, transparent 78%)'
+                                        : 'radial-gradient(ellipse at 42% 52%, rgba(238, 242, 248, 0.85) 0%, rgba(238, 242, 248, 0.50) 54%, transparent 78%)'
+                                }}
+                            />
                             <span
                                 className="v3-pill mb-4 font-display uppercase tracking-widest text-[11px]"
                                 style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}
@@ -521,30 +530,9 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                                 <span style={{ color: 'var(--brand)' }}>{t('heroHeadline2')}</span>{' '}
                                 <span style={{ color: 'var(--orange)' }}>{t('heroHeadline3')}</span>
                             </h1>
-                            <p className="mt-5 text-base sm:text-lg max-w-xl leading-relaxed font-medium" style={{ color: 'var(--muted)' }}>
+                            <p className="mt-5 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium" style={{ color: 'var(--muted)' }}>
                                 {t('heroLede')}
                             </p>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                            {showcaseSectors.map((sec, idx) => {
-                                const meta = SECTOR_META[sec];
-                                return (
-                                    <div
-                                        key={sec}
-                                        className="rounded-[22px] p-5 transition-transform hover:-translate-y-0.5 shadow-md"
-                                        style={{ background: meta.color, color: meta.textOnSolid }}
-                                    >
-                                        <div className="font-mono text-xs font-bold opacity-80 mb-1">0{idx + 1}</div>
-                                        <div className="font-display font-extrabold text-sm sm:text-base leading-snug mb-1.5">
-                                            {tSector(sec)}
-                                        </div>
-                                        <p className="text-xs leading-relaxed opacity-90 font-medium">
-                                            {lang === 'mn' ? meta.descMn : meta.descEn}
-                                        </p>
-                                    </div>
-                                );
-                            })}
                         </div>
                     </div>
 

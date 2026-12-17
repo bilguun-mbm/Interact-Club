@@ -20,7 +20,7 @@ const result = await esbuild.build({
     minify: true,
     target: ['es2020'],
     jsx: 'transform',
-    external: ['react', 'react-dom/client', 'lucide-react'],
+    external: ['react', 'react-dom/client', 'lucide-react', 'three', 'three/*'],
     logLevel: 'info'
 });
 
