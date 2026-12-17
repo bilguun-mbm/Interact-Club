@@ -70,8 +70,8 @@ html.dark {
 html.holiday {
     --bg: #E8F2EC;
     --bg-2: #D8EAE0;
-    --surface: rgba(255, 255, 255, 0.80);
-    --surface2: rgba(226, 242, 232, 0.86);
+    --surface: rgba(255, 255, 255, 0.90);
+    --surface2: rgba(226, 242, 232, 0.92);
     --navy: #0F3D24;
     --navy-2: #165B33;
     --brand: #15803D;
@@ -84,9 +84,9 @@ html.holiday {
 html.dark.holiday {
     --bg: #05110B;
     --bg-2: #081C12;
-    --surface: rgba(9, 28, 18, 0.80);
+    --surface: rgba(9, 28, 18, 0.90);
     --surface-solid: #0B2216;
-    --surface2: rgba(16, 48, 31, 0.80);
+    --surface2: rgba(16, 48, 31, 0.90);
     --line: rgba(134, 239, 172, 0.16);
     --line-2: rgba(134, 239, 172, 0.28);
     --navy: #092617;
@@ -161,12 +161,10 @@ html, body {
 
 .v3-card {
     background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     border-radius: var(--r);
     border: 1px solid var(--line);
     box-shadow: 0 10px 34px rgba(16, 26, 62, 0.08);
-    transition: background-color 0.36s ease, border-color 0.36s ease, box-shadow 0.36s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), padding 0.32s ease;
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 html.dark .v3-card {
     box-shadow: 0 12px 38px rgba(0, 0, 0, 0.35);

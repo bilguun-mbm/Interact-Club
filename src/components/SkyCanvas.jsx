@@ -265,7 +265,7 @@ export function InteractiveSkyCanvas({ darkMode }) {
             return;
         }
 
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+        const dpr = 1;
         renderer.setPixelRatio(dpr);
         renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
         renderer.setClearColor(0x000000, 0);
@@ -274,7 +274,7 @@ export function InteractiveSkyCanvas({ darkMode }) {
         let H = Math.max(window.innerHeight, 1);
         renderer.setSize(W, H, false);
 
-        const RT_SCALE = 0.42;
+        const RT_SCALE = 0.35;
         const sceneRT = new THREE.WebGLRenderTarget(
             Math.max(2, Math.floor(W * dpr * RT_SCALE)),
             Math.max(2, Math.floor(H * dpr * RT_SCALE)),
@@ -468,7 +468,7 @@ export function InteractiveSkyCanvas({ darkMode }) {
 
             if (!prefersReduced) {
                 const activeMotion = pointerActive || Math.abs(hoverStrength) > 0.01;
-                const minInterval = activeMotion ? 16 : 33;
+                const minInterval = activeMotion ? 22 : 42;
                 if (lastFrameMs && (now - lastFrameMs) < minInterval) {
                     rafId = requestAnimationFrame(animate);
                     return;
@@ -595,7 +595,7 @@ export function InteractiveSkyCanvas({ darkMode }) {
             if (disposed) return;
             W = Math.max(window.innerWidth, 1);
             H = Math.max(window.innerHeight, 1);
-            const curDpr = Math.min(window.devicePixelRatio || 1, 1.25);
+            const curDpr = 1;
             renderer.setPixelRatio(curDpr);
             renderer.setSize(W, H, false);
             const pw = Math.max(2, Math.floor(W * curDpr));
@@ -711,17 +711,17 @@ export function InteractiveSkyCanvas({ darkMode }) {
         };
         resize();
 
-        const flakes = Array.from({ length: 65 }, () => ({
+        const flakes = Array.from({ length: 42 }, () => ({
             x: Math.random() * W,
             y: Math.random() * H,
-            r: 1.4 + Math.random() * 2.6,
-            vy: 22 + Math.random() * 34,
+            r: 1.5 + Math.random() * 2.4,
+            vy: 22 + Math.random() * 32,
             vx: -8 + Math.random() * 16,
             phase: Math.random() * Math.PI * 2,
-            alpha: 0.38 + Math.random() * 0.48
+            alpha: 0.40 + Math.random() * 0.45
         }));
 
-        const sparkles = Array.from({ length: 18 }, (_, i) => ({
+        const sparkles = Array.from({ length: 10 }, (_, i) => ({
             x: Math.random() * W,
             y: Math.random() * H,
             size: 3 + Math.random() * 4,
@@ -735,7 +735,7 @@ export function InteractiveSkyCanvas({ darkMode }) {
                 rafId = 0;
                 return;
             }
-            if (!prefersReduced && lastMs && (now - lastMs) < 33) {
+            if (!prefersReduced && lastMs && (now - lastMs) < 42) {
                 rafId = requestAnimationFrame(draw);
                 return;
             }
