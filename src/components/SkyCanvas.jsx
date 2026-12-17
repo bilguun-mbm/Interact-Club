@@ -323,6 +323,42 @@ export function InteractiveSkyCanvas({ darkMode }) {
 
         const loadedDisposables = [];
         let globeRingMesh = null;
+        let santaHatGroup = null;
+
+        if (isHolidaySeason()) {
+            santaHatGroup = new THREE.Group();
+
+            const furMat = new THREE.MeshStandardMaterial({
+                color: 0xeef6ff,
+                roughness: 0.85,
+                metalness: 0.05
+            });
+            const hatRedMat = new THREE.MeshStandardMaterial({
+                color: 0xff2a2a,
+                roughness: 0.55,
+                metalness: 0.08
+            });
+
+            const brimGeo = new THREE.TorusGeometry(0.22, 0.052, 12, 26);
+            const brimMesh = new THREE.Mesh(brimGeo, furMat);
+            brimMesh.rotation.x = Math.PI * 0.5;
+            santaHatGroup.add(brimMesh);
+
+            const coneGeo = new THREE.ConeGeometry(0.21, 0.42, 22);
+            const coneMesh = new THREE.Mesh(coneGeo, hatRedMat);
+            coneMesh.position.set(0.05, 0.19, 0);
+            coneMesh.rotation.z = -0.26;
+            santaHatGroup.add(coneMesh);
+
+            const pomGeo = new THREE.SphereGeometry(0.064, 14, 12);
+            const pomMesh = new THREE.Mesh(pomGeo, furMat);
+            pomMesh.position.set(0.11, 0.40, 0);
+            santaHatGroup.add(pomMesh);
+
+            santaHatGroup.rotation.z = -0.10;
+            sculptureInner.add(santaHatGroup);
+            loadedDisposables.push(furMat, hatRedMat, brimGeo, coneGeo, pomGeo);
+        }
 
         let prevTime = performance.now();
         let currentTiltX = 0.08;
@@ -346,6 +382,9 @@ export function InteractiveSkyCanvas({ darkMode }) {
                 new THREE.Box3().setFromObject(globeRingMesh).getCenter(ringCenter);
             }
             earthMesh.position.copy(ringCenter);
+            if (santaHatGroup) {
+                santaHatGroup.position.set(ringCenter.x, ringCenter.y + 0.30, ringCenter.z);
+            }
             offScene.updateMatrixWorld(true);
 
             const box = new THREE.Box3().setFromObject(sculptureInner);

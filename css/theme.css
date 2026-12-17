@@ -104,8 +104,17 @@ html.holiday .v3-input:focus {
     box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22);
 }
 html.holiday .v3-btn-orange {
-    background: linear-gradient(135deg, #EF4444 0%, #DC2626 55%, #B91C1C 100%);
-    box-shadow: 0 8px 22px rgba(220, 38, 38, 0.34);
+    background: repeating-linear-gradient(
+        -45deg,
+        #DC2626 0px,
+        #DC2626 11px,
+        #FFFFFF 11px,
+        #FFFFFF 22px
+    );
+    color: #FFFFFF;
+    border: 2px solid rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 3px rgba(69, 10, 10, 0.98), 0 0 8px rgba(69, 10, 10, 0.9);
+    box-shadow: 0 8px 22px rgba(220, 38, 38, 0.36);
 }
 
 * { box-sizing: border-box; }
