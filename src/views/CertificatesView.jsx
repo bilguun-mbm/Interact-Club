@@ -442,32 +442,25 @@ export function CertificatesView({ profiles, hours, profile, isPresident, isHead
                         )}
                     </div>
 
-                    <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto v3-scroll">
-                        {filteredMembers.map((m) => {
-                            const mId = m.userId || m.id;
-                            const isSel = selectedMember && (selectedMember.userId || selectedMember.id) === mId;
-                            const hrs = hours.filter((h) => h.userId === mId && h.status === 'Approved').reduce((a, b) => a + Number(b.amount || 0), 0);
-                            return (
-                                <button
-                                    key={mId}
-                                    onClick={() => setSelectedMemberId(mId)}
-                                    className="px-3.5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 cursor-pointer"
-                                    style={{
-                                        background: isSel ? 'var(--navy)' : 'var(--surface2)',
-                                        color: isSel ? '#FFFFFF' : 'var(--ink)'
-                                    }}
-                                >
-                                    <span>{m.name}</span>
-                                    <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full" style={{ background: isSel ? '#F97316' : 'var(--surface-solid)', color: isSel ? '#FFFFFF' : 'var(--muted)' }}>
-                                        {hrs}h
-                                    </span>
-                                </button>
-                            );
-                        })}
-                        {filteredMembers.length === 0 && (
-                            <p className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>{t('certNoEligible')}</p>
-                        )}
-                    </div>
+                    {filteredMembers.length > 0 ? (
+                        <select
+                            value={selectedMember ? (selectedMember.userId || selectedMember.id) : ''}
+                            onChange={(e) => setSelectedMemberId(e.target.value)}
+                            className="v3-input py-2 text-xs font-bold cursor-pointer"
+                        >
+                            {filteredMembers.map((m) => {
+                                const mId = m.userId || m.id;
+                                const hrs = hours.filter((h) => h.userId === mId && h.status === 'Approved').reduce((a, b) => a + Number(b.amount || 0), 0);
+                                return (
+                                    <option key={mId} value={mId}>
+                                        {m.name} ({hrs}h)
+                                    </option>
+                                );
+                            })}
+                        </select>
+                    ) : (
+                        <p className="text-xs font-semibold" style={{ color: 'var(--muted)' }}>{t('certNoEligible')}</p>
+                    )}
                 </section>
             )}
 

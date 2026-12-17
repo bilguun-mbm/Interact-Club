@@ -1,14 +1,26 @@
-import React, { useState, useMemo } from 'react';
-import { Search, Download, Trash2, XCircle, Mail, Phone, Instagram } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Search, Download, Trash2, XCircle, Mail, Phone, Instagram, Edit3, Clock, Plus } from 'lucide-react';
+import { db } from '../firebase.js';
 import { ROLES, SECTORS, SECTOR_META, isRevoked, getMemberAccent, normalizeSocialUrl } from '../constants.js';
 import { LiquidTabs } from '../components/LiquidUI.jsx';
+import { CertificatesView } from './CertificatesView.jsx';
 
-export function MembersDirectoryView({ profiles, hours, attendanceStats, onOpenMemberProfile, isPresident, onDeleteMember, lang, t, tRole, tSector }) {
+export function MembersDirectoryView({
+    profiles, hours, attendanceStats, profile, isPresident, isHead,
+    certSigners, onSaveSigners, onOpenMemberProfile, onDeleteMember,
+    notify, lang, t, tRole, tSector, tTier
+}) {
+    const [memberTab, setMemberTab] = useState('directory');
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedSector, setSelectedSector] = useState('All');
     const [selectedClass, setSelectedClass] = useState('All');
     const [sortBy, setSortBy] = useState('hours_desc');
     const [viewMode, setViewMode] = useState(isPresident ? 'spreadsheet' : 'cards');
+
+    const memberTabOptions = [
+        { value: 'directory', label: t('navMembers') },
+        { value: 'certificates', label: t('navCerts') }
+    ];
 
     const isMn = lang === 'mn';
     const activeMembers = useMemo(() => profiles.filter((p) => !isRevoked(p)), [profiles]);
@@ -110,14 +122,36 @@ export function MembersDirectoryView({ profiles, hours, attendanceStats, onOpenM
                     <h1 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight mt-0.5">{t('clubMembers')}</h1>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-                    {isPresident && (
+                    <LiquidTabs options={memberTabOptions} value={memberTab} onChange={setMemberTab} size="sm" variant="orange" />
+                    {memberTab === 'directory' && isPresident && (
                         <LiquidTabs options={viewModeOptions} value={viewMode} onChange={setViewMode} size="sm" variant="navy" />
                     )}
-                    <span className="v3-pill" style={{ background: 'var(--navy)', color: '#FF8A2B' }}>
-                        {enrichedMembers.length} {t('activeMembers')}
-                    </span>
+                    {memberTab === 'directory' && (
+                        <span className="v3-pill" style={{ background: 'var(--navy)', color: '#FF8A2B' }}>
+                            {enrichedMembers.length} {t('activeMembers')}
+                        </span>
+                    )}
                 </div>
             </div>
+
+            {memberTab === 'certificates' ? (
+                <CertificatesView
+                    profiles={profiles}
+                    hours={hours}
+                    profile={profile}
+                    isPresident={isPresident}
+                    isHead={isHead}
+                    certSigners={certSigners}
+                    onSaveSigners={onSaveSigners}
+                    notify={notify}
+                    lang={lang}
+                    t={t}
+                    tRole={tRole}
+                    tSector={tSector}
+                    tTier={tTier}
+                />
+            ) : (
+            <>
 
             <section className="v3-card p-5 space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
@@ -352,17 +386,119 @@ export function MembersDirectoryView({ profiles, hours, attendanceStats, onOpenM
                     {enrichedMembers.length === 0 && <div className="sm:col-span-2 lg:col-span-3 v3-card-soft p-10 text-center text-sm font-semibold" style={{ color: 'var(--muted)' }}>No members match.</div>}
                 </div>
             )}
+            </>
+            )}
         </div>
     );
 }
 
-export function MemberProfileModal({ profile, hours, attendanceStat, onClose, isPresident, onDeleteMember, t, tRole, tSector }) {
-    const userApprovedList = hours.filter((h) => h.userId === profile.userId && h.status === 'Approved');
+export function MemberProfileModal({ profile, hours, attendanceStat, onClose, isPresident, currentUser, onDeleteMember, notify, lang, t, tRole, tSector }) {
+    const uid = profile.userId || profile.id;
+    const memberHoursList = useMemo(() => (
+        hours.filter((h) => h.userId === uid).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+    ), [hours, uid]);
+    const userApprovedList = memberHoursList.filter((h) => h.status === 'Approved');
     const userApprovedHours = userApprovedList.reduce((acc, h) => acc + Number(h.amount || 0), 0);
     const secMeta = SECTOR_META[profile.sector] || SECTOR_META.Global;
     const accent = getMemberAccent(profile);
     const absCount = attendanceStat?.absent || 0;
     const socialHref = profile.instagram ? normalizeSocialUrl(profile.instagram) : '';
+    const isMn = lang === 'mn';
+
+    const [editingProfile, setEditingProfile] = useState(false);
+    const [savingProfile, setSavingProfile] = useState(false);
+    const [form, setForm] = useState({
+        name: profile.name || '',
+        nickname: profile.nickname || '',
+        role: profile.role || ROLES.MEMBER,
+        sector: profile.sector || SECTORS[0],
+        schoolClass: profile.schoolClass || '',
+        phone: profile.phone || '',
+        instagram: profile.instagram || '',
+        hobbies: profile.hobbies || '',
+        skills: profile.skills || '',
+        bio: profile.bio || ''
+    });
+
+    useEffect(() => {
+        setForm({
+            name: profile.name || '',
+            nickname: profile.nickname || '',
+            role: profile.role || ROLES.MEMBER,
+            sector: profile.sector || SECTORS[0],
+            schoolClass: profile.schoolClass || '',
+            phone: profile.phone || '',
+            instagram: profile.instagram || '',
+            hobbies: profile.hobbies || '',
+            skills: profile.skills || '',
+            bio: profile.bio || ''
+        });
+    }, [profile]);
+
+    const [giveAmount, setGiveAmount] = useState('');
+    const [giveDesc, setGiveDesc] = useState('');
+    const [editingHourId, setEditingHourId] = useState(null);
+    const [editHourForm, setEditHourForm] = useState({ amount: '', description: '', status: 'Approved' });
+
+    const handleSaveProfile = async (e) => {
+        e.preventDefault();
+        if (!form.name.trim()) return;
+        setSavingProfile(true);
+        try {
+            await db.collection('profiles').doc(profile.id || profile.userId).update({
+                name: form.name.trim(),
+                nickname: form.nickname.trim(),
+                role: form.role,
+                sector: form.sector,
+                schoolClass: form.schoolClass.trim(),
+                phone: form.phone.trim(),
+                instagram: form.instagram.trim(),
+                hobbies: form.hobbies.trim(),
+                skills: form.skills.trim(),
+                bio: form.bio.trim()
+            });
+            setEditingProfile(false);
+            if (notify) notify(isMn ? 'Гишүүний мэдээлэл шинэчлэгдлээ.' : 'Member profile updated.');
+        } finally {
+            setSavingProfile(false);
+        }
+    };
+
+    const handleGiveHours = async (e) => {
+        e.preventDefault();
+        const amt = Number(giveAmount);
+        if (!amt || Number.isNaN(amt)) return;
+        const desc = giveDesc.trim() || `Granted by ${currentUser?.name || 'President'}`;
+        await db.collection('hours').add({
+            userId: uid,
+            userName: profile.name || 'Member',
+            amount: amt,
+            description: desc,
+            status: 'Approved',
+            timestamp: Date.now()
+        });
+        setGiveAmount('');
+        setGiveDesc('');
+        if (notify) notify(isMn ? 'Цаг амжилттай нэмэгдлээ.' : 'Hours added.');
+    };
+
+    const handleSaveHourEdit = async (hourId) => {
+        const amt = Number(editHourForm.amount);
+        if (!amt || Number.isNaN(amt) || !editHourForm.description.trim()) return;
+        await db.collection('hours').doc(hourId).update({
+            amount: amt,
+            description: editHourForm.description.trim(),
+            status: editHourForm.status
+        });
+        setEditingHourId(null);
+        if (notify) notify(isMn ? 'Цагийн бүртгэл засагдлаа.' : 'Hour entry updated.');
+    };
+
+    const handleDeleteHour = async (hourId) => {
+        if (!window.confirm(isMn ? 'Энэ цагийн бүртгэлийг устгах уу?' : 'Delete this hour entry?')) return;
+        await db.collection('hours').doc(hourId).delete();
+        if (notify) notify(isMn ? 'Цагийн бүртгэл устгагдлаа.' : 'Hour entry deleted.');
+    };
 
     return (
         <div className="fixed inset-0 bg-[#050917]/70 backdrop-blur-sm flex items-end sm:items-center justify-center z-[100] p-0 sm:p-4" onClick={onClose}>
@@ -373,6 +509,16 @@ export function MemberProfileModal({ profile, hours, attendanceStat, onClose, is
                         <h2 className="font-display font-extrabold text-xl sm:text-2xl truncate mt-0.5">{profile.name}</h2>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
+                        {isPresident && (
+                            <button
+                                type="button"
+                                onClick={() => setEditingProfile((v) => !v)}
+                                className="v3-btn text-xs py-2 px-3.5"
+                                style={{ background: editingProfile ? 'var(--orange)' : 'rgba(255,255,255,0.16)', color: '#FFFFFF' }}
+                            >
+                                <Edit3 size={14} /> {editingProfile ? (isMn ? 'Болих' : 'Cancel') : (isMn ? 'Засах' : 'Edit Profile')}
+                            </button>
+                        )}
                         {isPresident && profile.role !== ROLES.PRESIDENT && (
                             <button onClick={() => onDeleteMember(profile)} className="v3-btn v3-btn-crimson text-xs py-2 px-3.5"><Trash2 size={14} /> Purge</button>
                         )}
@@ -380,6 +526,64 @@ export function MemberProfileModal({ profile, hours, attendanceStat, onClose, is
                     </div>
                 </div>
                 <div className="p-6 overflow-y-auto v3-scroll space-y-5">
+                    {isPresident && editingProfile && (
+                        <form onSubmit={handleSaveProfile} className="p-5 rounded-[22px] v3-card-soft border-2 space-y-3" style={{ borderColor: 'var(--orange)' }}>
+                            <div className="font-display font-extrabold text-sm flex items-center gap-2" style={{ color: 'var(--orange)' }}>
+                                <Edit3 size={15} /> {isMn ? 'Профайл засах (Зураг, өнгө, нууц үгээс бусад)' : 'Edit Member Profile (excluding photo, theme color & password)'}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--muted)' }}>Name</label>
+                                    <input type="text" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="v3-input py-2 text-xs" />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--muted)' }}>Nickname</label>
+                                    <input type="text" value={form.nickname} onChange={(e) => setForm({ ...form, nickname: e.target.value })} className="v3-input py-2 text-xs" />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--muted)' }}>Role</label>
+                                    <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="v3-input py-2 text-xs">
+                                        {Object.values(ROLES).map((r) => <option key={r} value={r}>{tRole(r)}</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--muted)' }}>Sector</label>
+                                    <select value={form.sector} onChange={(e) => setForm({ ...form, sector: e.target.value })} className="v3-input py-2 text-xs">
+                                        <option value="Global">Global</option>
+                                        {SECTORS.map((s) => <option key={s} value={s}>{tSector(s)}</option>)}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--muted)' }}>Class</label>
+                                    <input type="text" value={form.schoolClass} onChange={(e) => setForm({ ...form, schoolClass: e.target.value })} className="v3-input py-2 text-xs" />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--muted)' }}>Phone</label>
+                                    <input type="text" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="v3-input py-2 text-xs" />
+                                </div>
+                                <div className="sm:col-span-2">
+                                    <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--muted)' }}>Instagram / Facebook</label>
+                                    <input type="text" value={form.instagram} onChange={(e) => setForm({ ...form, instagram: e.target.value })} className="v3-input py-2 text-xs" />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--muted)' }}>Hobbies</label>
+                                    <textarea value={form.hobbies} onChange={(e) => setForm({ ...form, hobbies: e.target.value })} className="v3-input py-2 text-xs h-16" />
+                                </div>
+                                <div>
+                                    <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--muted)' }}>Skills</label>
+                                    <textarea value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} className="v3-input py-2 text-xs h-16" />
+                                </div>
+                                <div className="sm:col-span-2">
+                                    <label className="block text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: 'var(--muted)' }}>Bio</label>
+                                    <textarea value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} className="v3-input py-2 text-xs h-16" />
+                                </div>
+                            </div>
+                            <div className="flex justify-end gap-2 pt-1">
+                                <button type="button" onClick={() => setEditingProfile(false)} className="v3-btn text-xs py-2 px-4">{isMn ? 'Болих' : 'Cancel'}</button>
+                                <button type="submit" disabled={savingProfile} className="v3-btn v3-btn-orange text-xs py-2 px-5">{savingProfile ? '...' : (isMn ? 'Хадгалах' : 'Save Changes')}</button>
+                            </div>
+                        </form>
+                    )}
                     <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 p-5 rounded-[22px] v3-card-soft">
                         <div className="w-24 h-24 rounded-3xl flex items-center justify-center font-display font-black text-3xl text-white overflow-hidden shrink-0 shadow-lg" style={{ background: accent }}>
                             {profile.avatar ? <img src={profile.avatar} alt={profile.name} className="w-full h-full object-cover" /> : (profile.nickname || profile.name || '?').charAt(0).toUpperCase()}
@@ -447,6 +651,61 @@ export function MemberProfileModal({ profile, hours, attendanceStat, onClose, is
                             <p className="text-xs font-medium whitespace-pre-wrap" style={{ color: 'var(--muted)' }}>{profile.skills || '—'}</p>
                         </div>
                     </div>
+
+                    {isPresident && (
+                        <div className="p-5 rounded-[22px] v3-card-soft space-y-3 border" style={{ borderColor: 'var(--line)' }}>
+                            <div className="flex items-center justify-between gap-2">
+                                <h4 className="font-display font-extrabold text-sm flex items-center gap-2">
+                                    <Clock size={16} style={{ color: 'var(--orange)' }} /> {isMn ? 'Цаг олгох ба засах' : 'Give & Edit Volunteer Hours'}
+                                </h4>
+                                <span className="font-mono text-xs font-bold" style={{ color: 'var(--muted)' }}>{userApprovedHours}h total</span>
+                            </div>
+                            <form onSubmit={handleGiveHours} className="flex flex-col sm:flex-row gap-2">
+                                <input type="number" step="0.5" required value={giveAmount} onChange={(e) => setGiveAmount(e.target.value)} placeholder="+/- Hrs" className="v3-input py-2 text-xs font-mono sm:w-24" />
+                                <input type="text" value={giveDesc} onChange={(e) => setGiveDesc(e.target.value)} placeholder={isMn ? 'Тайлбар (заавал биш)...' : 'Reason / description...'} className="v3-input py-2 text-xs flex-1" />
+                                <button type="submit" className="v3-btn v3-btn-orange text-xs py-2 px-4 shrink-0">
+                                    <Plus size={14} /> {isMn ? 'Олгох' : 'Give Hours'}
+                                </button>
+                            </form>
+                            {memberHoursList.length > 0 && (
+                                <div className="space-y-1.5 max-h-48 overflow-y-auto v3-scroll pr-1">
+                                    {memberHoursList.map((h) => (
+                                        editingHourId === h.id ? (
+                                            <div key={h.id} className="p-3 rounded-xl border-2 space-y-2" style={{ background: 'var(--surface-solid)', borderColor: 'var(--orange)' }}>
+                                                <div className="flex flex-col sm:flex-row gap-2">
+                                                    <input type="number" step="0.5" value={editHourForm.amount} onChange={(e) => setEditHourForm({ ...editHourForm, amount: e.target.value })} className="v3-input py-1.5 text-xs font-mono sm:w-20" />
+                                                    <input type="text" value={editHourForm.description} onChange={(e) => setEditHourForm({ ...editHourForm, description: e.target.value })} className="v3-input py-1.5 text-xs flex-1" />
+                                                    <select value={editHourForm.status} onChange={(e) => setEditHourForm({ ...editHourForm, status: e.target.value })} className="v3-input py-1.5 text-xs sm:w-28">
+                                                        <option value="Approved">Approved</option>
+                                                        <option value="Pending">Pending</option>
+                                                        <option value="Rejected">Rejected</option>
+                                                    </select>
+                                                </div>
+                                                <div className="flex gap-2 justify-end">
+                                                    <button type="button" onClick={() => setEditingHourId(null)} className="v3-btn text-xs py-1 px-3">Cancel</button>
+                                                    <button type="button" onClick={() => handleSaveHourEdit(h.id)} className="v3-btn v3-btn-good text-xs py-1 px-3">Save</button>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div key={h.id} className="flex items-center justify-between gap-2 p-2.5 rounded-xl border text-xs" style={{ background: 'var(--surface-solid)', borderColor: 'var(--line)' }}>
+                                                <div className="min-w-0">
+                                                    <span className="font-mono font-bold mr-2" style={{ color: h.status === 'Approved' ? 'var(--good)' : h.status === 'Rejected' ? 'var(--crimson)' : 'var(--orange)' }}>
+                                                        {Number(h.amount) > 0 ? `+${h.amount}` : h.amount}h
+                                                    </span>
+                                                    <span className="font-medium truncate">{h.description}</span>
+                                                    <span className="ml-2 text-[10px] font-bold uppercase opacity-70">({h.status})</span>
+                                                </div>
+                                                <div className="flex items-center gap-1 shrink-0">
+                                                    <button type="button" onClick={() => { setEditingHourId(h.id); setEditHourForm({ amount: h.amount, description: h.description, status: h.status }); }} className="v3-btn p-1.5 text-xs"><Edit3 size={12} /></button>
+                                                    <button type="button" onClick={() => handleDeleteHour(h.id)} className="v3-btn p-1.5 text-xs" style={{ color: 'var(--bad)' }}><Trash2 size={12} /></button>
+                                                </div>
+                                            </div>
+                                        )
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

@@ -98,7 +98,7 @@ export function SupportView({ profile, profiles, isPresident, onGoAdminReports, 
 
 
 export function AdminView({
-    profiles, meetings, excuses, attendanceStats, redZoneMembers,
+    profiles, hours = [], meetings, excuses, attendanceStats, redZoneMembers,
     isPresident, canModifyTreasury, reports, feedbacks = [], adminNav,
     treasuryBalance, treasuryRecords, currentUser,
     eventRecruitments, onOpenMemberProfile, onDeleteMember,
@@ -791,6 +791,7 @@ export function AdminView({
                                     <th className="p-3.5">Role</th>
                                     <th className="p-3.5">Sector</th>
                                     <th className="p-3.5">Phone &amp; Class</th>
+                                    <th className="p-3.5">Hours</th>
                                     <th className="p-3.5">Absences</th>
                                     <th className="p-3.5">Contact</th>
                                     {isPresident && <th className="p-3.5 text-center">Action</th>}
@@ -802,6 +803,7 @@ export function AdminView({
                                     const isSelected = selectedUsers.includes(uid);
                                     const isSelf = (uid === currentUser.userId || p.id === currentUser.userId);
                                     const abs = attendanceStats[uid]?.absent || 0;
+                                    const hrs = hours.filter((h) => h.userId === uid && h.status === 'Approved').reduce((a, b) => a + Number(b.amount || 0), 0);
                                     return (
                                         <tr key={uid} className="border-b text-xs" style={{ borderColor: 'var(--line)', background: isSelected ? 'var(--orange-soft)' : 'transparent' }}>
                                             {isPresident && (
@@ -835,6 +837,7 @@ export function AdminView({
                                                 <div>📞 {p.phone || 'N/A'}</div>
                                                 <div style={{ color: 'var(--faint)' }}>🏫 {p.schoolClass || 'N/A'}</div>
                                             </td>
+                                            <td className="p-3.5 font-mono font-bold" style={{ color: 'var(--orange)' }}>{hrs}h</td>
                                             <td className="p-3.5">
                                                 {p.role !== ROLES.PRESIDENT && abs >= 3 ? (
                                                     <span className="v3-pill bg-[#DC2626] text-white">RED ZONE ({abs})</span>
@@ -847,9 +850,12 @@ export function AdminView({
                                             </td>
                                             {isPresident && (
                                                 <td className="p-3.5 text-center">
-                                                    {p.role !== ROLES.PRESIDENT && (
-                                                        <button onClick={() => onDeleteMember(p)} className="p-2 rounded-full" style={{ background: 'var(--bad-soft)', color: 'var(--bad)' }}><Trash2 size={14} /></button>
-                                                    )}
+                                                    <div className="flex items-center justify-center gap-1.5">
+                                                        <button onClick={() => onOpenMemberProfile(p)} className="p-2 rounded-full" style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }} title="Edit profile & hours"><Edit3 size={14} /></button>
+                                                        {p.role !== ROLES.PRESIDENT && (
+                                                            <button onClick={() => onDeleteMember(p)} className="p-2 rounded-full" style={{ background: 'var(--bad-soft)', color: 'var(--bad)' }}><Trash2 size={14} /></button>
+                                                        )}
+                                                    </div>
                                                 </td>
                                             )}
                                         </tr>

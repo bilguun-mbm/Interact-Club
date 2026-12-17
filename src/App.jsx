@@ -13,7 +13,6 @@ import { LiquidTabs, SunMoonToggle, RadialThemeOverlay, SiteFooter, WelcomeOverl
 import { IdentityGate, ProfileRecoveryCard, BannedScreen, VerifyEmailGate } from './components/AuthGate.jsx';
 import { DashboardView } from './views/DashboardView.jsx';
 import { EventsView, EventDetailsModal } from './views/EventsView.jsx';
-import { CertificatesView } from './views/CertificatesView.jsx';
 import { MembersDirectoryView, MemberProfileModal } from './views/MembersView.jsx';
 import { SupportView, AdminView, TreasuryModal } from './views/AdminView.jsx';
 import { ProfileView, ImagePreviewModal } from './views/ProfileView.jsx';
@@ -586,13 +585,6 @@ export function App() {
             mobileLabel: t('mEvents'),
             Icon: Calendar,
             badge: isPresident && pendingIdeasCount > 0 ? pendingIdeasCount : 0
-        },
-        {
-            id: 'certificates',
-            label: t('navCerts'),
-            mobileLabel: t('mCerts'),
-            Icon: Award,
-            badge: 0
         },
         {
             id: 'members',
@@ -1512,36 +1504,24 @@ export function App() {
                         />
                     )}
 
-                    {activeTab === 'certificates' && (
-                        <CertificatesView
+                    {activeTab === 'members' && (
+                        <MembersDirectoryView
                             profiles={profiles}
                             hours={hours}
+                            attendanceStats={attendanceStats}
                             profile={profile}
                             isPresident={isPresident}
                             isHead={isHead}
                             certSigners={certSigners}
                             onSaveSigners={saveCertSigners}
+                            onOpenMemberProfile={setViewingMemberProfile}
+                            onDeleteMember={deleteMemberPermanently}
                             notify={notify}
                             lang={lang}
                             t={t}
                             tRole={tRole}
                             tSector={tSector}
                             tTier={tTier}
-                        />
-                    )}
-
-                    {activeTab === 'members' && (
-                        <MembersDirectoryView
-                            profiles={profiles}
-                            hours={hours}
-                            attendanceStats={attendanceStats}
-                            onOpenMemberProfile={setViewingMemberProfile}
-                            isPresident={isPresident}
-                            onDeleteMember={deleteMemberPermanently}
-                            lang={lang}
-                            t={t}
-                            tRole={tRole}
-                            tSector={tSector}
                         />
                     )}
 
@@ -1563,6 +1543,7 @@ export function App() {
                     {activeTab === 'admin' && (isPresident || isHead) && (
                         <AdminView
                             profiles={profiles}
+                            hours={hours}
                             meetings={meetings}
                             excuses={excuses}
                             attendanceStats={attendanceStats}
@@ -1672,12 +1653,15 @@ export function App() {
 
             {viewingMemberProfile && (
                 <MemberProfileModal
-                    profile={viewingMemberProfile}
+                    profile={profiles.find((p) => (p.userId || p.id) === (viewingMemberProfile.userId || viewingMemberProfile.id)) || viewingMemberProfile}
                     hours={hours}
                     attendanceStat={attendanceStats[viewingMemberProfile.userId || viewingMemberProfile.id]}
                     onClose={() => setViewingMemberProfile(null)}
                     isPresident={isPresident}
+                    currentUser={profile}
                     onDeleteMember={deleteMemberPermanently}
+                    notify={notify}
+                    lang={lang}
                     t={t}
                     tRole={tRole}
                     tSector={tSector}

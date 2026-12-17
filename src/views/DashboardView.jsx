@@ -175,6 +175,11 @@ export function DashboardView({
         notify(lang === 'mn' ? 'Үйлчилгээний цаг батлагдлаа!' : 'Volunteer hours approved!');
     };
 
+    const handleDeclineHour = async (id) => {
+        await db.collection('hours').doc(id).update({ status: 'Rejected' });
+        notify(lang === 'mn' ? 'Үйлчилгээний цаг татгалзлаа.' : 'Volunteer hours declined.');
+    };
+
     const compressImageFile = (file, onDone) => {
         if (!file) return;
         const reader = new FileReader();
@@ -521,6 +526,9 @@ export function DashboardView({
                                         </button>
                                         <button onClick={() => handleApproveHour(h.id)} className="v3-btn v3-btn-pri text-xs">
                                             <CheckCircle size={15} /> {t('approve')}
+                                        </button>
+                                        <button onClick={() => handleDeclineHour(h.id)} className="v3-btn v3-btn-crimson text-xs">
+                                            <XCircle size={15} /> {lang === 'mn' ? 'Татгалзах' : 'Decline'}
                                         </button>
                                     </div>
                                 </div>
