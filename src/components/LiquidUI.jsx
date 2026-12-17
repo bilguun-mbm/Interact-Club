@@ -131,10 +131,7 @@ export function LiquidTabs({ options, value, onChange, fullWidth = false, size =
     }, []);
 
     const pillStyle = variant === 'orange'
-        ? {
-            background: 'linear-gradient(135deg, #FF8A2B 0%, #F97316 100%)',
-            boxShadow: '0 6px 18px rgba(249, 115, 22, 0.34)'
-        }
+        ? undefined
         : {
             background: 'var(--navy)',
             boxShadow: '0 6px 18px rgba(18, 28, 66, 0.26)'
@@ -154,7 +151,7 @@ export function LiquidTabs({ options, value, onChange, fullWidth = false, size =
             <div
                 ref={pillRef}
                 aria-hidden="true"
-                className="liquid-pill liquid-pill-gloss"
+                className={`liquid-pill liquid-pill-gloss ${variant === 'orange' ? 'v3-tab-pill-orange' : ''}`}
                 style={{
                     left: 0,
                     top: 0,

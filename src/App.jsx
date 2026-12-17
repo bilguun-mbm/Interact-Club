@@ -1207,15 +1207,13 @@ export function App() {
                         <div
                             ref={sidePillRef}
                             aria-hidden="true"
-                            className="liquid-pill liquid-pill-gloss sidebar-flow-bar"
+                            className="liquid-pill liquid-pill-gloss sidebar-flow-bar v3-nav-pill-orange"
                             style={{
                                 left: 0,
                                 right: 0,
                                 top: 0,
                                 height: '46px',
-                                opacity: 0,
-                                background: 'linear-gradient(135deg, #FF8A2B 0%, #F97316 100%)',
-                                boxShadow: '0 8px 24px rgba(249, 115, 22, 0.42)'
+                                opacity: 0
                             }}
                         />
 
@@ -1615,13 +1613,11 @@ export function App() {
                 <div
                     ref={dockPillRef}
                     aria-hidden="true"
-                    className="liquid-pill liquid-pill-gloss"
+                    className="liquid-pill liquid-pill-gloss v3-nav-pill-orange"
                     style={{
                         left: 0,
                         top: 0,
-                        opacity: 0,
-                        background: 'linear-gradient(135deg, #FF8A2B 0%, #F97316 100%)',
-                        boxShadow: '0 6px 18px rgba(249, 115, 22, 0.42)'
+                        opacity: 0
                     }}
                 />
                 {navItems.map((item) => {

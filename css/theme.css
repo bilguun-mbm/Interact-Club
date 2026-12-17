@@ -103,18 +103,48 @@ html.holiday .v3-input:focus {
     border-color: var(--orange);
     box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22);
 }
-html.holiday .v3-btn-orange {
-    background: repeating-linear-gradient(
-        -45deg,
-        #DC2626 0px,
-        #DC2626 11px,
-        #FFFFFF 11px,
-        #FFFFFF 22px
-    );
+.v3-nav-pill-orange {
+    background: linear-gradient(135deg, #FF8A2B 0%, #F97316 100%);
+    box-shadow: 0 8px 24px rgba(249, 115, 22, 0.42);
+}
+.v3-tab-pill-orange {
+    background: linear-gradient(135deg, #FF8A2B 0%, #F97316 100%);
+    box-shadow: 0 6px 18px rgba(249, 115, 22, 0.34);
+}
+html.holiday .v3-btn-orange,
+html.holiday .v3-nav-pill-orange,
+html.holiday .v3-tab-pill-orange {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-image:
+        linear-gradient(180deg, #DC2626 0%, #991B1B 100%),
+        repeating-linear-gradient(
+            125deg,
+            #EF4444 0px,
+            #EF4444 9px,
+            #FFFFFF 9px,
+            #FFFFFF 18px
+        );
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
     color: #FFFFFF;
-    border: 2px solid rgba(255, 255, 255, 0.88);
-    text-shadow: 0 1px 3px rgba(69, 10, 10, 0.98), 0 0 8px rgba(69, 10, 10, 0.9);
-    box-shadow: 0 8px 22px rgba(220, 38, 38, 0.36);
+    text-shadow: 0 1px 2px rgba(69, 10, 10, 0.7);
+    box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.36),
+        inset 0 -3px 6px rgba(69, 10, 10, 0.42),
+        0 8px 22px rgba(220, 38, 38, 0.38);
+}
+html.holiday .sidebar-flow-bar.v3-nav-pill-orange {
+    border-width: 3.5px;
+    background-image:
+        linear-gradient(180deg, #DC2626 0%, #991B1B 100%),
+        repeating-linear-gradient(
+            120deg,
+            #EF4444 0px,
+            #EF4444 10px,
+            #FFFFFF 10px,
+            #FFFFFF 20px
+        );
 }
 
 * { box-sizing: border-box; }
