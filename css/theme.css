@@ -66,6 +66,48 @@ html.dark {
     --bad-soft: rgba(248, 113, 113, 0.2);
 }
 
+/* Seasonal Christmas & New Year Theme (Dec 10 – Jan 9) */
+html.holiday {
+    --bg: #E8F2EC;
+    --bg-2: #D8EAE0;
+    --surface: rgba(255, 255, 255, 0.80);
+    --surface2: rgba(226, 242, 232, 0.86);
+    --navy: #0F3D24;
+    --navy-2: #165B33;
+    --brand: #15803D;
+    --brand-soft: rgba(21, 128, 61, 0.14);
+    --orange: #DC2626;
+    --orange-hover: #B91C1C;
+    --orange-soft: rgba(220, 38, 38, 0.14);
+    --orange-ink: #991B1B;
+}
+html.dark.holiday {
+    --bg: #05110B;
+    --bg-2: #081C12;
+    --surface: rgba(9, 28, 18, 0.80);
+    --surface-solid: #0B2216;
+    --surface2: rgba(16, 48, 31, 0.80);
+    --line: rgba(134, 239, 172, 0.16);
+    --line-2: rgba(134, 239, 172, 0.28);
+    --navy: #092617;
+    --navy-2: #103C24;
+    --brand: #4ADE80;
+    --brand-soft: rgba(74, 222, 128, 0.18);
+    --orange: #EF4444;
+    --orange-hover: #F87171;
+    --orange-soft: rgba(239, 68, 68, 0.22);
+    --orange-ink: #FECACA;
+}
+html.holiday ::selection { background: rgba(220, 38, 38, 0.28); color: var(--ink); }
+html.holiday .v3-input:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22);
+}
+html.holiday .v3-btn-orange {
+    background: linear-gradient(135deg, #EF4444 0%, #DC2626 55%, #B91C1C 100%);
+    box-shadow: 0 8px 22px rgba(220, 38, 38, 0.34);
+}
+
 * { box-sizing: border-box; }
 html, body {
     margin: 0;

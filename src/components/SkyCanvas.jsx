@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { isHolidaySeason } from '../constants.js';
 
 const TRAIL_COUNT = 12;
 
@@ -103,6 +104,7 @@ uniform vec2 uResolution;
 uniform float uDpr;
 uniform float uTime;
 uniform float uDarkMode;
+uniform float uHoliday;
 uniform float uBaseIntensity;
 uniform vec2 uMouse;
 uniform float uHoverStrength;
@@ -201,7 +203,13 @@ void main() {
     float radial = length((vUv - vec2(0.5)) * vec2(aspect * 0.72, 1.0));
     vec3 darkBg = mix(vec3(0.024, 0.045, 0.118), vec3(0.012, 0.024, 0.068), smoothstep(0.0, 1.05, radial));
     vec3 lightBg = mix(vec3(0.945, 0.953, 0.976), vec3(0.898, 0.918, 0.957), smoothstep(0.0, 1.05, radial));
-    vec3 bg = mix(lightBg, darkBg, uDarkMode);
+
+    vec3 holDarkBg = mix(vec3(0.024, 0.082, 0.048), vec3(0.012, 0.042, 0.024), smoothstep(0.0, 1.05, radial));
+    vec3 holLightBg = mix(vec3(0.935, 0.968, 0.948), vec3(0.878, 0.932, 0.898), smoothstep(0.0, 1.05, radial));
+
+    vec3 normalBg = mix(lightBg, darkBg, uDarkMode);
+    vec3 holidayBg = mix(holLightBg, holDarkBg, uDarkMode);
+    vec3 bg = mix(normalBg, holidayBg, uHoliday);
 
     vec3 darkBaseDot = vec3(0.929, 0.902, 0.855);
     vec3 darkWarmDot = vec3(1.000, 0.541, 0.169);
@@ -211,7 +219,17 @@ void main() {
     vec3 lightWarmDot = vec3(0.910, 0.365, 0.016);
     vec3 lightDot = mix(lightBaseDot, lightWarmDot, warmth);
 
-    vec3 dotColor = mix(lightDot, darkDot, uDarkMode);
+    vec3 holDarkBaseDot = vec3(0.820, 0.955, 0.860);
+    vec3 holDarkWarmDot = vec3(0.960, 0.250, 0.250);
+    vec3 holDarkDot = mix(holDarkBaseDot, holDarkWarmDot, warmth);
+
+    vec3 holLightBaseDot = vec3(0.082, 0.430, 0.220);
+    vec3 holLightWarmDot = vec3(0.863, 0.149, 0.149);
+    vec3 holLightDot = mix(holLightBaseDot, holLightWarmDot, warmth);
+
+    vec3 normalDot = mix(lightDot, darkDot, uDarkMode);
+    vec3 holidayDot = mix(holLightDot, holDarkDot, uDarkMode);
+    vec3 dotColor = mix(normalDot, holidayDot, uHoliday);
     float presence = clamp(uBaseIntensity + min(disturb, 1.0) * 0.28, 0.0, 0.94);
     vec3 outColor = mix(bg, dotColor, dotOn * presence);
 
@@ -221,6 +239,7 @@ void main() {
 
 export function InteractiveSkyCanvas({ darkMode }) {
     const canvasRef = useRef(null);
+    const snowCanvasRef = useRef(null);
     const darkRef = useRef(!!darkMode);
     darkRef.current = !!darkMode;
 
@@ -308,7 +327,7 @@ export function InteractiveSkyCanvas({ darkMode }) {
         let prevTime = performance.now();
         let currentTiltX = 0.08;
         let currentTiltZ = 0;
-        let currentOffsetX = W >= 1024 ? -0.34 : 0.0;
+        let currentOffsetX = 0;
 
         const recenterSculpture = () => {
             const savedSpinY = spinGroup.rotation.y;
@@ -333,7 +352,7 @@ export function InteractiveSkyCanvas({ darkMode }) {
             const boxCenter = new THREE.Vector3();
             box.getCenter(boxCenter);
 
-            sculptureInner.position.set(-ringCenter.x, -boxCenter.y + 0.14, -ringCenter.z);
+            sculptureInner.position.set(-ringCenter.x, -boxCenter.y, -ringCenter.z);
 
             spinGroup.rotation.y = savedSpinY;
             tiltGroup.rotation.set(savedTiltX, 0, savedTiltZ);
@@ -363,6 +382,7 @@ export function InteractiveSkyCanvas({ darkMode }) {
                 uDpr: { value: dpr },
                 uTime: { value: 0 },
                 uDarkMode: { value: darkRef.current ? 1 : 0 },
+                uHoliday: { value: isHolidaySeason() ? 1 : 0 },
                 uBaseIntensity: { value: darkRef.current ? 0.66 : 0.50 },
                 uMouse: { value: mouseUv },
                 uHoverStrength: { value: 0 },
@@ -425,14 +445,13 @@ export function InteractiveSkyCanvas({ darkMode }) {
             const targetDarkMix = isDark ? 1.0 : 0.0;
             currentDarkMix += (targetDarkMix - currentDarkMix) * Math.min(1, dt * 8.0);
             postMat.uniforms.uDarkMode.value = currentDarkMix;
+            postMat.uniforms.uHoliday.value = isHolidaySeason() ? 1.0 : 0.0;
 
             const targetIntensity = isDark ? 0.66 : 0.50;
             currentIntensity += (targetIntensity - currentIntensity) * Math.min(1, dt * 6.5);
             postMat.uniforms.uBaseIntensity.value = currentIntensity;
 
-            const targetOffsetX = W >= 1024 ? -0.34 : 0.0;
-            currentOffsetX += (targetOffsetX - currentOffsetX) * Math.min(1, dt * 6.0);
-            tiltGroup.position.x = currentOffsetX;
+            tiltGroup.position.x = 0;
 
             if (!prefersReduced) {
                 spinGroup.rotation.y += dt * 0.24;
@@ -633,11 +652,138 @@ export function InteractiveSkyCanvas({ darkMode }) {
         };
     }, []);
 
+    useEffect(() => {
+        const snowCanvas = snowCanvasRef.current;
+        if (!snowCanvas || !isHolidaySeason()) return;
+        const ctx = snowCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const prefersReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        let W = window.innerWidth;
+        let H = window.innerHeight;
+        let rafId = 0;
+        let lastMs = 0;
+
+        const resize = () => {
+            W = window.innerWidth;
+            H = window.innerHeight;
+            snowCanvas.width = W;
+            snowCanvas.height = H;
+        };
+        resize();
+
+        const flakes = Array.from({ length: 65 }, () => ({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 1.4 + Math.random() * 2.6,
+            vy: 22 + Math.random() * 34,
+            vx: -8 + Math.random() * 16,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.38 + Math.random() * 0.48
+        }));
+
+        const sparkles = Array.from({ length: 18 }, (_, i) => ({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            size: 3 + Math.random() * 4,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.4 + Math.random() * 1.8,
+            color: i % 3 === 0 ? '#FBBF24' : (i % 3 === 1 ? '#EF4444' : '#22C55E')
+        }));
+
+        const draw = (now) => {
+            if (document.hidden) {
+                rafId = 0;
+                return;
+            }
+            if (!prefersReduced && lastMs && (now - lastMs) < 33) {
+                rafId = requestAnimationFrame(draw);
+                return;
+            }
+            const dt = lastMs ? Math.min(0.05, (now - lastMs) * 0.001) : 0.016;
+            lastMs = now;
+            const t = now * 0.001;
+            const isDark = darkRef.current;
+
+            ctx.clearRect(0, 0, W, H);
+
+            // Soft falling snow
+            ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.92)';
+            for (let i = 0; i < flakes.length; i++) {
+                const f = flakes[i];
+                if (!prefersReduced) {
+                    f.y += f.vy * dt;
+                    f.x += (f.vx + Math.sin(t * 1.2 + f.phase) * 14) * dt;
+                    if (f.y > H + 8) { f.y = -8; f.x = Math.random() * W; }
+                    if (f.x > W + 8) f.x = -8;
+                    if (f.x < -8) f.x = W + 8;
+                }
+                ctx.globalAlpha = f.alpha;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Subtle New Year 4-point star sparkles (gold / crimson / emerald)
+            for (let i = 0; i < sparkles.length; i++) {
+                const s = sparkles[i];
+                const pulse = 0.2 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+                ctx.globalAlpha = pulse * (isDark ? 0.75 : 0.55);
+                ctx.fillStyle = s.color;
+                ctx.beginPath();
+                ctx.moveTo(s.x, s.y - s.size);
+                ctx.lineTo(s.x + s.size * 0.24, s.y - s.size * 0.24);
+                ctx.lineTo(s.x + s.size, s.y);
+                ctx.lineTo(s.x + s.size * 0.24, s.y + s.size * 0.24);
+                ctx.lineTo(s.x, s.y + s.size);
+                ctx.lineTo(s.x - s.size * 0.24, s.y + s.size * 0.24);
+                ctx.lineTo(s.x - s.size, s.y);
+                ctx.lineTo(s.x - s.size * 0.24, s.y - s.size * 0.24);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.globalAlpha = 1;
+            if (!prefersReduced) {
+                rafId = requestAnimationFrame(draw);
+            }
+        };
+
+        const onVisibility = () => {
+            if (document.hidden && rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = 0;
+            } else if (!document.hidden && !prefersReduced && !rafId) {
+                lastMs = 0;
+                rafId = requestAnimationFrame(draw);
+            }
+        };
+
+        window.addEventListener('resize', resize, { passive: true });
+        document.addEventListener('visibilitychange', onVisibility);
+        rafId = requestAnimationFrame(draw);
+
+        return () => {
+            cancelAnimationFrame(rafId);
+            window.removeEventListener('resize', resize);
+            document.removeEventListener('visibilitychange', onVisibility);
+        };
+    }, []);
+
     return (
-        <canvas
-            ref={canvasRef}
-            className="fixed inset-0 pointer-events-none z-0"
-            aria-hidden="true"
-        />
+        <>
+            <canvas
+                ref={canvasRef}
+                className="fixed inset-0 pointer-events-none z-0"
+                aria-hidden="true"
+            />
+            {isHolidaySeason() && (
+                <canvas
+                    ref={snowCanvasRef}
+                    className="fixed inset-0 pointer-events-none z-0"
+                    aria-hidden="true"
+                />
+            )}
+        </>
     );
 }

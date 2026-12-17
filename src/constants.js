@@ -572,3 +572,12 @@ export function filterCertificateActivities(approvedList) {
     }
     return out;
 }
+
+/**
+ * Active each year from Dec 10 (12.10) through Jan 9, turning back to normal on Jan 10 (1.10).
+ */
+export function isHolidaySeason(date = new Date()) {
+    const m = date.getMonth();
+    const d = date.getDate();
+    return (m === 11 && d >= 10) || (m === 0 && d < 10);
+}

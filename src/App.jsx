@@ -6,7 +6,7 @@ import {
 import { auth, db } from './firebase.js';
 import {
     ROLES, TIERS, TRANSLATIONS, ROLE_LABELS_MN, SECTOR_LABELS_MN,
-    isRevoked, computeAttendanceStats
+    isRevoked, computeAttendanceStats, isHolidaySeason
 } from './constants.js';
 import { InteractiveSkyCanvas } from './components/SkyCanvas.jsx';
 import { LiquidTabs, SunMoonToggle, RadialThemeOverlay, SiteFooter, WelcomeOverlay } from './components/LiquidUI.jsx';
@@ -110,6 +110,15 @@ export function App() {
         document.documentElement.classList.toggle('dark', darkMode);
         localStorage.setItem('khasu_theme', darkMode ? 'dark' : 'light');
     }, [darkMode]);
+
+    useEffect(() => {
+        const syncHoliday = () => {
+            document.documentElement.classList.toggle('holiday', isHolidaySeason());
+        };
+        syncHoliday();
+        const timer = setInterval(syncHoliday, 60000);
+        return () => clearInterval(timer);
+    }, []);
 
     const resolveUserProfile = async (u) => {
         if (!u) {

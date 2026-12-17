@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldAlert, LogOut, Mail, CheckCircle } from 'lucide-react';
 import { auth, db, friendlyAuthError } from '../firebase.js';
-import { ROLES, SECTORS, SCHOOL_EMAIL_DOMAIN, formatSchoolEmail, isValidLatinFullName, normalizeSocialUrl } from '../constants.js';
+import { ROLES, SECTORS, SCHOOL_EMAIL_DOMAIN, formatSchoolEmail, isValidLatinFullName, normalizeSocialUrl, isHolidaySeason } from '../constants.js';
 import { LiquidTabs, SunMoonToggle, SiteFooter, PeelPasswordInput } from './LiquidUI.jsx';
 
 export function VerifyEmailGate({ user, lang, t, onVerified, onLogout }) {
@@ -465,6 +465,7 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
     };
 
     const showcaseSectors = SECTORS.filter((s) => s !== 'Global');
+    const isHoliday = isHolidaySeason();
     const authSwitchOptions = [
         { value: 'login', label: t('signIn') },
         { value: 'register', label: t('register') }
@@ -523,7 +524,10 @@ export function IdentityGate({ profiles, darkMode, onToggleTheme, lang, setLang,
                                 className="v3-pill mb-4 font-display uppercase tracking-widest text-[11px]"
                                 style={{ background: 'var(--orange-soft)', color: 'var(--orange)' }}
                             >
-                                ✦ {t('serviceMotto')}
+                                {isHoliday
+                                    ? (lang === 'mn' ? '❄ Шинэ жилийн мэнд · ' : '❄ Happy Holidays & New Year · ')
+                                    : '✦ '}
+                                {t('serviceMotto')}
                             </span>
                             <h1 className="font-display font-black text-4xl sm:text-6xl xl:text-[64px] leading-[0.95] tracking-[-0.04em]">
                                 {t('heroHeadline1')}<br />
